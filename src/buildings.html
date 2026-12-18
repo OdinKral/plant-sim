@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buildings: heating and cooling loads (made-up campus)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script src="shell.js"></script>
+<header>
+  <h1>Buildings: where the heating and cooling load comes from</h1>
+  <p class="sub" id="lead">Pick a made-up building and change its walls, windows, air and schedules. A whole year re-runs hour by hour;
+    every number opens to show its formula, the values that went in, and what it means. <a href="#sure">How sure is this?</a> · <a href="#sources">Sources</a></p>
+</header>
+<main>
+  <aside id="controls" aria-label="Settings"></aside>
+  <section id="results">
+    <div id="tiles" class="tiles"></div>
+    <div id="math" class="math wide" aria-live="polite"></div>
+
+    <h2 class="sec">One day, piece by piece</h2>
+    <p class="muted">Bars above zero add heat to the building, bars below take it away. The line is what the coils must do: above zero the
+      cooling coil removes that much heat, below zero the heating coil adds it. Pick the day, or hold the outdoor air at one temperature, on the left.</p>
+    <div id="day"></div>
+    <div id="daytemps"></div>
+
+    <h2 class="sec">Design days</h2>
+    <p class="muted" id="design-note"></p>
+    <div id="design"></div>
+
+    <h2 class="sec">Load against outdoor air (the "load line")</h2>
+    <p class="muted">Every hour of the year is a dot: heating above zero, cooling below. Heating hours fall along a line whose slope is roughly the
+      building's whole heat-loss coefficient; where it reaches zero is the balance point, when the building's own heat is enough.</p>
+    <div id="scatter"></div>
+    <div id="yearline"></div>
+
+    <h2 class="sec" id="try">Three things to try</h2>
+    <ol class="try">
+      <li><b>Feel ventilation dominate.</b> Pick Elm Science (the lab, 100 % outdoor air) and open the heating design tile: ventilation is most of it.
+        Turn heat recovery off and watch the annual heating jump; turn it back on and raise its effectiveness.</li>
+      <li><b>Make the office cool itself.</b> With Alder Hall picked, set the day to mid-April and watch the stack: people, lights and sun push
+        the line above zero even on a 50 °F day. Turn the economizer off and the cooling coil has to do it; on, the outdoor air does it for free.</li>
+      <li><b>Move the balance point.</b> On the gym, turn on demand-controlled ventilation and watch the annual heating fall. Then raise the window
+        U-value and the balance point climbs: the building needs heat on milder days.</li>
+    </ol>
+
+    <h2 class="sec" id="sure">How sure is this?</h2>
+    <table class="sheet">
+      <tr><th>Model</th><th>Source</th><th>What it simplifies</th><th>How it is checked</th></tr>
+      <tr><td>Psychrometrics</td><td>ASHRAE Fundamentals ch. 1 (Hyland–Wexler, Eq. 3-35); code from our hvac-toolbox</td><td>Ideal gas: no enhancement factor (≈ 0.4 % on W at saturation)</td><td>Table 2 and 3 values, Example 2, altitude Table 1 (tests/psychro.test.js)</td></tr>
+      <tr><td>Weather</td><td>Invented generator; design-day shape ASHRAE ch. 14 Table 6</td><td>No real station; clock time = solar time; clear-sky sun times a daily cloudiness</td><td>The year's 0.4 % tails land within 1.5 °C of the design days</td></tr>
+      <tr><td>Building heat balance</td><td>ISO 13790 / 52016 simple hourly method (5R1C cut to 4R1C)</td><td>One zone, one mass node: no room-by-room loads, one time constant instead of radiant time series</td><td>Energy balance every hour and over the year to 1e-6; hand-calculated heating design load to 1 %</td></tr>
+      <tr><td>Ventilation</td><td>ASHRAE 62.1 Table 6.2.2.1 style rates (Rp·people + Ra·area), set per type</td><td>Rates as listed in the type's note; zone air distribution effectiveness 1; no system-level Vou calculation</td><td>Shown in the outdoor-air tile with the numbers plugged in</td></tr>
+      <tr><td>Air handler</td><td>Single-zone VAV, dry-bulb economizer, heat recovery ε</td><td>Net coil load: a single zone never heats and cools in the same hour (multi-zone reheat would)</td><td>Economizer, heat recovery and demand control each lower the load they should (tests/loads.test.js)</td></tr>
+      <tr><td>Latent</td><td>ASHRAE Fundamentals ch. 18 (people 75 W sensible / 55 W latent; q = ρ·Q·h<sub>fg</sub>·ΔW)</td><td>Room held at 24 °C / 50 % RH for latent; no winter humidification</td><td>Latent never negative (contract checker)</td></tr>
+      <tr><td>Solar through glass</td><td>SHGC × area × irradiance on each face</td><td>No shading, no angle dependence of SHGC, windows spread evenly on four faces</td><td>Sun tile on the Weather screen shows the face values</td></tr>
+    </table>
+
+    <h2 class="sec" id="sources">Where the formulas come from</h2>
+    <ul class="src">
+      <li>Heat balance: ISO 13790:2008 §C (simple hourly method), now ISO 52016-1:2017; H<sub>ms</sub> = 9.1 W/m²K × A<sub>m</sub>, A<sub>m</sub> = 2.5 × floor area (medium mass).</li>
+      <li>Loads, design conventions, people gains: ASHRAE Handbook—Fundamentals (2017), ch. 17 (residential) and ch. 18 (nonresidential: heat balance, RTS, Table 1 people).</li>
+      <li>Ventilation: ANSI/ASHRAE Standard 62.1, Table 6.2.2.1 (people and area outdoor-air rates). Lab air changes in the spirit of ANSI/ASSP Z9.5.</li>
+      <li>Envelope values: invented, in the range of ASHRAE 90.1 climate zone 6 tables.</li>
+      <li>Psychrometrics: ASHRAE Fundamentals ch. 1, via our hvac-toolbox (credited in src/engine/psychro.js).</li>
+      <li>Everything about the buildings is invented: names, sizes, schedules and weather.</li>
+    </ul>
+  </section>
+</main>
+<footer class="muted">Everything here is invented: the campus, its buildings and its weather. Real, named physics; not a design tool.</footer>
+<script src="config.js"></script>
+<script src="engine/contract.js"></script>
+<script src="engine/psychro.js"></script>
+<script src="engine/weather.js"></script>
+<script src="engine/loads.js"></script>
+<script src="ui.js"></script>
+<script src="plot.js"></script>
+<script src="engine/trends.js"></script>
+<script src="engine/exports.js"></script>
+<script src="engine/export-buildings.js"></script>
+<script src="export.js"></script>
+<script src="buildings-app.js"></script>
+<footer class="muted">Made-up data, for learning. Not affiliated with any institution. <a href="../index.html">All pages and credits</a>.</footer>
+</body>
+</html>

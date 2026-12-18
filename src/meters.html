@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electric meters (campus sim, made-up)</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .mt { max-width: 1200px; margin: 0 auto; padding: 8px 20px 36px; }
+  .bar { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; position: sticky; top: 0; z-index: 5; }
+  .bar .when { font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; min-width: 190px; }
+  .bar label { display: inline-flex; align-items: center; gap: 5px; }
+  .bar input[type=range] { width: 150px; }
+  .bar button, .bar select, .sec button, .sec select, .sec input[type=number] { font: inherit; padding: 3px 9px; }
+  .bar .wide { flex: 1; min-width: 160px; }
+  .tiles2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin: 12px 0; }
+  .tile .eq { font-size: 11.5px; color: var(--ink2); margin-top: 2px; font-variant-numeric: tabular-nums; line-height: 1.3; }
+  .sec { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px 12px; margin: 12px 0; }
+  .sec h2 { font-size: 16px; margin: 0 0 2px; }
+  .sec .lede { margin: 0 0 8px; color: var(--ink2); }
+  .two { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; }
+  @media (max-width: 980px) { .two { grid-template-columns: 1fr; } }
+  canvas.cv { width: 100%; display: block; }
+  .read { min-height: 2.6em; font-variant-numeric: tabular-nums; font-size: 13px; margin: 4px 0; }
+  .legend2 { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; margin: 4px 0; }
+  .legend2 i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .tree { font-variant-numeric: tabular-nums; }
+  .mrow { display: grid; grid-template-columns: 1fr 70px 58px 52px; gap: 6px; align-items: center; padding: 2px 4px; border-radius: 5px; cursor: pointer; border: 1px solid transparent; font-size: 13px; }
+  .mrow:hover { background: var(--bg); }
+  .mrow.sel { border-color: var(--s1); background: var(--bg); }
+  .mrow .nm { display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .mrow .nm span.t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mrow .tw { width: 16px; text-align: center; color: var(--ink2); flex: none; }
+  .mrow .bk { height: 7px; border-radius: 0 3px 3px 0; display: block; margin-top: 2px; }
+  .mrow.head { cursor: default; color: var(--ink2); font-size: 11.5px; text-transform: uppercase; letter-spacing: .03em; }
+  .mrow.head:hover { background: none; }
+  .r { text-align: right; }
+  .math { background: var(--bg); border: 1px dashed var(--line); border-radius: 6px; padding: 8px 10px; font-size: 12.5px; line-height: 1.5; font-variant-numeric: tabular-nums; margin-top: 8px; }
+  .math b { font-weight: 650; }
+  table.t { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 13px; }
+  table.t th, table.t td { text-align: right; padding: 3px 7px; border-bottom: 1px solid var(--grid); }
+  table.t th:first-child, table.t td:first-child { text-align: left; }
+  table.t th { color: var(--ink2); font-weight: 600; font-size: 12px; }
+  table.t tr.tot td { font-weight: 650; border-top: 2px solid var(--line); }
+  table.t .m { text-align: left; color: var(--ink2); font-size: 12px; }
+  .shave { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+  .shave input[type=range] { flex: 1; min-width: 180px; }
+  .chips button { margin: 2px 4px 2px 0; }
+  .chips button.on { border-color: var(--s1); font-weight: 650; }
+  .ctlgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 6px 14px; margin: 6px 0 4px; }
+  .ctlgrid label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .ctlgrid input[type=number] { width: 78px; }
+  #bill-table, #cmp-table { overflow-x: auto; }
+  #bill-table table, #cmp-table table { min-width: 560px; }
+  .note { font-size: 12.5px; color: var(--ink2); }
+  .good { color: var(--s6); font-weight: 650; } .bad { color: var(--s8); font-weight: 650; }
+</style>
+</head>
+<body>
+<script src="shell.js"></script>
+<header>
+  <h1 id="h1">Electric meters</h1>
+  <p class="sub">The campus main meter, every building meter and the submeters under them, a made-up tariff, and the bill, with the arithmetic shown.
+    Everything is invented (made-up campus, made-up utility). Plain-words help: <code>docs/help/meters.md</code>.</p>
+</header>
+<div class="mt">
+  <div class="bar" id="bar">
+    <span class="when" id="when">…</span>
+    <label class="wide">Day <input id="day" type="range" min="0" max="364" value="0" aria-label="Day of the year"></label>
+    <label>Hour <input id="hour" type="range" min="0" max="23" value="12" aria-label="Hour of the day"></label>
+    <button id="play" type="button" aria-label="Play through the day">▶ Play</button>
+    <button id="gopeak" type="button">Jump to the campus peak</button>
+  </div>
+
+  <div class="tiles2" id="tiles"></div>
+
+  <div class="sec" id="s-tree">
+    <h2>1. The meter tree, live</h2>
+    <p class="lede">Campus main meter → building meters and the central plant → submeters by end use. Kilowatts at the moment chosen above.
+      Click a row to look at that meter in every picture below; ▸ opens a group.</p>
+    <div class="two">
+      <div class="tree" id="tree"></div>
+      <div>
+        <div class="math" id="treemath"></div>
+        <p class="note">Why the sums close: a parent reads <b>the sum of its children plus an explicit "unmetered" row</b> (wiring and small loads nobody metered)
+          and, at the main meter, an explicit <b>losses</b> row (transformer and cable heat, worked out from the load flowing). kW and kVAR add; kVA does not.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec" id="s-day">
+    <h2>2. One day, stacked by end use</h2>
+    <p class="lede" id="day-lede"></p>
+    <div class="legend2" id="day-legend"></div>
+    <canvas class="cv" id="cv-day" role="img" aria-label="Day load profile stacked by end use"></canvas>
+    <div class="read" id="day-read">Move over the picture.</div>
+  </div>
+
+  <div class="sec" id="s-demand">
+    <h2>3. Demand: which 15 minutes set the peak</h2>
+    <p class="lede">The utility does not bill your hour; it bills the <b>highest average over a short interval</b> in the month. One hot quarter-hour sets the demand charge for the month, and with a ratchet, for the next eleven months too.</p>
+    <div class="ctlgrid">
+      <label>Month <select id="dm-month"></select></label>
+      <label>Window <select id="dm-type"><option value="block">Fixed block (clock-aligned)</option><option value="rolling">Rolling (slides every 5 min)</option></select></label>
+      <label>Length <select id="dm-len"><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select></label>
+    </div>
+    <div class="chips" id="dm-top"></div>
+    <canvas class="cv" id="cv-demand" role="img" aria-label="Demand window picture"></canvas>
+    <div class="legend2" id="dm-legend"></div>
+    <div class="shave"><label for="dm-shave">What if we shed&nbsp;<b id="dm-shave-v">25 kW</b></label><input id="dm-shave" type="range" min="0" max="120" step="5" value="25"></div>
+    <div class="math" id="dm-math"></div>
+  </div>
+
+  <div class="sec" id="s-bill">
+    <h2>4. The bill, month by month</h2>
+    <p class="lede" id="bill-lede"></p>
+    <div class="ctlgrid" id="tariff-ctl"></div>
+    <div class="legend2" id="bill-legend"></div>
+    <canvas class="cv" id="cv-bill" role="img" aria-label="Monthly bill stacked by charge"></canvas>
+    <div id="bill-table"></div>
+  </div>
+
+  <div class="sec" id="s-ldc">
+    <h2>5. Load duration curve</h2>
+    <p class="lede">Every hour of the year sorted from busiest to quietest. A steep top means a few hours cost you the demand charge; a flat curve means a steady load.</p>
+    <canvas class="cv" id="cv-ldc" role="img" aria-label="Load duration curve"></canvas>
+    <div class="read" id="ldc-read"></div>
+  </div>
+
+  <div class="sec" id="s-heat">
+    <h2>6. Heat map: hour of day × day of year</h2>
+    <p class="lede" id="heat-lede"></p>
+    <canvas class="cv" id="cv-heat" role="img" aria-label="Heat map of kW by hour and day"></canvas>
+    <div class="read" id="heat-read">Click a day to look at it above.</div>
+  </div>
+
+  <div class="sec" id="s-cmp">
+    <h2>7. Buildings side by side, per square foot</h2>
+    <p class="lede">Bigger buildings use more; per square foot shows which ones use <i>more than their size explains</i>.</p>
+    <div class="legend2" id="cmp-legend"></div>
+    <canvas class="cv" id="cv-cmp" role="img" aria-label="Energy per square foot by building and end use"></canvas>
+    <div id="cmp-table"></div>
+  </div>
+
+  <div class="sec" id="s-about">
+    <h2>Where the numbers come from</h2>
+    <p class="note" id="about"></p>
+    <p><button id="csv" type="button">Download this month's hourly kW, every meter (CSV)</button></p>
+  </div>
+</div>
+<script src="config.js"></script>
+<script src="engine/meters.js"></script>
+<script src="engine/trends.js"></script>
+<script src="engine/exports.js"></script>
+<script src="engine/export-meters.js"></script>
+<script src="export.js"></script>
+<script src="meters-app.js"></script>
+<footer class="muted">Made-up data, for learning. Not affiliated with any institution. <a href="../index.html">All pages and credits</a>.</footer>
+</body>
+</html>

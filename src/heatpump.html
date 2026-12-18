@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heat pump: lifting heat uphill (a made-up unit)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script src="shell.js"></script>
+<header>
+  <h1>Heat pump: lifting heat uphill</h1>
+  <p class="sub">A made-up heat pump, air-to-water or water-to-water (on the ground loop). It moves heat from cold to hot;
+    the further it lifts, the more electricity each unit of heat costs. Move a slider; click any number to see its formula,
+    the values that went in, and what it means. <a href="#try">Three things to try</a> · <a href="#sources">Where the formulas come from</a></p>
+</header>
+<main>
+  <aside id="controls" aria-label="Settings"></aside>
+  <section id="results">
+    <div id="warn" class="warn" hidden></div>
+    <div id="tiles" class="tiles"></div>
+    <div id="math" class="math" aria-live="polite"><b>Open any number</b><p class="muted">Click a tile above (or any row of the calculation sheet) to see how it was worked out.</p></div>
+    <div id="changed" class="changed" aria-live="polite"><b>What changed</b><p class="muted">Move a slider: the key numbers before and after show up here.</p></div>
+
+    <h2 class="sec">Carnot and the real machine</h2>
+    <p id="verdict" class="verdict"></p>
+    <div id="perf" class="grid2"></div>
+
+    <h2 class="sec">The balance point: where backup starts</h2>
+    <p id="balance" class="verdict"></p>
+    <div id="bal" class="grid2"></div>
+
+    <h2 class="sec">One cold day, hour by hour</h2>
+    <p id="daytext" class="verdict"></p>
+    <div id="day" class="grid2"></div>
+
+    <h2 class="sec">Heat recovery: heating and cooling at once</h2>
+    <p id="hrtext" class="verdict"></p>
+
+    <h2 class="sec">Calculation sheet (this hour)</h2>
+    <p class="muted">The chain from water and air temperatures to the electric meter, in order. Click a row to open it above.</p>
+    <div id="sheet"></div>
+
+    <h2 class="sec" id="try">Three things to try</h2>
+    <ol class="try">
+      <li><b>Turn up the hot water.</b> Leave the outdoor air at 32 °F and drag "Hot water leaving" from 95 °F up to 140 °F.
+        Watch the condensing temperature and pressure ratio climb, the real COP fall faster than Carnot (the second-law tile drops),
+        and the balance point slide warmer: more hours on backup. Then turn on outdoor reset and see how much of that comes back.</li>
+      <li><b>Walk through the frost band.</b> Drag "Outdoor air" from 50 °F down to 0 °F with humidity at 85 %. The "lost to defrost" tile
+        appears below 45 °F, is worst at 35 °F, and is gone again by 17 °F. Watch the frost-band chart's three humidity lines; drop humidity to 50 % and the hump shrinks.</li>
+      <li><b>Put it on the ground loop.</b> Switch "Heat comes from" to water, from the ground loop. The source water stays near the
+        ground temperature whatever the weather, so the capacity line in the balance chart goes flat and the balance point drops a long way.
+        Raise "Size" until the backup tile reads 0; then shrink the field on the Ground loop screen and come back to watch it creep up again.</li>
+    </ol>
+
+    <h2 class="sec" id="sure">How sure is this?</h2>
+    <div id="howsure"></div>
+
+    <h2 class="sec" id="sources">Where the formulas come from</h2>
+    <ul class="src">
+      <li>Carnot COP, second law: Y. A. Çengel &amp; M. A. Boles, <i>Thermodynamics: An Engineering Approach</i>, ch. 6 and 11 (vapour-compression cycle, flash gas, throttling).</li>
+      <li>Refrigerant saturation line: a two-point Clausius-Clapeyron fit for an R-410A-like refrigerant, checked against the Lemmon (2003)
+        reference equation of state (E. W. Lemmon, Int. J. Thermophysics 24(4)) and the Chemours Suva 410A SI property table.</li>
+      <li>Moist air (saturation pressure, humidity ratio): ASHRAE Handbook—Fundamentals (2017), ch. 1, eqs. 5, 6 and 20; checked against its tables 2 and 3.</li>
+      <li>Frost band: AHRI Standard 210/240, heating capacity and power between 17 °F and 45 °F drawn through the 35 °F frost/defrost point,
+        which by default is 0.90 × capacity and 0.985 × power of the 17-47 °F line. Humidity scaling (ours): coil temperature 0.82·T<sub>out</sub> − 8.589 °C
+        from the EnergyPlus Engineering Reference (DX heating coil frost model).</li>
+      <li>Cycling loss: part-load factor PLF = 1 − C<sub>D</sub>(1 − PLR) with the default C<sub>D</sub> = 0.25, AHRI Standard 210/240.</li>
+      <li>Rating points: A7/W35, A7/W55, A2/W35, A-7/W35 (EN 14511-2); ground-loop B0/W35 in the style of ISO 13256-2. The unit's curves are
+        <b>typical</b>, tuned to sit inside generic published ranges; they are not any maker's ratings.</li>
+      <li>Compressor volumetric efficiency (clearance re-expansion) and suction density: W. F. Stoecker &amp; J. W. Jones, <i>Refrigeration and Air Conditioning</i> (2nd ed.), the chapter on reciprocating compressors.</li>
+    </ul>
+  </section>
+</main>
+<footer class="muted">Everything here is invented: the unit, the building and the weather. Real, named physics; not a design tool.</footer>
+<script src="config.js"></script>
+<script src="engine/contract.js"></script>
+<script src="engine/heatpump.js"></script>
+<script src="engine/trends.js"></script>
+<script src="engine/exports.js"></script>
+<script src="engine/export-heatpump.js"></script>
+<script src="export.js"></script>
+<script src="ground-sim.js"></script>
+<script src="ranges.js"></script>
+<script src="xychart.js"></script>
+<script src="heatpump-app.js"></script>
+<footer class="muted">Made-up data, for learning. Not affiliated with any institution. <a href="../index.html">All pages and credits</a>.</footer>
+</body>
+</html>

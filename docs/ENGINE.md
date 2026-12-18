@@ -1,0 +1,189 @@
+# ENGINE.md: the campus-sim contract (v1.0.0, 2026-12-18)
+
+The shapes every engine in the campus sim speaks, so the building, chiller, heat-pump, boiler and campus pieces
+can be built in parallel and snapped together. The code version is `src/engine/contract.js` (checkers you can
+call in tests); `tests/contract.test.js` shows one pure-function test per interface. Everything that runs on it is
+invented: no real site, building, equipment or weather station.
+
+## Units and time
+
+- **SI inside every engine:** °C, kW (heat rates, electric and fuel power), kg/s (water), m³/s (air), m², W/m²·K,
+  humidity ratio in kg water / kg dry air, pressure in Pa. **IP is shown** on the pages: °F, MBH, tons, gpm, cfm, ft²,
+  grains. Convert only at the edge, with `contract.U` (`U.F`, `U.C`, `U.tons`, `U.gpm`, `U.cfm`, `U.uIP`, ...).
+- **Timestep: one hour.** A year is 8760 hours; hour 0 is Jan 1, 00:00-01:00, a Monday (`dow` 0 = Monday). A
+  design day is 24 hours. Engines are pure functions of their inputs for one hour; anything that carries over
+  (thermal mass, runtime, lead rotation) is state the caller passes back in.
+- Water: cp = 4.186 kJ/kg·K (`CP_WATER`). Air: cp = 1.006 kJ/kg·K, ρ = 1.204 kg/m³ at standard conditions.
+
+## 1. Weather record (one hour)
+
+```
+{ hour, month 1-12, day 1-31, hourOfDay 0-23, dow 0-6 (0 = Mon),
+  tdb °C, rh 0-1, twb °C (≤ tdb), w kg/kg,
+  solar: { N, E, S, W, H } W/m² total on each vertical face and the horizontal,
+  wind m/s (optional in the contract; the generator always fills it) }
+```
+The generator also fills `tdp` (dew point °C), `h` (enthalpy kJ/kg dry air), `p` (Pa), `sunAltDeg` and `cloud` (0-1).
+Made by `src/engine/weather.js` (`year(opts)` → 8760 records, `designDay('heating'|'cooling')` → 24).
+`checkWeather(r)` returns a list of problems (empty = good).
+
+## 2. Building → hourly loads
+
+A building engine takes a building description, a weather record and its own carried state, and returns one hour:
+```
+{ hour, heatKW, coolSensKW, coolLatKW, coolKW (= sens + lat),
+  hwSupplyC, hwReturnC   (hot water the coils want),
+  chwSupplyC, chwReturnC (chilled water the coils want),
+  airflowM3s, oaFrac 0-1, tZoneC,
+  components: { conduction, solar, people, lights, equipment, infiltration, ventilation, ... } kW }
+```
+Sign of `components`: + = heat gained by the space, − = lost. Loads are what the **coils must deliver** (ventilation
+air treated at the AHU counts). Made by `src/engine/loads.js`; checker `checkBuildingHour(r)`.
+
+## 3. Equipment interface (chiller, heat pump, boiler, ...)
+
+An equipment model is a plain object of pure functions; the unit's size and curves are its `spec`:
+```
+model = { kind: 'chiller'|'heatpump'|'boiler'|...,
+          capacityKW(spec, cond) -> kW available at these conditions,
+          simulate(spec, input) -> result }
+
+input  = { mode: 'heat'|'cool', loadKW ≥ 0, enteringWaterC, leavingSetpointC,
+           flowKgS (optional: unit picks from its design ΔT), oatC, owbC (optional) }
+
+result = { outputKW, inputKW, fuel: 'elec'|'gas',
+           efficiency   (COP for electric units; thermal efficiency 0-1, HHV, for fuel),
+           kwPerTon     (chillers; else null),
+           leavingWaterC, flowKgS, staging (0 = off, 1.. stages on), unmetKW,
+           rejectKW (optional: heat to air, tower or ground), notes: [plain sentences] }
+```
+Rules the checker (`checkEquipmentResult(input, result)`) enforces: `outputKW + unmetKW = loadKW`; the leaving
+temperature agrees with Q = m·cp·ΔT to 1 %; electric COP = output / input; fuel efficiency in (0, 1].
+Extra fields a unit may take or give (optional, ignored by the checker): the heat pump (`engine/heatpump.js`) takes
+`rh` (outdoor relative humidity 0-1, for frost), `sourceEnteringC` and `sourceFlowKgS` (water-source), and returns
+`detail` (refrigerant temperatures, pressure ratio, efficiencies, defrost, speed, cycling) for the page to open up.
+Each machine agent writes its model in `src/engine/<kind>.js` (UMD, like `contract.js`) and one test that runs its
+results through `checkEquipmentResult`.
+
+## 4. Plants: how equipment combines (the sequencing hook)
+
+```
+runPlant(units, input, strategy?)   units = [{ id, model, spec }] in lead-first order
+strategy(units, input) -> [loadKW asked of each unit]
+```
+Default strategy `leadLag`: stage units on in order until the running capacity covers the load, then every running
+unit carries the same fraction of its capacity. Units are in **parallel** on a common header: each sees the plant's
+entering water; the plant's leaving water is the flow-weighted mix. Returns
+`{ outputKW, unmetKW, inputKW: { elec, gas }, leavingWaterC, flowKgS, units: [results], notes }`.
+Other strategies (most-efficient-first, heat pumps before boilers by outdoor air, series piping) are new functions
+with the same signature; series piping is a strategy that calls `simulate` on unit 2 with unit 1's leaving water.
+
+## 5. Screens: how a new page joins the side menu
+
+Every page includes the shared shell with **one line**, as the first thing in `<body>`:
+```html
+<script src="shell.js"></script>
+```
+`src/shell.js` draws the left side menu (collapsible on a wide screen, a drawer behind ☰ on a phone) and loads
+`shell.css` itself. The menu is the `SCREENS` list at the top of `shell.js`:
+```js
+{ id: 'chiller', label: 'Chiller', href: 'chiller.html', built: false, note: 'Step 2: the chiller engine' },
+```
+To add your screen: make `src/<id>.html` with the one-line include, then in `SCREENS` set `built: true` on your entry
+(or add one). While `built` is false the menu links to `soon.html?s=<id>`, a placeholder that shows the note.
+The current page is highlighted from its file name; nothing else to wire.
+
+## 9. Electric meters (src/engine/meters.js, 2026-12-18)
+
+Meter tree (campus main → plant and buildings → end-use submeters) on hourly electric inputs. Electric inputs come from the
+contract: building `components.lights` and `components.equipment`, fans from `airflowM3s`, and equipment `result.inputKW`
+where `fuel === 'elec'`; `Engine.meters.fromContract(cfg, buildingHours, plantUnits)` maps them to the leaf ids the tree
+uses. Instance values (campus, buildings, tariff, power factors, losses) live in `DEFAULT_CONFIG`; help for humans is
+`docs/help/meters.md`. Trend points: `registerTrends(registry, model)` adds `CAMPUS/METERS/<NODE>/KW|KVAR|PF`.
+Building blocks for a screen (see `weather.html` / `buildings.html` as worked examples): `src/ui.js` (`UI.controls`
+for sliders, checkboxes and selects; `UI.tiles` for numbers that open to show `{ eq: [[label, text]], plain }`, the
+show-the-math pattern) and `src/plot.js` (`Plot.line`, `Plot.stack`, `Plot.scatter`, `Plot.psych`, SVG, colours from
+style.css). Set `document.body.dataset.ready = '1'` when drawn, for the smoke test. Each screen has a help page for
+people in `docs/help/<id>.md`: what it shows, the physics in plain words, three things to try.
+
+## Instance config (one object per campus)
+
+Everything that makes one instance itself lives in **`src/config.js`** (`window.CampusConfig` in the browser,
+`require('../config.js')` in Node): the campus name and display units, the made-up town (latitude, elevation), the
+weather generator's knobs and the design days, the setpoints and water temperatures every building starts from, the
+list of buildings (`{ id, name, type, over }`), the plant's equipment (`{ id, kind, spec }`, step 2 adds these), and the
+tariff. Engines take their defaults from it and hold only the method. A page loads it before the engines:
+```html
+<script src="config.js"></script>
+<script src="engine/psychro.js"></script> ... <script src="engine/loads.js"></script>
+```
+Rules, so the app can later be containerized with several instances (2026-12-18): relative URLs only, no
+host or port in any page or script; nothing instance-specific outside `config.js`; until your module reads from it,
+keep your defaults in one block at its top. Building ids are upper case because they appear in point names.
+
+## Point names (adopted from campus-trends' `docs/POINTS.md`, 2026-12-18)
+
+`<SCOPE>/<EQUIPMENT>/<POINT>`: upper case, `A-Z 0-9 _ -`, 2 to 6 parts; SCOPE is `CAMPUS` or `PLANT`. Values are
+stored in SI, converted to IP on display and CSV export. Examples: `CAMPUS/WEATHER/OAT`, `CAMPUS/ALDER/ZONE_T`,
+`PLANT/CH-1/KW_PER_TON`. `contract.checkPointId(id)` checks one. The contract's own records map to points as
+`contract.WEATHER_POINTS` (`tdb → CAMPUS/WEATHER/OAT`, `rh → .../RH`, `twb → .../WETBULB`, `tdp → .../DEWPT`,
+`w → .../W`, `h → .../ENTH`, `wind → .../WIND`, `solar.H → .../SOLAR_H`) and `contract.BUILDING_POINTS`
+(`heatKW → CAMPUS/<ID>/HEAT`, `coolKW → COOL`, `tZoneC → ZONE_T`, `oaFrac → OA_FRAC` (×100: points store percent), ...).
+Machines use `PLANT/<unit id>/<POINT>` with the unit ids from `config.equipment`. The full table, the registry and the
+recorder are campus-trends' (`src/engine/trends.js`, `docs/POINTS.md`).
+
+## Air handlers (engine/ahu.js, added 2026-12-18)
+
+`Engine.ahu.units()` builds one spec per entry in `config.ahus`; `hour(spec, weather, roomFromLoads(buildingHour, weather))` runs
+one hour on top of the building engine's room balance; `day(spec, yearRecords, startHour)` and `designDay(spec, dayRecords)` run 24.
+`handoff(result)` is what the plants and meters take: `{ fanElecKW, humidElecKW, chw: { loadKW, flowKgS, supplyC, returnC },
+hw: { ... } }` (SI, contract units). The chilled water a unit sends back (`chw.returnC`, `flowKgS`) is the chiller's
+`enteringWaterC` and flow once a campus run sums the units; hot water likewise for the boiler or heat pump.
+
+## Checks
+
+`node --test tests/*.test.js`: contract (this file's shapes), psychrometrics against ASHRAE table values, the
+building RC model's energy balance, a hand-calculated design load for one box, and a headless smoke of every page.
+
+## 6. Trends: make your outputs trendable with one line each (added 2026-12-18, branch feat/trends-1218)
+
+Every output you want on the trend screen or in a CSV is a **point**: an id like `PLANT/CH-1/KW_PER_TON`, a unit, a description,
+and a function that reads it from your hour's result. Naming scheme and the full table: `docs/POINTS.md`. Code: `src/engine/trends.js`.
+```js
+const t = Engine.trends.shared.forScreen('chiller');      // browser; in Node: require('./trends.js').shared
+t.analog('PLANT/CH-1/KW', 'kW', 'chiller 1 electric input', (ctx) => ctx.plant.units[0].inputKW);
+t.binary('PLANT/CH-1/RUN', 'chiller 1 running', (ctx) => ctx.plant.units[0].staging > 0);
+```
+SI values only; the screen and the CSV convert to IP. To let the trend screen run your engine fast, push a source:
+`Engine.trends.sources.push({ id, label, points: [ids], maxDays, async run({ startDay, days }, recorder, progress) { for (...) { recorder.sample(hour * 60, ctx); await progress(frac); } } })`.
+Time is minutes since 2029-01-01 00:00 (a Monday): contract hour `h` is minute `60 * h`.
+
+## 7. Scenarios (added 2026-12-18; runs on the campus engine since feat/scenarios-campus-1218)
+
+`src/engine/scenarios.js` (+ `scenarios.html`, `scenarios-worker.js`): a scenario is a name plus a diff of config paths
+(the same dotted paths as `controls.diff/apply`) and the run option `demandLimitKW`. A run is `controls.apply(config, diff)` ->
+`campus.build({ config })` -> `campus.run(campus, recs, { demandLimitKW, warm, cycles })`; KPIs come from the hours it returns.
+To expose a new setting add it to `SETTINGS`. Details: `docs/help/scenarios.md`.
+
+## 8. Controls: schedules, setpoints, resets, loops (added 2026-12-18, branch feat/controls-1218)
+Settings live in the `controls` block of `src/config.js` (week schedules `[startH, endH, 'occ'|'standby']` Mon..Sun, holidays,
+setpoints per mode, optimal start, `resets.hw/chw` two-point lines, `resets.dat/static` trim-and-respond, `loops` PI + process).
+The method is `src/engine/controls.js` (pure, UMD). A building engine takes them through one option:
+```js
+L.run(building, recs, { ctl: Engine.controls.loadsHook(CampusConfig.controls) })   // per hour: mode, setpoints, hw/chw supply
+```
+`hourControl(ctl, id, wx, { tZoneC, tauH })` → `{ mode: 'occ'|'standby'|'unocc'|'warmup', occupied, heatSetC, coolSetC,
+hwSupplyC, chwSupplyC, who, level, source }`. Without `opts.ctl` the loads engine is unchanged (type schedules, `config.loads`).
+**Scenario record** (what the controls screen saves, for the scenarios screen): localStorage `campus-sim.scenarios.v1` =
+`[{ name, created, from, diff }]`, `diff` a flat map of dotted paths from the config root to new values (arrays whole), e.g.
+`{ "controls.setpoints.occHeatC": 20 }`; `controls.apply(config, diff)` rebuilds the edited config, `controls.diff(a, b)` makes one.
+
+## 7. Export CSV on every screen (2026-12-18)
+
+Every screen has the same "Export CSV" button under its title (`Export.screen`, src/export.js) and, where it has a sweep or a second table, an extra
+button. A screen's builder is `src/engine/export-<screen>.js` (pure, registers with `Engine.exports`, src/engine/exports.js); the page hands it
+what it holds. Rules: ISO `Timestamp` first (a table that is not hourly names its own first column), a `[unit]` in every other header cell, IP as
+displayed (`units: 'SI'` for SI), file `<instance>-<screen>[-<part>]-<date>.csv`. The Campus screen also has "Download all (year, hourly)": every
+trend point the campus run fills (outdoor air, loads, plants, meters, the electric-meter tree), header cells in the Trend logs format. Tests:
+`tests/export-<screen>.test.js` (header, row count, round trip) and `tests/export-smoke.test.js` (clicks every button in headless Chromium; needs
+`PLAYWRIGHT=` and `CHROMIUM=`, skips without them).

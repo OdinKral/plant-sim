@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boilers: why return water temperature is everything (a made-up plant)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script src="shell.js"></script>
+<header>
+  <h1>Boilers: why return water temperature is everything</h1>
+  <p class="sub"><span id="campus-name"></span>A made-up hot-water plant: N identical "typical" boilers (condensing or not), a reset schedule, radiators and coils,
+    primary/secondary or variable-primary piping. Move a slider; click any number to see its formula, the values that went in,
+    and one plain sentence. <a href="#try">Three things to try</a> · <a href="#sources">Where the formulas come from</a></p>
+</header>
+<main>
+  <aside id="controls" aria-label="Settings"></aside>
+  <section id="results">
+    <div id="warn" class="warn" hidden></div>
+    <p id="hourline" class="verdict"></p>
+    <div id="tiles" class="tiles"></div>
+    <div id="math" class="math" aria-live="polite"><b>Open any number</b><p class="muted">Click a tile (or a row of the calculation sheet) to see how it was worked out.</p></div>
+    <div id="changed" class="changed" aria-live="polite"><b>What changed</b><p class="muted">Move a slider: the key numbers before and after show up here.</p></div>
+
+    <h2 class="sec">Why condensing needs cold return water</h2>
+    <p id="why" class="verdict"></p>
+    <div class="grid2" id="why-charts"></div>
+    <div class="chart"><h3>Where the fuel goes this hour<span id="loss-note"></span></h3><div id="losses" class="lossbars"></div></div>
+
+    <h2 class="sec">One day, hour by hour</h2>
+    <p class="muted">A day whose average is the outdoor temperature you picked, 9 °F colder at dawn and warmer mid-afternoon.</p>
+    <p id="cursor" class="cursor muted">Hover a chart to read one hour.</p>
+    <div class="grid2" id="day"></div>
+
+    <h2 class="sec">The season: reset schedules compared</h2>
+    <p id="season-line" class="verdict"></p>
+    <div id="season-table"></div>
+    <div class="grid2" id="season-charts"></div>
+
+    <h2 class="sec">Calculation sheet (the hour you picked)</h2>
+    <p class="muted">The chain from the weather to the gas meter, in order. Click a row to open it above.</p>
+    <div id="sheet"></div>
+
+    <h2 class="sec" id="try">Three things to try</h2>
+    <ol class="try">
+      <li><b>Kill condensing with a decoupler.</b> Leave piping on primary/secondary, set outdoor air to 40 °F, and look at "Into the boiler"
+        vs "Back from the buildings": the boiler pumps push more water than the buildings take, the extra runs through the common pipe,
+        and the boiler sees warmer water than the buildings send back. Switch piping to variable primary and watch efficiency jump.</li>
+      <li><b>Few at high fire or many at low fire?</b> With variable primary, switch staging to "many at low fire": each boiler fires gently,
+        the flue gets colder, efficiency goes up. Switch back to primary/secondary: now every extra boiler adds its own pump flow
+        and the blending eats the gain. The right answer depends on the piping.</li>
+      <li><b>Reset deep, then find the floor.</b> Drag "Supply at mild weather" down (and the cold end too). The season table shows condensing hours and
+        efficiency rising, until the coldest days stop being met (the radiators need hot enough water to put out the heat).
+        Switch the valves to three-way and see how much of the gain the bypassed water gives back.</li>
+    </ol>
+
+    <h2 class="sec" id="sure">How sure is this?</h2>
+    <div id="howsure"></div>
+
+    <h2 class="sec" id="sources">Where the formulas come from</h2>
+    <ul class="src">
+      <li>Combustion of natural gas taken as methane: CH₄ + 2λ(O₂ + 3.76 N₂) → CO₂ + 2 H₂O + 2(λ−1) O₂ + 7.52λ N₂; dew point from the water vapour's
+        partial pressure; efficiency by losses. Checked against J. Braun, Purdue ME 418, "Methane Furnace Combustion Example" (2024): their efficiency
+        table (100–200 °F exhaust, 20 % excess air) and dew-point chart (0–50 % excess air). See tests/boiler.test.js.</li>
+      <li>Water saturation pressure and temperature: IAPWS-IF97, Region 4 (IAPWS R7-97, 2012), checked against its verification tables 35 and 36.
+        Latent heat and mean heat capacities: steam tables and NIST-JANAF averages over 20–250 °C.</li>
+      <li>Rated test point (80 °F in, 180 °F out): U.S. DOE test procedure for commercial packaged boilers, which incorporates ANSI/AHRI Standard 1500-2015
+        (Federal Register 81 FR 79224, 2016-11-10, section III.F).</li>
+      <li>CO₂: U.S. EPA GHG Emission Factors Hub, natural gas 53.06 kg CO₂ per MMBtu (HHV); pure methane by stoichiometry gives 52.1.</li>
+      <li>Emitter output vs mean water temperature (Q ∝ ΔT<sup>n</sup>, n ≈ 1.3 for radiators and convectors): ASHRAE Handbook—HVAC Systems and Equipment, chapter on hydronic heat-distributing units and radiators.
+        Primary/secondary decoupling and reset: standard hydronic practice (ASHRAE Handbook—HVAC Systems and Equipment, hydronic heating and cooling).</li>
+      <li>Cycling: the classic on/off-with-differential result (t<sub>on</sub> = CΔT/(Q<sub>min</sub>−Q), t<sub>off</sub> = CΔT/Q). Season: the bin method
+        (ASHRAE Handbook—Fundamentals, energy estimating chapter), with a made-up climate.</li>
+      <li>Antecedents in our own work: plant-sim's first boiler table (src/sim.js), an earlier private project's linear efficiency vs return, hvac-flow-sim's part-load curve.
+        This page replaces them with the combustion physics above.</li>
+    </ul>
+    <p class="muted">Everything here is invented: no real site, building or boiler. "Typical" curves have the shape of catalogue curves; they are not any product's ratings.</p>
+  </section>
+</main>
+<script src="config.js"></script>
+<script src="engine/contract.js"></script>
+<script src="engine/psychro.js"></script>
+<script src="engine/weather.js"></script>
+<script src="engine/boiler.js"></script>
+<script src="engine/trends.js"></script>
+<script src="engine/exports.js"></script>
+<script src="engine/export-boiler.js"></script>
+<script src="export.js"></script>
+<script src="ranges.js"></script>
+<script src="boiler-app.js"></script>
+<footer class="muted">Made-up data, for learning. Not affiliated with any institution. <a href="../index.html">All pages and credits</a>.</footer>
+</body>
+</html>

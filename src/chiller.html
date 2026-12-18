@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chiller plant: chillers, towers, pumps and lift (a made-up plant)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script src="shell.js"></script>
+<header>
+  <h1>Chiller plant: how chilled water is made, and what it costs</h1>
+  <p class="sub">A made-up plant of identical chillers, cooling towers and pumps. Chiller curves are ASHRAE's generic "minimally compliant" sets,
+    not any maker's machine. Move a slider; click any number to see its formula, the values that went in, and what it means.
+    <a href="#try">Three things to try</a> · <a href="#sources">Where the formulas come from</a></p>
+</header>
+<main>
+  <aside id="controls" aria-label="Settings"></aside>
+  <section id="results">
+    <div id="warn" class="warn" hidden></div>
+    <div id="tiles" class="tiles"></div>
+    <div id="math" class="math" aria-live="polite"></div>
+    <div id="changed" class="changed" aria-live="polite"><b>What changed</b><p class="muted">Move a slider: the key numbers before and after show up here.</p></div>
+    <p id="verdict" class="verdict"></p>
+
+    <h2 class="sec">One machine: part load and lift</h2>
+    <div id="g-machine" class="grid2"></div>
+    <h2 class="sec">The plant: where the power goes</h2>
+    <div id="g-plant" class="grid2"></div>
+    <h2 class="sec">Weather and the tower</h2>
+    <div id="g-weather" class="grid2"></div>
+    <h2 class="sec">Low ΔT syndrome</h2>
+    <div id="g-dt" class="grid2"></div>
+    <h2 class="sec">Pumps</h2>
+    <div id="g-pumps" class="grid2"></div>
+
+    <h2 class="sec">Calculation sheet (this hour)</h2>
+    <p class="muted">The chain from the load to the meter, in order. Click a row to open it above.</p>
+    <div id="sheet"></div>
+
+    <h2 class="sec" id="try">Three things to try</h2>
+    <ol class="try">
+      <li><b>Make low ΔT happen.</b> Drag "ΔT the coils give back" from 10 °F down to 4 °F. Watch a third chiller start for <i>flow</i>, not load,
+        each chiller's load drop, and pump power climb. Then set staging to "on load only": the decoupler runs backwards and the supply water to the buildings warms up.</li>
+      <li><b>Reset the condenser water.</b> Set the wet bulb to 55 °F, then switch condenser water reset off and on. Colder water lowers the lift and the chiller kW;
+        the tower fans work harder. On the lift chart the "now" dot slides left toward higher COP.</li>
+      <li><b>Find free cooling.</b> Turn the waterside economizer on, set the load to 300 tons and drag the wet bulb down from 60 °F. Below about 45 °F the tower
+        carries part of the load through the plate heat exchanger; lower still it carries all of it and the chillers stop.</li>
+    </ol>
+
+    <h2 class="sec" id="sources">Where the formulas come from</h2>
+    <ul class="src">
+      <li>Chiller curves (CAP-f-T, EIR-f-T, EIR-f-PLR) and how they combine: ANSI/ASHRAE/IES Standard 90.1-2019, Addendum bd (2022), Normative Appendix J,
+        Tables J-3 and J-5 (sets I, F, B, Path A). The same curve form as DOE-2 and EnergyPlus <i>Chiller:Electric:EIR</i>.</li>
+      <li>Rating conditions and IPLV (44 °F leaving, 85/75/65/65 °F condenser water, weights 1/42/45/12 %): AHRI Standard 550/590.
+        Full-load and IPLV targets: 90.1-2019 Table 6.8.1-3; the tests check the curves reproduce them.</li>
+      <li>Cooling tower: Merkel's equation with the Chebyshev four-point integral and the characteristic KaV/L = C(L/G)<sup>−n</sup>:
+        CTI ATC-105; ASHRAE Handbook—HVAC Systems and Equipment, ch. 40. Fan sizing: 90.1-2019 Table 6.8.1-7 (40.2 gpm/hp).</li>
+      <li>Moist-air properties: ASHRAE Handbook—Fundamentals (2017), ch. 1, through the shared <code>engine/psychro.js</code>.</li>
+      <li>Pumps and fans: affinity laws and water horsepower (gpm × ft / 3960): Hydraulic Institute; any fluid-mechanics text.</li>
+      <li>Carnot COP and lift: any thermodynamics text (e.g. Çengel &amp; Boles, ch. 6).</li>
+      <li>Low ΔT syndrome, decoupler and variable-primary pumping: S. Taylor, "Degrading chilled water plant delta-T: causes and mitigation", ASHRAE Transactions 108(1), 2002.</li>
+    </ul>
+  </section>
+</main>
+<footer class="muted">Everything here is invented: the plant, the loads and the sizes. Real, named physics; not a design tool.</footer>
+<script src="config.js"></script>
+<script src="engine/contract.js"></script>
+<script src="engine/psychro.js"></script>
+<script src="engine/chiller.js"></script>
+<script src="engine/trends.js"></script>
+<script src="engine/exports.js"></script>
+<script src="engine/export-chiller.js"></script>
+<script src="export.js"></script>
+<script src="ranges.js"></script>
+<script src="xychart.js"></script>
+<script src="chiller-app.js"></script>
+<footer class="muted">Made-up data, for learning. Not affiliated with any institution. <a href="../index.html">All pages and credits</a>.</footer>
+</body>
+</html>

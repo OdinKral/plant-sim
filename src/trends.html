@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trend logs: any point, any range, CSV out (made-up campus)</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .tr-main { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 14px; padding: 10px 20px 30px; align-items: start; }
+  @media (max-width: 1000px) { .tr-main { grid-template-columns: 1fr; } .tr-right { order: -1; } }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink2); margin: 0 0 8px; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 6px 0; }
+  .row label { color: var(--ink2); font-size: 12px; }
+  select, input[type=date], input[type=search], button { font: inherit; padding: 4px 8px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; }
+  button { cursor: pointer; } button:hover { border-color: var(--s1); }
+  button.primary { background: var(--s1); color: #fff; border-color: var(--s1); font-weight: 600; }
+  button[aria-pressed=true] { border-color: var(--s1); box-shadow: inset 0 0 0 1px var(--s1); font-weight: 600; }
+  input[type=search] { width: 100%; }
+  progress { width: 100%; height: 8px; }
+  .status { font-size: 12px; color: var(--ink2); min-height: 2.6em; }
+  .oa { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
+  .oa button { text-align: left; padding: 6px 8px; display: block; }
+  .oa .v { font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; display: block; }
+  .oa .k { font-size: 11px; color: var(--ink2); }
+  #tree { max-height: 360px; overflow: auto; font-size: 13px; margin-top: 8px; }
+  #tree details { margin-left: 10px; } #tree > details { margin-left: 0; }
+  #tree summary { cursor: pointer; font-weight: 600; padding: 1px 0; }
+  #tree label { display: flex; gap: 6px; align-items: baseline; padding: 1px 0 1px 14px; cursor: pointer; }
+  #tree .u { color: var(--ink2); font-size: 11px; margin-left: auto; white-space: nowrap; }
+  #tree .off { color: var(--ink2); }
+  #picked { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+  .chip { display: flex; align-items: center; gap: 6px; font-size: 12px; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; }
+  .chip i { width: 14px; height: 3px; flex: none; border-radius: 2px; }
+  .chip b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  .chip button { padding: 0 6px; font-size: 12px; }
+  .chip .ax { min-width: 26px; }
+  .chartbox { padding: 8px 10px; }
+  #chart { width: 100%; display: block; touch-action: none; cursor: crosshair; }
+  #readout { font-variant-numeric: tabular-nums; min-height: 2.8em; font-size: 13px; margin: 6px 0 0; }
+  #readout span { white-space: nowrap; margin-right: 12px; }
+  #readout i { display: inline-block; width: 10px; height: 3px; margin-right: 4px; vertical-align: middle; }
+  table.stats { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+  table.stats th, table.stats td { text-align: right; padding: 3px 8px; border-bottom: 1px solid var(--line); }
+  table.stats th:first-child, table.stats td:first-child { text-align: left; }
+  .empty { color: var(--ink2); padding: 30px 10px; text-align: center; }
+</style>
+</head>
+<body>
+<script src="shell.js"></script>
+<header>
+  <h1>Trend logs</h1>
+  <p class="sub">Log any point of the made-up campus over a simulated day, week or year, read it like a building automation trend, and export it as a CSV file.
+    Outdoor air is always one click away. Everything here is invented data. (Help: docs/help/trends.md)</p>
+</header>
+<main class="tr-main">
+  <aside>
+    <section class="card" aria-label="Run">
+      <h2>1 · Log a run</h2>
+      <div class="row"><label for="src">What to run</label><select id="src"></select></div>
+      <p id="srcdesc" class="status"></p>
+      <div class="row"><label for="start">Start</label><input id="start" type="date" min="2029-01-01" max="2029-12-31" value="2029-01-01"></div>
+      <div class="row" id="lens"><label>Length</label></div>
+      <div class="row" id="srcopts"></div>
+      <div class="row"><button id="run" class="primary" type="button">Run and log</button></div>
+      <progress id="prog" max="1" value="0" hidden></progress>
+      <p id="runstatus" class="status" aria-live="polite"></p>
+    </section>
+    <section class="card" aria-label="Points">
+      <h2>2 · Pick points</h2>
+      <input id="q" type="search" placeholder="Search: heat pump, ALDER, dew point…" aria-label="Search points">
+      <div id="tree"></div>
+      <div id="picked" aria-label="Shown points"></div>
+    </section>
+  </aside>
+  <section class="tr-right">
+    <section class="card" aria-label="Outdoor air">
+      <h2>Outdoor air</h2>
+      <div id="oa" class="oa"></div>
+    </section>
+    <section class="card chartbox" aria-label="Trend chart">
+      <div class="row">
+        <label for="iv">Interval</label><select id="iv"></select>
+        <label for="agg">Roll up by</label><select id="agg"></select>
+        <span><button id="uSI" type="button" aria-pressed="false">SI</button><button id="uIP" type="button" aria-pressed="true">IP</button></span>
+        <span style="margin-left:auto"><button id="zin" type="button" title="Zoom in" aria-label="Zoom in">+</button>
+          <button id="zout" type="button" title="Zoom out" aria-label="Zoom out">−</button>
+          <button id="zall" type="button">Whole log</button>
+          <button id="z1d" type="button">1 day</button><button id="z1w" type="button">1 week</button></span>
+      </div>
+      <canvas id="chart" role="img" aria-label="Trend chart of the selected points"></canvas>
+      <p id="readout" class="muted" aria-live="polite">Hover or touch the chart to read a time. Mouse wheel zooms, drag pans, double-click shows the whole log.</p>
+      <div class="row">
+        <label for="what">Export</label>
+        <select id="what"><option value="view">what is on screen</option><option value="all">the whole log</option></select>
+        <label><input id="xl" type="checkbox"> Excel-friendly time (space, not T)</label>
+        <span id="exp"></span>
+      </div>
+    </section>
+    <section class="card" aria-label="Numbers for the range on screen">
+      <h2>Numbers for the range on screen</h2>
+      <div id="stats"></div>
+    </section>
+  </section>
+</main>
+<script src="engine/trends.js"></script>
+<script src="engine/heatpump.js"></script>
+<script src="sim.js"></script>
+<script src="engine/trends-points.js"></script>
+<script src="export.js"></script>
+<script src="trends-app.js"></script>
+<footer class="muted">Made-up data, for learning. Not affiliated with any institution. <a href="../index.html">All pages and credits</a>.</footer>
+</body>
+</html>

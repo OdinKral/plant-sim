@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-campus-title="%s campus energy (made-up)">Santulana College campus energy (made-up)</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .dash { max-width: 1180px; margin: 0 auto; padding: 10px 20px 30px; }
+  .clockbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+  .clockbar .when { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; min-width: 150px; }
+  .clockbar input[type=range] { flex: 1; min-width: 200px; }
+  .clockbar button, .clockbar select { font: inherit; padding: 4px 10px; }
+  .story { font-size: 17px; line-height: 1.5; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--s3); border-radius: 8px; padding: 10px 14px; margin: 12px 0; min-height: 4.6em; }
+  .gauges { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+  .gauge { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px; text-align: center; }
+  .gauge svg { width: 100%; max-width: 220px; height: auto; }
+  .gauge .gv { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; margin-top: -8px; }
+  .gauge .gk { color: var(--ink2); font-size: 12px; }
+  h2.sec { font-size: 15px; margin: 18px 0 8px; }
+  .bldgs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+  .bcard { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: grid; grid-template-columns: 74px 1fr; gap: 10px; align-items: center; }
+  .orb { width: 66px; height: 66px; border-radius: 50%; }
+  .orb.live { transition: background-color .6s, box-shadow .6s; }
+  .bcard .bn { font-weight: 650; }
+  .bcard .bs { font-size: 13px; color: var(--ink2); }
+  .bcard .bt { font-size: 13px; font-weight: 600; margin-top: 3px; }
+  .rank { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .rrow { display: grid; grid-template-columns: 24px 140px 1fr 110px; gap: 8px; align-items: center; margin: 6px 0; font-variant-numeric: tabular-nums; }
+  .rbar { height: 12px; border-radius: 0 4px 4px 0; transition: width .4s; }
+  .small { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--s6); border-radius: 8px; padding: 10px 14px; margin-top: 12px; }
+  .cols { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; }
+  @media (max-width: 860px) { .cols { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<script src="config.js"></script>
+<script src="shell.js"></script>
+<header>
+  <h1><span data-campus-name>Santulana College</span>: our campus heat, right now</h1>
+  <p class="sub">A made-up campus, played through one simulated week. Settings come from the <a href="index.html">plant simulator</a> page.
+    Idea credit: Oberlin College's Environmental Dashboard and building orbs (built with Lucid); our own design and code.</p>
+</header>
+<div class="dash">
+  <div class="clockbar">
+    <button id="play" aria-label="Play or pause">⏸ Pause</button>
+    <span class="when" id="when">Mon 00:00</span>
+    <input id="scrub" type="range" min="0" max="2015" value="0" aria-label="Time in the week">
+    <label>Speed <select id="speed"><option value="0.4">1 day / 15 s</option><option value="1" selected>1 day / 6 s</option><option value="3">1 day / 2 s</option></select></label>
+  </div>
+  <div class="story" id="story" aria-live="polite"></div>
+  <div class="gauges" id="gauges"></div>
+  <h2 class="sec">Each building, compared with its own usual for this time of day</h2>
+  <div class="bldgs" id="bldgs"></div>
+  <div class="cols">
+    <div>
+      <h2 class="sec">This week so far: heat per square foot (lower is better)</h2>
+      <div class="rank" id="rank"></div>
+    </div>
+    <div>
+      <h2 class="sec">One small thing</h2>
+      <div class="small" id="small"></div>
+    </div>
+  </div>
+</div>
+<footer class="muted">Everything here is invented: campus, buildings, equipment and weather. Simulated, not measured. <a href="assumptions.html">How it works</a> · <a href="ground.html">Ground loop</a>.</footer>
+<footer class="muted">Made-up data, for learning. Not affiliated with any institution. <a href="../index.html">All pages and credits</a>.</footer>
+<script src="engine/heatpump.js"></script>
+<script src="sim.js"></script>
+<script src="engine/trends.js"></script>
+<script src="engine/exports.js"></script>
+<script src="engine/export-dashboard.js"></script>
+<script src="export.js"></script>
+<script src="dashboard.js"></script>
+<script>Export.screen({ id: 'dashboard', title: 'Download the played week, every 5 minutes, as a CSV file (units in the header)', extra: [{ label: 'Export ranking CSV', title: 'Download the building ranking for the week' }], opts: () => window.DashApp.state });</script>
+</body>
+</html>

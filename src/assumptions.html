@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>plant-sim: assumptions</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  article { max-width: 760px; margin: 0 auto; padding: 16px 20px 40px; background: var(--surface); }
+  h2 { font-size: 16px; margin-top: 22px; }
+  code { font-size: 13px; }
+  table { border-collapse: collapse; font-size: 13px; }
+  td, th { border-bottom: 1px solid var(--grid); padding: 3px 10px 3px 0; text-align: left; }
+</style>
+</head>
+<body>
+<script src="config.js"></script>
+<script src="shell.js"></script>
+<article>
+<p><a href="index.html">← back to the plant</a> · <a href="ground.html">Ground loop (well field)</a></p>
+<h1>How the made-up plant works</h1>
+<p>Everything is invented: <span data-campus-name>Santulana College</span>, its four buildings, the equipment and the weather pattern. The physics is
+deliberately simple so anyone can follow it. It is a conversation starter, not a design or energy-audit tool.
+Each step is 5 minutes; a week is 2,016 steps and re-runs in a few milliseconds when you move a slider.</p>
+
+<h2>Weather</h2>
+<p>Outdoor air = the average you pick + a day-night swing (coldest about 4 am, warmest about 4 pm) + a slow wander over the
+days + a little seeded noise. "Cold snap" falls about 28 °F over three days. A typical heating-climate pattern, not data
+from any weather station.</p>
+
+<h2>Buildings</h2>
+<p>Each building is one room-sized lump: <code>C·dT/dt = Q<sub>coil</sub> + Q<sub>gains</sub> − UA·(T − T<sub>out</sub>)</code>,
+solved exactly over each step. C = UA × time constant.</p>
+<table>
+<tr><th>Building</th><th>UA, Btu/h·°F</th><th>Time constant</th><th>Gains occupied / empty, MBH</th><th>Coils, MBH at 160 °F water</th><th>Occupied</th></tr>
+<tr><td>Alder Hall (classrooms)</td><td>9,000</td><td>30 h</td><td>260 / 40</td><td>820</td><td>weekdays 7–22</td></tr>
+<tr><td>Birch Library</td><td>6,000</td><td>30 h</td><td>160 / 30</td><td>560</td><td>weekdays 8–23, weekends 10–20</td></tr>
+<tr><td>Cedar House (residence)</td><td>8,000</td><td>35 h</td><td>210 / 130</td><td>720</td><td>always</td></tr>
+<tr><td>Dunmore Gym</td><td>7,000</td><td>20 h</td><td>190 / 20</td><td>640</td><td>weekdays 6–22, weekends 8–18</td></tr>
+</table>
+<p>Coil output = valve × design output × ((supply − room) / 90 °F)<sup>1.3</sup>, the usual radiator exponent, so
+cooler water delivers less heat. Each building's valve is a PI loop on room temperature. Warm-up moves the occupied setpoint
+earlier by the hours you choose. "Cold occupied hours" counts occupied time with the room more than 1 °F under setpoint.</p>
+
+<h2>Hot-water loop</h2>
+<p>Constant flow sized for a 20 °F drop at design (about 135 gpm). Return = supply − load / (500 × gpm).
+The loop holds about 3,600 gallons (30,000 Btu/°F); the plant asks for the load plus whatever brings the supply back to
+setpoint over 15 minutes. Outdoor reset is a straight line from (0 °F out → the cold-end value) to (60 °F out → the warm-end
+value). The plant shuts off at 62 °F outside.</p>
+<p>Piping is <b>in series</b>: return water goes through the heat pumps first (up to 140 °F leaving), then the boilers top it up.
+So the heat pumps also warm the water entering the boilers, which costs the boilers some condensing efficiency.</p>
+
+<h2>Heat pumps (2 × air-to-water, 500 MBH each at 47 °F out / 120 °F water)</h2>
+<p>Since 2026-12-18 the plant uses the campus-sim heat-pump engine (<code>engine/heatpump.js</code>; the <a href="heatpump.html">Heat pump</a>
+screen opens every step): refrigerant temperatures from the water and air plus heat-exchanger approaches, an R-410A-like
+saturation line, compressor capacity and power from displacement (thin suction gas in the cold, flash gas at high lift),
+the AHRI 210/240 frost band (17–45 °F, worst at 35 °F) and the compressor's pressure-ratio envelope. COP includes the
+outdoor fan and defrost. The old half-Carnot fit is gone; seasonal COPs here fell from about 2.3 to about 1.8, mostly
+because the plant's water runs 120–140 °F, where half of Carnot was generous.</p>
+<table>
+<tr><th>Rating point</th><th>This model</th><th>Typical published range (assumed)</th></tr>
+<tr><td>45 °F out / 95 °F water (A7/W35)</td><td>3.7</td><td>3.5–4.6</td></tr>
+<tr><td>45 °F out / 131 °F water (A7/W55)</td><td>2.4</td><td>2.3–3.2</td></tr>
+<tr><td>19 °F out / 95 °F water (A-7/W35)</td><td>2.5</td><td>2.2–3.2</td></tr>
+<tr><td>19 °F out / 131 °F water (A-7/W55)</td><td>1.8</td><td>2.0–2.5 (this model runs about 10 % low here)</td></tr>
+</table>
+<p>Capacity is 500 MBH per unit at 47 °F out / 120 °F water and follows the engine from there. They stop below the
+"heat pumps off below" changeover and below −5 °F outside. Part-load and cycling losses are left out.</p>
+
+<h2>Condensing boilers (2 × 1,500 MBH)</h2>
+<p>Efficiency follows entering-water temperature, the shape of published condensing curves: 97.5 % at 60 °F, 96 % at 80,
+94 % at 100, 90.5 % at 120, 88 % at 130, 87 % at 140, then flat near 86 %. They stop above the "boilers off above" lockout.</p>
+
+<h2>Staging (lead / lag)</h2>
+<p>Each bank has a lead unit that runs whenever there is demand. The lag unit stages on after 10 minutes above 90 % of the
+running capacity and off below 60 % of the capacity without it, after at least 30 minutes on. Running units share the load
+equally. The lead rotates every 24 hours.</p>
+
+<h2>Money and carbon</h2>
+<p>Gas and electricity prices are the sliders. CO₂: 11.7 lb per therm of gas (natural gas combustion) and 0.8 lb per kWh
+(a rough grid average; your grid may be cleaner or dirtier). Pumps, fans and domestic hot water are left out.</p>
+
+<h2>Checks</h2>
+<p><code>node --test tests/*.test.js</code> checks that heat is conserved (plant output = coil heat + change in loop storage; coil heat + gains
+= building losses + change in building storage) and the page smoke test loads it in headless Chromium.</p>
+</article>
+<footer class="muted">Made-up data, for learning. Not affiliated with any institution. <a href="../index.html">All pages and credits</a>.</footer>
+</body>
+</html>

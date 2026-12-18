@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controls: setpoints, schedules, resets and loops (made-up campus)</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .ct-main { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 14px; padding: 10px 20px 30px; align-items: start; }
+  @media (max-width: 1000px) { .ct-main { grid-template-columns: 1fr; } }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink2); margin: 0 0 8px; }
+  .card h3 { font-size: 14px; margin: 12px 0 6px; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 6px 0; }
+  .row label { color: var(--ink2); font-size: 12px; }
+  select, input, button { font: inherit; padding: 3px 7px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; }
+  input[type=number] { width: 78px; font-variant-numeric: tabular-nums; }
+  input[type=range] { padding: 0; }
+  button { cursor: pointer; } button:hover { border-color: var(--s1); }
+  button.primary { background: var(--s1); color: #fff; border-color: var(--s1); font-weight: 600; }
+  button[aria-pressed=true] { border-color: var(--s1); box-shadow: inset 0 0 0 1px var(--s1); font-weight: 600; }
+  #tree { font-size: 13px; }
+  #tree details { margin: 2px 0 4px; } #tree summary { cursor: pointer; font-weight: 600; padding: 2px 0; }
+  #tree button { display: block; width: 100%; text-align: left; border: 0; padding: 3px 8px 3px 14px; border-radius: 4px; background: none; }
+  #tree button[aria-current=true] { background: var(--grid); font-weight: 600; }
+  #tree button .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--s2); margin-left: 6px; vertical-align: middle; }
+  .muted { color: var(--ink2); font-size: 12px; }
+  .warn { color: var(--s8); font-size: 12px; }
+  /* week grid */
+  .wk { display: grid; grid-template-columns: 44px minmax(0, 1fr) 260px; gap: 4px 8px; align-items: center; }
+  @media (max-width: 760px) { .wk { grid-template-columns: 40px minmax(0, 1fr); } .wk .txt { grid-column: 2; } }
+  .wk .day { font-weight: 600; font-size: 12px; }
+  .lane { position: relative; height: 26px; background: var(--grid); border-radius: 4px; cursor: copy; touch-action: none; }
+  .lane .tick { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); pointer-events: none; }
+  .blk { position: absolute; top: 2px; bottom: 2px; border-radius: 4px; color: #fff; font-size: 11px; line-height: 22px; padding: 0 4px;
+    overflow: hidden; white-space: nowrap; cursor: grab; touch-action: none; user-select: none; }
+  .blk.occ { background: var(--s1); } .blk.standby { background: var(--s4); color: #191919; }
+  .blk .x { position: absolute; right: 2px; top: 0; font-size: 12px; opacity: .8; cursor: pointer; }
+  .blk::before, .blk::after { content: ''; position: absolute; top: 0; bottom: 0; width: 6px; cursor: ew-resize; }
+  .blk::before { left: 0; } .blk::after { right: 0; }
+  .axis { position: relative; height: 14px; font-size: 10px; color: var(--ink2); }
+  .axis span { position: absolute; transform: translateX(-50%); }
+  .wk .txt input { width: 100%; font-size: 12px; }
+  .legend i { display: inline-block; width: 12px; height: 10px; border-radius: 2px; vertical-align: middle; margin: 0 4px 0 10px; }
+  table.t { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  table.t th, table.t td { padding: 3px 8px; border-bottom: 1px solid var(--line); text-align: right; }
+  table.t th:first-child, table.t td:first-child { text-align: left; }
+  table.t td.changed input { border-color: var(--s2); }
+  table.t td.d-good { color: var(--s6); } table.t td.d-bad { color: var(--s8); }
+  svg.ch { width: 100%; display: block; touch-action: none; }
+  svg.ch text { fill: var(--ink2); font-size: 11px; }
+  svg.ch .gl { stroke: var(--grid); }
+  svg.ch .handle { cursor: grab; }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  @media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
+  .verdict { font-weight: 650; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--line); }
+  .verdict.stable { color: var(--s6); border-color: var(--s6); } .verdict.hunting { color: var(--s8); border-color: var(--s8); }
+  #changes li { font-size: 12px; font-family: ui-monospace, monospace; }
+  #status { min-height: 1.4em; }
+  .warn:empty { display: none; }
+</style>
+</head>
+<body>
+<script src="shell.js"></script>
+<header>
+  <h1>Controls</h1>
+  <p class="sub">The operator's view: every schedule, setpoint, reset and loop of <span id="campusName">the made-up campus</span> in one place.
+    Change one, then watch what it does to a week. Everything here is invented. (Help: docs/help/controls.md)</p>
+</header>
+<main class="ct-main">
+  <aside class="card" aria-label="What to control">
+    <h2>Points</h2>
+    <div class="row"><span class="muted">Units</span><button id="uIP" type="button" aria-pressed="true">IP</button><button id="uSI" type="button" aria-pressed="false">SI</button></div>
+    <div id="tree"></div>
+  </aside>
+  <div>
+    <section class="card" id="panel" aria-live="polite"></section>
+    <section class="card" id="preview" aria-label="What this changes">
+      <h2>What this changes</h2>
+      <div class="row"><label for="pvB">Building</label><select id="pvB"></select>
+        <label for="pvD">Week starting</label><input id="pvD" type="date" value="2029-01-15" min="2029-01-01" max="2029-12-24">
+        <button id="pvRun" type="button" class="primary">Run before / after</button><span class="muted" id="pvNote"></span></div>
+      <svg id="pvChart" class="ch" viewBox="0 0 900 260" role="img" aria-label="Zone temperature before and after"></svg>
+      <div id="pvTable"></div>
+    </section>
+    <section class="card" aria-label="Changes">
+      <h2>Your changes</h2>
+      <ul id="changes"></ul>
+      <div class="row">
+        <label for="scName">Save as scenario</label><input id="scName" placeholder="name, e.g. deeper setback">
+        <button id="scSave" type="button">Save scenario</button>
+        <button id="cfgCopy" type="button">Copy controls block for config.js</button>
+        <button id="undoAll" type="button">Put everything back</button>
+      </div>
+      <div class="muted" id="status"></div>
+      <textarea id="cfgOut" rows="6" style="width:100%;display:none;font:12px ui-monospace,monospace" aria-label="controls block for src/config.js"></textarea>
+    </section>
+  </div>
+</main>
+<script src="config.js"></script>
+<script src="engine/contract.js"></script>
+<script src="engine/psychro.js"></script>
+<script src="engine/weather.js"></script>
+<script src="engine/loads.js"></script>
+<script src="engine/controls.js"></script>
+<script src="engine/trends.js"></script>
+<script src="engine/exports.js"></script>
+<script src="engine/export-controls.js"></script>
+<script src="export.js"></script>
+<script src="controls-app.js"></script>
+<footer class="muted">Made-up data, for learning. Not affiliated with any institution. <a href="../index.html">All pages and credits</a>.</footer>
+</body>
+</html>

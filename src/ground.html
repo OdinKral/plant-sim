@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ground loop: water, flow and the earth (a made-up well field)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script src="shell.js"></script>
+<header>
+  <h1>Ground loop: how water picks up the earth's heat</h1>
+  <p class="sub">A made-up vertical well field: U-tubes in grouted bores, water or glycol pumped down and back up.
+    Move a slider; every number below can be opened to show its formula, the values that went in, and what it means.
+    <a href="index.html">Plant simulator</a> · <a href="dashboard.html">Campus dashboard</a> · <a href="assumptions.html">Plant assumptions</a> ·
+    <a href="#sources">Where the formulas come from</a></p>
+</header>
+<main>
+  <aside id="controls" aria-label="Settings"></aside>
+  <section id="results">
+    <div id="warn" class="warn" hidden></div>
+    <div id="tiles" class="tiles"></div>
+    <div id="math" class="math" aria-live="polite"><b>Open any number</b><p class="muted">Click a tile above (or any row of the calculation sheet) to see how it was worked out.</p></div>
+    <div id="changed" class="changed" aria-live="polite"><b>What changed</b><p class="muted">Move a slider: the key numbers before and after show up here.</p></div>
+
+    <h2 class="sec">Is there a best flow?</h2>
+    <p id="verdict" class="verdict"></p>
+    <p id="cursor" class="cursor muted">Hover a chart to read one flow.</p>
+    <div id="sweep" class="grid2"></div>
+
+    <h2 class="sec">Inside one bore</h2>
+    <div class="grid2" id="bore-views">
+      <div class="chart"><h3>Cross-section<span id="xs-note"></span></h3><div id="xsec"></div></div>
+      <div id="depth-host"></div>
+    </div>
+    <div class="grid2" id="field-views">
+      <div class="chart"><h3>The field from above<span id="plan-note"></span></h3><div id="plan"></div></div>
+      <div id="g-host"></div>
+    </div>
+
+    <h2 class="sec">The long run</h2>
+    <p id="longrun" class="verdict"></p>
+    <div id="long"></div>
+
+    <h2 class="sec">Calculation sheet (the design hour)</h2>
+    <p class="muted">The chain from the fluid to the pump, in order. Click a row to open it above.</p>
+    <div id="sheet"></div>
+
+    <h2 class="sec" id="try">Three things to try</h2>
+    <ol class="try">
+      <li><b>Feel the laminar cliff.</b> Set the fluid to propylene glycol 30 % and drag "Flow per bore" slowly up from 2 gpm.
+        Watch the Reynolds tile cross 2300, R<sub>b</sub>* drop, and the water back to the heat pump jump warmer, then flatten.
+        Switch to water: the same jump happens at about a third of the flow.</li>
+      <li><b>Find the bottom of the bowl.</b> In "Is there a best flow?", the total-power curve (heat pump + pump) has a low point.
+        Raise "Other loop head" or lower pump efficiency and watch the best flow slide left; switch to 3/4" pipe and watch it slide left a lot.</li>
+      <li><b>Drift the field.</b> Set cooling hours to 0 and heating hours to 2500, years to 30. The long-run chart sinks year after year
+        (heat taken out is not put back). Then tighten the spacing to 10 ft: the bores steal from each other and it sinks faster.
+        Balance the hours again and it levels off.</li>
+    </ol>
+
+    <h2 class="sec" id="sure">How sure is this?</h2>
+    <div id="howsure"></div>
+
+    <h2 class="sec" id="sources">Where the formulas come from</h2>
+    <ul class="src">
+      <li>Pipe flow: Reynolds number, laminar Nu = 3.66, Gnielinski correlation with the Petukhov friction factor:
+        Incropera, DeWitt, Bergman &amp; Lavine, <i>Fundamentals of Heat and Mass Transfer</i>, ch. 8. Transition blend: V. Gnielinski (2013),
+        "On heat transfer in tubes", Int. J. Heat Mass Transfer 63, 134–140.</li>
+      <li>Friction: Darcy–Weisbach; laminar 64/Re; P. K. Swamee &amp; A. K. Jain (1976), explicit form of the Colebrook equation, J. Hydraulics Div. ASCE 102(5).</li>
+      <li>Borehole resistance: line-source (zeroth-order multipole) formulas, G. Hellström (1991), <i>Ground Heat Storage</i>, Lund University;
+        J. Claesson &amp; G. Hellström (2011), "Multipole method to calculate borehole thermal resistances in a borehole heat exchanger", HVAC&amp;R Research 17(6).
+        Pipe placements A/B/C after N. D. Paul (1996), South Dakota State University thesis.</li>
+      <li>Fluid temperatures along the depth and R<sub>b</sub>*: Hellström (1991); H. Zeng, N. Diao &amp; Z. Fang (2003), "Heat transfer analysis of boreholes in vertical ground heat exchangers", Int. J. Heat Mass Transfer 46.</li>
+      <li>Ground response: finite line source, J. Claesson &amp; S. Javed (2011), "An analytical method to calculate borehole fluid temperatures for time-scales from minutes to decades", ASHRAE Transactions 117(2);
+        g-functions after P. Eskilson (1987), <i>Thermal analysis of heat extraction boreholes</i>, Lund University. Infinite line source: L. R. Ingersoll et al. (1954).</li>
+      <li>Water properties: IAPWS-based fits (density after Tanaka et al. 2001; viscosity, Vogel equation). Propylene glycol: our own fits to typical values in the ASHRAE Handbook—Fundamentals, ch. 31.</li>
+      <li>Design rules of thumb: 2.25–3 gpm per ton, and the pump-power grades (hp per 100 tons): S. Kavanaugh &amp; K. Rafferty (2014),
+        <i>Geothermal Heating and Cooling: Design of Ground-Source Heat Pump Systems</i>, ASHRAE.</li>
+      <li>Checked against <b>pygfunction</b> 2.3.0 (M. Cimmino, BSD-3), which is not used by this page: see tests/ground.test.js.</li>
+    </ul>
+  </section>
+</main>
+<footer class="muted">Everything here is invented: the field, the loads and the building. Real, named physics; not a design tool.</footer>
+<footer class="muted">Made-up data, for learning. Not affiliated with any institution. <a href="../index.html">All pages and credits</a>.</footer>
+<script src="config.js"></script>
+<script src="engine/trends.js"></script>
+<script src="engine/exports.js"></script>
+<script src="ground-sim.js"></script>
+<script src="engine/export-ground.js"></script>
+<script src="export.js"></script>
+<script src="ranges.js"></script>
+<script src="ground-app.js"></script>
+</body>
+</html>

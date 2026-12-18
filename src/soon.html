@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coming soon (campus sim)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script src="shell.js"></script>
+<header>
+  <h1 id="soon-title">Coming soon</h1>
+  <p class="sub" id="soon-note">This screen is not built yet.</p>
+</header>
+<main style="display:block">
+  <p class="muted">Placeholder. The screen list lives in <code>src/shell.js</code>; how a new screen joins it is in <code>docs/ENGINE.md</code>.</p>
+</main>
+<script>
+  (function () {
+    var id = new URLSearchParams(location.search).get('s');
+    var s = (window.CampusShell.SCREENS || []).filter(function (x) { return x.id === id; })[0];
+    if (!s) return;
+    document.title = s.label + ': coming soon (campus sim)';
+    document.getElementById('soon-title').textContent = s.label + ': coming soon';
+    document.getElementById('soon-note').textContent = s.note || 'This screen is not built yet.';
+  })();
+</script>
+<footer class="muted">Made-up data, for learning. Not affiliated with any institution. <a href="../index.html">All pages and credits</a>.</footer>
+</body>
+</html>

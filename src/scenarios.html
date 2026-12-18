@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scenarios: compare settings side by side (made-up campus)</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 6px 20px 40px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin: 12px 0; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+  .bar button, .bar select, .bar label.btn { font: inherit; padding: 4px 10px; }
+  label.btn { border: 1px solid var(--line); border-radius: 4px; cursor: pointer; background: var(--surface); }
+  .lib { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 14px; margin-top: 8px; }
+  .lib label { display: flex; gap: 6px; align-items: baseline; }
+  .lib .nm { font-weight: 600; }
+  .lib .acts button { font-size: 12px; padding: 1px 6px; margin-left: 2px; }
+  table.cmp { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  table.cmp th, table.cmp td { border-bottom: 1px solid var(--grid); padding: 5px 8px; text-align: right; vertical-align: top; }
+  table.cmp th:first-child, table.cmp td:first-child { text-align: left; width: 24%; }
+  table.cmp thead th { vertical-align: bottom; border-bottom: 2px solid var(--line); text-align: left; }
+  table.cmp thead th:first-child { text-align: left; }
+  table.cmp td { text-align: left; }
+  table.cmp .val { font-weight: 650; }
+  .dl { display: block; font-size: 12px; }
+  .dl.better { color: #0b7a3b; } .dl.worse { color: #b3261e; } .dl.same, .dl.neutral, .dl.base { color: var(--ink2); }
+  @media (prefers-color-scheme: dark) { .dl.better { color: #46d37f; } .dl.worse { color: #ff8a80; } }
+  .diffrow li { list-style: none; font-size: 12.5px; margin: 0 0 2px; }
+  ul.diffs { margin: 0; padding: 0; }
+  .tag { display: inline-block; font-size: 11px; border: 1px solid var(--line); border-radius: 10px; padding: 0 6px; color: var(--ink2); margin-left: 4px; }
+  .why { margin: 6px 0; padding: 6px 10px; border-left: 4px solid var(--s3); background: var(--bg); }
+  .swatch { display: inline-block; width: 26px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 6px; }
+  .ed { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 4px 18px; }
+  .ed .f { display: grid; grid-template-columns: 1fr 96px auto; gap: 6px; align-items: center; padding: 2px 0; }
+  .ed .f.chg { background: color-mix(in srgb, var(--s4) 18%, transparent); border-radius: 4px; }
+  .ed h4 { grid-column: 1 / -1; margin: 8px 0 0; font-size: 13px; }
+  .ed input[type=number] { width: 96px; font: inherit; }
+  .ed button { font-size: 11px; padding: 0 5px; visibility: hidden; }
+  .ed .f.chg button { visibility: visible; }
+  #chart { width: 100%; height: auto; }
+  .prog { color: var(--ink2); }
+  .problems { color: #b3261e; font-size: 13px; }
+  .tbl-scroll { overflow-x: auto; }
+</style>
+</head>
+<body>
+<script src="shell.js"></script>
+<header>
+  <h1>Scenarios: the same campus, different settings, side by side</h1>
+  <p class="sub">Pick two to four scenarios. Each is the base settings plus a short list of changes. They all run over the same weather and period.
+    Everything is made up. <a href="assumptions.html">Plant assumptions</a></p>
+</header>
+<div class="wrap">
+  <div class="panel">
+    <div class="bar">
+      <label>Period <select id="period"></select></label>
+      <span class="muted" id="periodNote"></span>
+      <span class="prog" id="prog" role="status" aria-live="polite"></span>
+    </div>
+    <div class="bar" style="margin-top:8px">
+      <button id="new" type="button">New scenario</button>
+      <label class="btn">Import JSON <input id="imp" type="file" accept="application/json,.json" hidden></label>
+      <button id="exp" type="button">Export JSON</button>
+      <button id="csv" type="button">Export comparison CSV</button>
+      <button id="starters" type="button">Restore starter scenarios</button>
+    </div>
+    <div class="problems" id="problems" role="alert"></div>
+    <div class="lib" id="lib" aria-label="Scenario library"></div>
+    <div class="muted" style="margin-top:6px">Tick up to four. The first ticked one is the base for the "change" numbers.</div>
+  </div>
+
+  <div class="panel tbl-scroll"><table class="cmp" id="cmp"></table></div>
+  <div class="panel" id="whys" aria-live="polite"></div>
+
+  <div class="panel">
+    <div class="bar"><b>Trend overlay</b>
+      <label>Point <select id="pt"></select></label>
+      <span class="muted" id="ptDesc"></span></div>
+    <svg id="chart" viewBox="0 0 1100 320" role="img" aria-label="Trend overlay of the chosen point for each scenario"></svg>
+    <div id="legend" class="bar"></div>
+  </div>
+
+  <div class="panel" id="editor" hidden></div>
+</div>
+<script src="config.js"></script>
+<script src="engine/psychro.js"></script>
+<script src="engine/contract.js"></script>
+<script src="engine/weather.js"></script>
+<script src="engine/loads.js"></script>
+<script src="engine/controls.js"></script>
+<script src="engine/chiller.js"></script>
+<script src="engine/heatpump.js"></script>
+<script src="engine/boiler.js"></script>
+<script src="engine/ahu.js"></script>
+<script src="engine/campus.js"></script>
+<script src="sim.js"></script>
+<script src="engine/trends.js"></script>
+<script src="engine/trends-points.js"></script>
+<script src="engine/scenarios.js"></script>
+<script src="scenarios-app.js"></script>
+<footer class="muted">Made-up data, for learning. Not affiliated with any institution. <a href="../index.html">All pages and credits</a>.</footer>
+</body>
+</html>

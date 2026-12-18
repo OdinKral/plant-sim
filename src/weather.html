@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weather: outdoor air over a made-up year</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script src="shell.js"></script>
+<header>
+  <h1>Weather: the outdoor air, hour by hour</h1>
+  <p class="sub" id="town-line">A made-up cold-climate town's year. Pick a day and an hour; every number opens to show how it was worked out.
+    <a href="#sources">Where the formulas come from</a></p>
+</header>
+<main>
+  <aside id="controls" aria-label="Settings"></aside>
+  <section id="results">
+    <h2 class="sec" style="margin-top:0">This hour</h2>
+    <div id="tiles" class="tiles"></div>
+    <div id="math" class="math wide" aria-live="polite"></div>
+
+    <h2 class="sec">Over time</h2>
+    <div class="views" id="views" role="group" aria-label="Time window"></div>
+    <div id="trend"></div>
+
+    <h2 class="sec">On the psychrometric chart</h2>
+    <p class="muted">Each faint dot is one hour of the window above; the big dot is the hour you picked; the labelled red and purple dots are the cooling and heating design days.</p>
+    <div id="psych"></div>
+
+    <h2 class="sec">The year</h2>
+    <div id="ytiles" class="tiles"></div>
+    <div id="ymath" class="math wide" aria-live="polite"></div>
+
+    <h2 class="sec">Design days</h2>
+    <p class="muted" id="design-note"></p>
+    <div id="design"></div>
+
+    <h2 class="sec" id="try">Three things to try</h2>
+    <ol class="try">
+      <li><b>Watch the wet bulb hug the dew point in winter.</b> Pick a January morning: dry bulb, wet bulb and dew point sit within a
+        few degrees, because cold air can hold so little water. Now pick a July afternoon: they spread apart, and the wet bulb is
+        what a cooling tower can reach.</li>
+      <li><b>Find the muggy hours.</b> Switch to the year view on the psychrometric chart. The cloud bends up along the saturation curve in
+        summer. Every dot above about 65 grains is an hour when outdoor air brings a latent load: the coil has to wring water out.</li>
+      <li><b>Make the winter harsher.</b> Raise "weather systems swing" and watch the coldest 0.4 % tile fall below the design day. That gap is
+        why design days are chosen from statistics, not from the single worst hour on record.</li>
+    </ol>
+
+    <h2 class="sec" id="sources">Where the formulas come from</h2>
+    <ul class="src">
+      <li>Psychrometrics: ASHRAE Handbook—Fundamentals (2017), ch. 1: Hyland–Wexler saturation pressure (Eq. 5, 6), humidity ratio (Eq. 20, 22),
+        enthalpy (Eq. 30, 32), wet bulb (Eq. 33, 35), altitude pressure (Eq. 3). Code reused from our hvac-toolbox (tools/dehum.html), checked
+        against the ch. 1 tables in tests/psychro.test.js.</li>
+      <li>Design-day shape: ASHRAE Fundamentals ch. 14, Table 6 (fraction of daily range by hour). The design values themselves are invented.</li>
+      <li>Sun: declination after P. I. Cooper (1969); clear-sky beam after A. B. Meinel &amp; M. P. Meinel (1976), <i>Applied Solar Energy</i>;
+        surface angles after Duffie &amp; Beckman, <i>Solar Engineering of Thermal Processes</i>, ch. 1-2. Clock time is taken as solar time.</li>
+      <li>The town, its weather and its design days are invented. No weather station's data was used.</li>
+    </ul>
+  </section>
+</main>
+<footer class="muted">Everything here is invented: the town and its weather. Real, named physics; not a design tool.</footer>
+<script src="config.js"></script>
+<script src="engine/contract.js"></script>
+<script src="engine/psychro.js"></script>
+<script src="engine/weather.js"></script>
+<script src="ui.js"></script>
+<script src="plot.js"></script>
+<script src="engine/trends.js"></script>
+<script src="engine/exports.js"></script>
+<script src="engine/export-weather.js"></script>
+<script src="export.js"></script>
+<script src="weather-app.js"></script>
+<footer class="muted">Made-up data, for learning. Not affiliated with any institution. <a href="../index.html">All pages and credits</a>.</footer>
+</body>
+</html>

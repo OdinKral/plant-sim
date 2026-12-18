@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Air handlers: ventilation, coils and fans (made-up campus)</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .ahu-main { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; padding: 12px 20px; }
+  @media (max-width: 960px) { .ahu-main { grid-template-columns: 1fr; } }
+  .tiles { margin-bottom: 10px; }
+  .tile .v { font-size: 18px; }
+  .mode { display: inline-block; font-size: 12px; font-weight: 650; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--line); margin-left: 6px; }
+  .mode.econ { border-color: var(--s3); color: var(--s3); } .mode.mech { border-color: var(--s1); color: var(--s1); }
+  .mode.heat { border-color: var(--s2); color: var(--s2); } .mode.dehum { border-color: var(--s7); color: var(--s7); } .mode.off { color: var(--ink2); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
+  .card h3 { font-size: 14px; margin: 0 0 4px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .card h3 span { font-weight: 400; color: var(--ink2); font-size: 12px; }
+  .schem-wrap { overflow-x: auto; }
+  #schem { width: 100%; min-width: 720px; height: auto; display: block; }
+  #schem text { font: 11px system-ui, sans-serif; fill: var(--ink); }
+  #schem .lbl { fill: var(--ink2); font-size: 10px; }
+  #schem .val { font-weight: 650; cursor: pointer; font-variant-numeric: tabular-nums; }
+  #schem .val:hover, #schem .val.open { fill: var(--s1); text-decoration: underline; }
+  #schem .box { fill: var(--bg); stroke: var(--line); }
+  #schem .on { stroke: var(--s1); stroke-width: 1.5; }
+  #schem .duct { fill: none; stroke: var(--ink2); stroke-width: 2; }
+  #schem .flow { fill: none; stroke: var(--s1); stroke-width: 2; stroke-dasharray: 6 5; animation: flow 1.2s linear infinite; }
+  #schem .flow.ret { stroke: var(--s2); }
+  @keyframes flow { to { stroke-dashoffset: -11; } }
+  @media (prefers-reduced-motion: reduce) { #schem .flow { animation: none; } }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 0 10px; }
+  .card canvas { height: 260px; }
+  table.z { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  table.z th, table.z td { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--grid); }
+  table.z th:first-child, table.z td:first-child { text-align: left; }
+  table.z tr[data-calc] { cursor: pointer; }
+  .notes p { margin: 4px 0; }
+  .hand { font-size: 13px; }
+  .hand b { font-variant-numeric: tabular-nums; }
+  .ctl .chk { display: flex; gap: 6px; align-items: center; }
+</style>
+</head>
+<body>
+<script src="shell.js"></script>
+<header>
+  <h1>Air handlers <span id="mode" class="mode"></span></h1>
+  <p class="sub" id="sub">Ventilation, coils and fans, hour by hour. Everything here is invented. (Help: docs/help/ahu.md)</p>
+</header>
+<main class="ahu-main">
+  <aside id="controls" aria-label="Settings"></aside>
+  <section aria-label="The unit this hour">
+    <div id="tiles" class="tiles"></div>
+    <div id="math" class="math" aria-live="polite"><b>Click any number</b> on this page to open its maths: the formula, the values that went in, and what it means.</div>
+    <div id="warn"></div>
+    <div class="card"><h3>The unit <span id="schem-sub"></span></h3>
+      <div class="schem-wrap"><svg id="schem" viewBox="0 0 920 270" role="img" aria-label="Schematic of the air handler with this hour's values"></svg></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Psychrometric chart <span>this hour's process</span></h3>
+        <canvas id="psy" role="img" aria-label="Psychrometric chart with the air's path through the unit"></canvas>
+        <div class="legend" id="psy-leg"></div>
+        <div class="read" id="psy-read"></div>
+      </div>
+      <div class="card"><h3>Supply fan <span>fan curves vs system curve</span></h3>
+        <canvas id="fan" role="img" aria-label="Fan curves at several speeds, the duct system curve and the operating point"></canvas>
+        <div class="legend" id="fan-leg"></div>
+      </div>
+      <div class="card"><h3>Outdoor air over the day <span>economizer state behind</span></h3>
+        <canvas id="day" role="img" aria-label="Outdoor air temperature and outdoor air fraction for each hour of the day"></canvas>
+        <div class="legend" id="day-leg"></div>
+      </div>
+      <div class="card"><h3>Coils and fans over the day <span>what the plants and meters see</span></h3>
+        <canvas id="coils" role="img" aria-label="Cooling, heating, reheat and fan power for each hour of the day"></canvas>
+        <div class="legend" id="coils-leg"></div>
+      </div>
+    </div>
+    <div class="card"><h3>VAV boxes <span>this hour</span></h3><div id="zones"></div></div>
+    <div class="card hand" id="hand"></div>
+  </section>
+</main>
+<footer class="muted" id="foot"></footer>
+<script src="config.js"></script>
+<script src="engine/contract.js"></script>
+<script src="engine/psychro.js"></script>
+<script src="engine/weather.js"></script>
+<script src="engine/loads.js"></script>
+<script src="engine/ahu.js"></script>
+<script src="ranges.js"></script>
+<script src="engine/trends.js"></script>
+<script src="engine/exports.js"></script>
+<script src="engine/export-ahu.js"></script>
+<script src="export.js"></script>
+<script src="ahu-app.js"></script>
+<script>Export.screen({ id: 'ahu', extra: [{ label: 'Export fan curves CSV', title: 'Download the fan and duct curves the fan chart draws' }], opts: () => window.AhuApp.state });</script>
+<footer class="muted">Made-up data, for learning. Not affiliated with any institution. <a href="../index.html">All pages and credits</a>.</footer>
+</body>
+</html>

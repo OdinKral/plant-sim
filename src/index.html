@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-campus-title="%s heating plant (a made-up simulator)">Santulana College heating plant (a made-up simulator)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script src="config.js"></script>
+<script src="shell.js"></script>
+<header>
+  <h1><span data-campus-name>Santulana College</span> heating plant</h1>
+  <p class="sub">A made-up campus: 2 heat pumps + 2 condensing boilers on one hot-water loop, 4 buildings, one week in fast-forward.
+    Move a slider and watch the week re-run. <a href="dashboard.html">Campus dashboard</a> · <a href="assumptions.html">How it works (assumptions)</a> · <a href="ground.html">Ground loop (well field)</a></p>
+</header>
+<main>
+  <aside id="controls" aria-label="Settings"></aside>
+  <section id="results">
+    <div id="tiles" class="tiles"></div>
+    <div id="changed" class="changed" aria-live="polite"><b>What changed</b><p class="muted">Move a slider: the totals before and after show up here.</p></div>
+    <p id="cursor" class="cursor muted">Hover a chart to read a moment.</p>
+    <div id="charts"></div>
+  </section>
+</main>
+<footer class="muted">Everything here is invented: campus, buildings, equipment and weather pattern. Simple, documented physics; not a design tool.</footer>
+<footer class="muted">Made-up data, for learning. Not affiliated with any institution. <a href="../index.html">All pages and credits</a>.</footer>
+<script src="engine/heatpump.js"></script>
+<script src="sim.js"></script>
+<script src="charts.js"></script>
+<script src="engine/trends.js"></script>
+<script src="engine/exports.js"></script>
+<script src="engine/export-plant.js"></script>
+<script src="export.js"></script>
+<script src="app.js"></script>
+<script>Export.screen({ id: 'plant', title: 'Download this run, every 5 minutes, as a CSV file (units in the header)', extra: [{ label: 'Export summary CSV', title: 'Download the run totals: heat, energy, cost, CO2, COP, comfort' }], opts: () => window.PlantApp.state });</script>
+</body>
+</html>

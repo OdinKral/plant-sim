@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-campus-title="%s: the whole campus, hour by hour (made-up)">Santulana College: the whole campus, hour by hour (made-up)</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .player { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin: 0 0 10px; }
+  .player .when { font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; min-width: 190px; }
+  .player input[type=range] { flex: 1; min-width: 180px; }
+  .player button { font: inherit; padding: 4px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+  .site { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px; }
+  .site svg { width: 100%; height: auto; display: block; }
+  .site a { cursor: pointer; }
+  .site a:hover rect, .site a:focus rect { stroke-width: 3; }
+  .site .bl { font: 600 13px system-ui, sans-serif; fill: var(--ink); }
+  .site .bv { font: 12px system-ui, sans-serif; fill: var(--ink2); font-variant-numeric: tabular-nums; }
+  .site .pipe { fill: none; stroke-linecap: round; opacity: .75; }
+  .balance { border-left: 4px solid var(--s6); padding: 6px 10px; background: var(--surface); margin: 8px 0; font-size: 14px; }
+  .balance.bad { border-left-color: var(--s8); }
+  .balance div { margin: 2px 0; font-variant-numeric: tabular-nums; }
+  table.sheet td.n, table.sheet th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  table.sheet tr.off td { opacity: .5; }
+  .adapters { font-size: 13px; }
+  .busy { color: var(--ink2); font-style: italic; }
+</style>
+</head>
+<body>
+<script src="config.js"></script>
+<script src="shell.js"></script>
+<header>
+  <h1><span data-campus-name>Santulana College</span>: the whole campus, hour by hour</h1>
+  <p class="sub">Five made-up buildings, their air handlers, the hot- and chilled-water loops, one central plant (heat pumps on a ground loop, boilers,
+    chillers) and the meters, all run through the same contract. Play a day, push the outdoor air hotter or colder, and click any building or
+    machine to open its own screen. Every hour checks its own energy balance. <a href="#sure">How sure is this?</a></p>
+</header>
+<main>
+  <aside id="controls" aria-label="Settings"></aside>
+  <section id="results">
+    <div class="player" role="group" aria-label="Day player">
+      <button type="button" id="play" aria-label="Play the day">▶ Play</button>
+      <span class="when" id="when"></span>
+      <input type="range" id="hour" min="0" max="23" step="1" value="12" aria-label="Hour of the day">
+    </div>
+    <div class="site" id="site" aria-label="Site map"></div>
+    <div id="tiles" class="tiles"></div>
+    <div id="math" class="math wide" aria-live="polite"></div>
+    <div id="balance-hour" class="balance"></div>
+
+    <h2 class="sec">Buildings and air handlers this hour</h2>
+    <div style="overflow-x:auto"><table class="sheet" id="bldg-table"></table></div>
+
+    <h2 class="sec">Central plant this hour</h2>
+    <div style="overflow-x:auto"><table class="sheet" id="plant-table"></table></div>
+    <div style="overflow-x:auto"><table class="sheet" id="loop-table"></table></div>
+
+    <h2 class="sec">The day: which machines carry the load</h2>
+    <p class="muted">Bars above zero are heat made for the hot-water loop: the part of the heat pumps' output pulled from the well field, the part
+      their compressors add, and the boilers. Bars below zero are heat the chillers take out of the chilled-water loop. Red is load nobody met.</p>
+    <div id="plant-day"></div>
+    <div id="temps-day"></div>
+
+    <h2 class="sec">The day: electricity by end use</h2>
+    <div id="elec-day"></div>
+    <div id="day-tiles" class="tiles"></div>
+
+    <h2 class="sec">The year: campus load against outdoor air</h2>
+    <p class="muted">Every hour of the year is a dot (heating above zero, cooling below). The straight lines are the campus load lines: where
+      heating reaches zero is the campus balance point. The same outdoor-air shift on the left moves the whole year.</p>
+    <p class="muted" id="year-status"></p>
+    <div id="year-scatter"></div>
+    <div id="year-tiles" class="tiles"></div>
+    <div id="balance-year" class="balance"></div>
+
+    <h2 class="sec">Stand-ins (adapters)</h2>
+    <p class="adapters muted" id="adapters"></p>
+
+    <h2 class="sec" id="try">Three things to try</h2>
+    <ol class="try">
+      <li><b>Watch the morning warm-up.</b> Pick the heating design day and play the early hours: the air handlers switch to warm-up before
+        people arrive (optimal start, from the Controls screen's schedules), so the plant ramps up early instead of running short at 8 am.</li>
+      <li><b>Watch the heat pumps hand over.</b> Pick a January day and slide the outdoor-air shift colder: the heat pumps carry less of the
+        stack and the boilers more; the gas, CO₂ and bill tiles follow.</li>
+      <li><b>Move the balance point.</b> In the year chart, shift the outdoor air warmer: heating dots slide left, cooling grows, and the
+        electric demand peak moves from winter to summer.</li>
+    </ol>
+
+    <h2 class="sec" id="sure">How sure is this?</h2>
+    <table class="sheet">
+      <tr><th>Layer</th><th>Model</th><th>What it simplifies</th><th>How it is checked</th></tr>
+      <tr><td>Buildings</td><td>engine/loads.js (two-node RC, ISO 13790 style) per building, from src/config.js</td><td>One zone per building</td><td>tests/loads.test.js</td></tr>
+      <tr><td>Air handlers</td><td>engine/ahu.js, one unit per building from config.ahus: mixing, economizer, heat recovery, coils, fans, VAV reheat (the Air handlers screen opens each one)</td><td>The quick year estimate skips it (fan power from airflow, coil load = room load) until the full year arrives</td><td>Coil loads become the loop loads; fan and humidifier power are in the electric balance</td></tr>
+      <tr><td>Water loops</td><td>Hot water at the buildings' reset temperature, design ΔT; chilled water at 44 °F supply</td><td>No pipe heat loss; pumps at a fixed 25 m head</td><td>Loop load = sum of building coil loads, every hour</td></tr>
+      <tr><td>Plant</td><td>Heat pumps lead, boilers trim; chillers staged on capacity and flow (contract.runPlant)</td><td>Parallel units on a common header</td><td>Each unit: contract checkEquipmentResult; plant: output + unmet = load</td></tr>
+      <tr><td>Meters</td><td>Electric roll-up of lights, plugs, fans, machines, towers, pumps; gas from boilers; tariff from config</td><td>Energy charges only on this screen (the Electric meters screen has demand and ratchet)</td><td>Meter = sum of its parts, every hour (tests/campus.test.js, within 1 % over a design day and a year)</td></tr>
+    </table>
+  </section>
+</main>
+<footer class="muted">Everything here is invented: campus, buildings, equipment and weather. Simulated, not measured.</footer>
+<footer class="muted">Made-up data, for learning. Not affiliated with any institution. <a href="../index.html">All pages and credits</a>.</footer>
+<script src="engine/psychro.js"></script>
+<script src="engine/contract.js"></script>
+<script src="engine/weather.js"></script>
+<script src="engine/loads.js"></script>
+<script src="engine/controls.js"></script>
+<script src="engine/chiller.js"></script>
+<script src="engine/heatpump.js"></script>
+<script src="engine/boiler.js"></script>
+<script src="engine/ahu.js"></script>
+<script src="engine/campus.js"></script>
+<script src="ui.js"></script>
+<script src="plot.js"></script>
+<script src="engine/trends.js"></script>
+<script src="engine/exports.js"></script>
+<script src="engine/export-campus.js"></script>
+<script src="export.js"></script>
+<script src="campus-app.js"></script>
+</body>
+</html>

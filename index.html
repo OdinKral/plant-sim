@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>plant-sim: a made-up campus heating plant to play with</title>
+<link rel="stylesheet" href="src/style.css">
+<style>
+  .land { max-width: 760px; padding: 12px 20px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; margin: 12px 0 18px; }
+  .card { display: block; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; color: inherit; text-decoration: none; }
+  .card:hover { border-color: var(--s1); }
+  .card b { color: var(--s1); }
+  .land h2 { font-size: 16px; margin: 18px 0 6px; }
+  .land li { margin: 3px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>plant-sim</h1>
+  <p class="sub">A made-up campus heating plant you can play with in a browser. Move a slider, watch a simulated week re-run.
+    A paper plate for conversations about heat pumps, boilers, hot-water reset and ground loops: not a product, not a design tool.</p>
+  <p class="sub">The campus, Santulana College, is invented: <i>santulana</i> (संतुलन) is Sanskrit for "balance", a nod to the
+    energy balance every screen checks. Its buildings, machines, town and weather are made up too.</p>
+</header>
+<div class="land">
+  <nav class="cards" aria-label="Pages">
+    <a class="card" href="src/campus.html"><b>Campus</b><br><span class="muted">The whole made-up campus in one view: five buildings, their air handlers, the loops, the central plant and the meters, hour by hour, with the energy balance checked.</span></a>
+    <a class="card" href="src/scenarios.html"><b>Scenarios</b><br><span class="muted">Change setpoints, resets, machines or prices and compare the runs side by side.</span></a>
+    <a class="card" href="src/weather.html"><b>Weather</b><br><span class="muted">The made-up town's weather year, design days and psychrometric chart.</span></a>
+    <a class="card" href="src/buildings.html"><b>Buildings</b><br><span class="muted">Where each building's heating and cooling load comes from, piece by piece.</span></a>
+    <a class="card" href="src/ahu.html"><b>Air handlers</b><br><span class="muted">Mixing, economizer, heat recovery, coils, fans and VAV reheat, one unit per building.</span></a>
+    <a class="card" href="src/heatpump.html"><b>Heat pump</b><br><span class="muted">Carnot against real, defrost, part load and the balance point.</span></a>
+    <a class="card" href="src/boiler.html"><b>Boiler</b><br><span class="muted">Combustion, condensing, cycling and staging, with where the fuel goes.</span></a>
+    <a class="card" href="src/chiller.html"><b>Chiller plant</b><br><span class="muted">Chillers, towers, pumps, staging and the waterside economizer.</span></a>
+    <a class="card" href="src/meters.html"><b>Electric meters</b><br><span class="muted">Main meter, submeters, the 15-minute demand window and the monthly bill.</span></a>
+    <a class="card" href="src/controls.html"><b>Controls</b><br><span class="muted">Schedules, setpoints, resets and control loops for every building.</span></a>
+    <a class="card" href="src/trends.html"><b>Trend logs</b><br><span class="muted">Log any point fast, chart it, and export a CSV.</span></a>
+    <a class="card" href="src/index.html"><b>Plant simulator</b><br><span class="muted">2 heat pumps + 2 condensing boilers, 4 buildings, one week. Sliders, tiles, five charts.</span></a>
+    <a class="card" href="src/dashboard.html"><b>Campus dashboard</b><br><span class="muted">The same week played like a live feed: gauges, building orbs, plain sentences.</span></a>
+    <a class="card" href="src/ground.html"><b>Ground loop</b><br><span class="muted">A vertical well field: flow, heat transfer and ground response, every formula opened.</span></a>
+    <a class="card" href="src/assumptions.html"><b>How it works</b><br><span class="muted">Every formula and number behind the plant, in plain words.</span></a>
+  </nav>
+
+  <h2>Credits and sources</h2>
+  <ul>
+    <li>Ground-loop formulas: Incropera et al.; Gnielinski (2013); Swamee &amp; Jain (1976); Hellström (1991); Claesson &amp; Hellström (2011);
+      Zeng et al. (2003); Claesson &amp; Javed (2011); Eskilson (1987); Kavanaugh &amp; Rafferty (2014). Full citations on the
+      <a href="src/ground.html#sources">ground-loop page</a>.</li>
+    <li>Checked against <a href="https://github.com/MassimoCimmino/pygfunction">pygfunction</a> 2.3.0 (Massimo Cimmino, BSD-3):
+      a reference only, used offline to make a test fixture; not bundled or loaded by any page.</li>
+    <li>Campus engines (2026-12-18): psychrometrics and air processes after ASHRAE Fundamentals ch. 1; ventilation rates in the style of
+      ASHRAE 62.1; building heat balance after ISO 13790 / 52016; chiller curves from ASHRAE 90.1-2019 Addendum bd, Appendix J (published
+      for simulation); boiler saturation line from IAPWS-IF97, rating point from DOE/AHRI 1500, CO₂ factor from the EPA GHG Emission
+      Factors Hub; heat-pump frost and cycling after the EnergyPlus Engineering Reference and AHRI 210/240. Each screen cites its sources.</li>
+    <li>Pipe friction follows the approach of our earlier hvac-flow-sim (Darcy-Weisbach with Swamee-Jain); the JavaScript here was written fresh.</li>
+    <li>Dashboard ideas (building orbs that glow against their own usual, live-feeling gauges, plain-language messages) come from
+      Oberlin College's Environmental Dashboard and the orbs built there with Lucid
+      (<a href="https://www.oberlin.edu/news/environmental-engagement-goes-community-wide">1</a>, <a href="https://www.oberlin.edu/news/lucid-visual">2</a>).
+      Our own design and code; none of their art, logos or layout.</li>
+    <li>Plain HTML and JavaScript, no libraries. Source and tests are in this repository.</li>
+  </ul>
+</div>
+<footer class="muted">Made-up data, for learning. Not affiliated with any institution. Code: <a href="LICENSE">MIT</a>; text and pictures: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</footer>
+</body>
+</html>
