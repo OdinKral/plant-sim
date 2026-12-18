@@ -9,6 +9,10 @@ body.shell-collapsed .shell-nav { display: none; }
 .shell-hide, .shell-open { font: inherit; background: transparent; color: var(--ink2, #666); border: 1px solid var(--line, #ddd);
   border-radius: 6px; padding: 2px 8px; cursor: pointer; }
 .shell-hide:hover, .shell-open:hover { color: var(--ink, #111); border-color: var(--s1, #257de0); }
+.shell-brand { font-weight: 700; color: var(--ink, #111); text-decoration: none; }
+.shell-brand:hover { color: var(--s1, #257de0); }
+.shell-help { font-size: 13px; margin: 4px 0 0; color: var(--ink2, #666); }
+.shell-first { border-left: 3px solid var(--s1, #257de0); background: var(--surface, #fff); padding: 6px 10px; border-radius: 4px; max-width: 900px; }
 .shell-nav ul { list-style: none; margin: 0; padding: 0; }
 .shell-group { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink2, #666); padding: 12px 14px 3px; }
 .shell-nav a { display: block; padding: 5px 14px; color: var(--ink, #111); text-decoration: none; border-left: 3px solid transparent; }
@@ -33,6 +37,6 @@ body.shell-collapsed > header, body.shell-collapsed > article { padding-left: 56
 
 /* the Export CSV button, the same on every screen (export.js, Export.screen) */
 .export-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 4px; }
-button.export-csv { font: inherit; font-size: 14px; padding: 4px 12px; border-radius: 6px; border: 1px solid var(--s1, #257de0); background: var(--surface, #fff);
-  color: var(--s1, #257de0); cursor: pointer; font-weight: 600; }
-button.export-csv:hover, button.export-csv:focus-visible { background: var(--s1, #257de0); color: #fff; }
+button.export-csv { font: inherit; font-size: 14px; padding: 4px 12px; border-radius: 6px; border: 1px solid var(--link, #1a66c2); background: var(--surface, #fff);
+  color: var(--link, #1a66c2); cursor: pointer; font-weight: 600; }
+button.export-csv:hover, button.export-csv:focus-visible { background: var(--link, #1a66c2); color: #fff; }

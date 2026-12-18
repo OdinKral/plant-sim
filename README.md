@@ -1,25 +1,51 @@
 # plant-sim
 
-A made-up campus heating plant you can play with in a browser: move a slider, watch a simulated week re-run.
-A paper plate for conversations about heat pumps, boilers and hot-water reset, not a product or a design tool.
+A made-up college campus you can run in your browser: five buildings, their air handlers, and the heat pumps, boilers and
+chillers that heat and cool them, hour by hour over a whole year. Move a setting and watch the energy, the bill and the
+comfort change. A paper plate for conversations about campus heating and cooling: not a product, not a design tool.
 
-**Status:** experiment (2026-12-17). Prepared for GitHub Pages on 2026-12-18 (branch `pages-ready-1218`); not published until the owner says yes.
-Licence (chosen 2026-12-18): code MIT (see `LICENSE`); text, docs and pictures CC BY 4.0 (see `LICENSE-CONTENT.md`).
+**Live:** https://odinkral.github.io/plant-sim/ (start with "Start here" on the landing page).
+**Version:** see `VERSION` (printed in every page footer) and `CHANGELOG.md`.
 
-## Run it
+## Made-up data
+
+Everything here is invented: the college (Santulana College), its town, its buildings, its machines, its weather and its
+utility tariff. Nothing comes from a real site, building, meter or drawing, and no page sends anything anywhere: it all runs
+in your browser. Every page footer says so.
+
+## Run it locally
 
 ```bash
+git clone https://github.com/OdinKral/plant-sim.git && cd plant-sim
 ./run.sh            # serves the repo root at http://127.0.0.1:8797/ (landing page; pages in /src/)  (PLANT_SIM_PORT=xxxx to change)
 ```
 
-No build, no install: plain HTML + JavaScript, no libraries. Python 3 is only the static file server.
+No build and no install: plain HTML and JavaScript with no libraries. Python 3 is only the static file server; any static
+server works (`python3 -m http.server`). Tests need Node 20 or newer: `node --test tests/*.test.js`.
 
-## GitHub Pages (prepared 2026-12-18, not published)
+## How to cite
 
-Pages would serve this repo's `main` branch from the root: `index.html` is a landing page linking the four pages in
-`src/`, every URL is relative so it works under `/plant-sim/`, and `.nojekyll` makes Pages serve the files as they are.
-Every page carries the footer "Made-up data, for learning. Not affiliated with any institution."
+> plant-sim: a made-up campus energy simulator (version in `VERSION`). OdinKral, 2026. https://github.com/OdinKral/plant-sim
+
+Please also cite the sources each screen lists for its formulas (Credits below, and the bottom of each screen).
+
+## Licence
+
+Code: MIT (`LICENSE`). Text, docs and pictures: CC BY 4.0 (`LICENSE-CONTENT.md`). Credit "plant-sim by OdinKral" with a link.
+The status badges are graphics from an earlier project of ours, under the same CC BY 4.0.
+
+## GitHub Pages
+
+Pages serves this repo's `main` branch from the root. `index.html` is the landing page, every URL is relative so it works
+under `/plant-sim/`, and `.nojekyll` makes Pages serve the files as they are (the help viewer `src/help.html?s=<id>` reads
+`docs/help/<id>.md` directly). `404.html` catches bad links.
 Check it the way Pages will see it: serve the PARENT folder and open `http://127.0.0.1:PORT/plant-sim/`.
+
+**Page heads and footers are stamped, not hand-written.** `tools/stamp-pages.js` writes each page's title, description,
+share-card tags, favicon, `<noscript>` line and the standard footer (licence + version from `VERSION`), plus `robots.txt`
+and `sitemap.xml`, from one list (`PAGES`). A new page = a row there, then `node tools/stamp-pages.js`;
+`tests/pages.test.js` fails if a page is out of date. The share image is `img/og-card.png` (a placeholder until the splash
+images land; replace the file, the URL stays). The landing page's picture slot is `<figure data-splash="landing">`.
 
 ## Use it
 
@@ -147,6 +173,14 @@ better but the library get cold; push the warm-up earlier and watch the cold hou
   runs the whole chain with only pumps, towers and ground temperature standing in; the energy balance closes to ~1e-14 % every
   hour of a design day and a year (`tests/campus.test.js`); 171 tests; all 17 pages clean under `/plant-sim/`. Lesson: a
   module that is fine alone (an AHU state with wet bulb on every call) can dominate a campus year; profile at the seam.
+
+- **Outcome 2026-12-18 (polish, 0.2.0):** published, then polished. Achieved: a newcomer path (landing tour, help on every
+  screen), the first model labelled, no sideways scroll on phones, AA link contrast, stamped page heads and footers
+  (`tools/stamp-pages.js`, checked by `tests/pages.test.js`), and 202 of 203 tests passing (1 skipped). Remains: a site-wide units
+  switch, an automated accessibility audit, and a larger campus map on phones. Lessons: a help file nobody can open is no help at all,
+  so link it from the screen; a true number can still mislead (kW/ton over a few ton-hours), so rate only above a floor.
+  Did an earlier lesson recur? Partly: the "tool headers with real paths" lesson held (scrub clean), but help paths written as
+  plain text were the same kind of slip: pointing at a file instead of linking it.
 
 ## Test
 

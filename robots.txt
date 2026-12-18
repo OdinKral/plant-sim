@@ -1,0 +1,4 @@
+# plant-sim: a made-up campus energy simulator. Everything is invented; crawl freely.
+User-agent: *
+Allow: /
+Sitemap: https://odinkral.github.io/plant-sim/sitemap.xml

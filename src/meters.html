@@ -2,9 +2,20 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Electric meters (campus sim, made-up)</title>
+<title>Electric meters: demand and the monthly bill · plant-sim</title>
+<!-- stamp:head (tools/stamp-pages.js; edit PAGES there, not here) -->
+<meta name="description" content="A made-up campus main meter, building meters and submeters, the 15-minute demand window and the bill, with the arithmetic shown.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="plant-sim">
+<meta property="og:title" content="Electric meters: demand and the monthly bill · plant-sim">
+<meta property="og:description" content="A made-up campus main meter, building meters and submeters, the 15-minute demand window and the bill, with the arithmetic shown.">
+<meta property="og:url" content="https://odinkral.github.io/plant-sim/src/meters.html">
+<meta property="og:image" content="https://odinkral.github.io/plant-sim/img/og-card.png">
+<meta property="og:image:alt" content="A simple drawing of a made-up campus: buildings joined to a central plant by hot- and chilled-water pipes.">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /stamp:head -->
 <link rel="stylesheet" href="style.css">
 <style>
   .mt { max-width: 1200px; margin: 0 auto; padding: 8px 20px 36px; }
@@ -58,11 +69,12 @@
 </style>
 </head>
 <body>
+<noscript><p class="noscript">This page draws and runs its simulation with JavaScript, which is turned off. The text and help pages still read fine; turn JavaScript on to play with the numbers.</p></noscript>
 <script src="shell.js"></script>
 <header>
   <h1 id="h1">Electric meters</h1>
   <p class="sub">The campus main meter, every building meter and the submeters under them, a made-up tariff, and the bill, with the arithmetic shown.
-    Everything is invented (made-up campus, made-up utility). Plain-words help: <code>docs/help/meters.md</code>.</p>
+    Everything is invented (made-up campus, made-up utility).</p>
 </header>
 <div class="mt">
   <div class="bar" id="bar">
@@ -156,6 +168,6 @@
 <script src="engine/export-meters.js"></script>
 <script src="export.js"></script>
 <script src="meters-app.js"></script>
-<footer class="muted">Made-up data, for learning. Not affiliated with any institution. <a href="../index.html">All pages and credits</a>.</footer>
+<footer class="muted site-foot">Made-up data, for learning. Not affiliated with any institution. Code: <a href="../LICENSE">MIT</a>; text and pictures: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Version 0.2.0, 2026-12-18 (<a href="https://github.com/OdinKral/plant-sim/blob/main/CHANGELOG.md">what changed</a>). <a href="../index.html">All pages and credits</a>.</footer>
 </body>
 </html>

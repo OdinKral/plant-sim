@@ -25,6 +25,7 @@
   const state = { units: CFG.units, sel: [], view: null, interval: 'auto', agg: 'auto', run: null, hover: null };
   const KEY = CFG.prefix + ':settings';
   try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}'), { hover: null }); } catch (e) { /* private window */ }
+  try { const u = localStorage.getItem('plant-sim.units'); if (u === 'IP' || u === 'SI') state.units = u; } catch (e) { /* ignore */ } // shared with Controls (polish 2026-12-18)
   state.sel = (state.sel || []).filter((s) => reg.has(s.id));
   if (!state.sel.length) state.sel = CFG.defaultPoints.map((id) => ({ id, axis: 'L' }));
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ units: state.units, sel: state.sel, interval: state.interval, agg: state.agg })); } catch (e) { /* ignore */ } };
@@ -164,7 +165,7 @@
   ivSel.value = state.interval; aggSel.value = state.agg;
   ivSel.addEventListener('change', () => { state.interval = ivSel.value; save(); redraw(); });
   aggSel.addEventListener('change', () => { state.agg = aggSel.value; save(); redraw(); });
-  function setUnits(u) { state.units = u; $('uSI').setAttribute('aria-pressed', String(u === 'SI')); $('uIP').setAttribute('aria-pressed', String(u === 'IP')); save(); drawPoints(); redraw(); }
+  function setUnits(u) { state.units = u; try { localStorage.setItem('plant-sim.units', u); } catch (e) { /* ignore */ } $('uSI').setAttribute('aria-pressed', String(u === 'SI')); $('uIP').setAttribute('aria-pressed', String(u === 'IP')); save(); drawPoints(); redraw(); }
   $('uSI').addEventListener('click', () => setUnits('SI'));
   $('uIP').addEventListener('click', () => setUnits('IP'));
 

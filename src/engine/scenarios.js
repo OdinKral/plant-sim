@@ -247,7 +247,8 @@
       bill: t.cost, co2Lb: t.co2Lb, siteKWh: t.elecKWh + t.gasKWh, elecKWh: t.elecKWh, gasTherms: t.therms, peakKW: t.demandKW,
       hpCop: hpElec > 0 ? hpHeat / hpElec : null, boilerEff: boGas > 0 ? (100 * boHeat) / boGas : null,
       hpSharePct: heat > 0 ? (100 * hpHeat) / heat : null,
-      chillerKWperTon: chCool > 0 ? chElec / (chCool / 3.516853) : null,
+      // rated only over at least 100 ton-hours (polish 2026-12-18): a few hours of trim cooling gave 21 kW/ton, true but misleading
+      chillerKWperTon: chCool / 3.516853 >= 100 ? chElec / (chCool / 3.516853) : null,
       unmetHeatKWh: t.unmetHeatKWh, unmetCoolKWh: t.unmetCoolKWh, shedKWh: shed,
       peakHeatMBH: peakHeat * 3.412142, peakCoolTons: peakCool / 3.516853, minOatF: minOat * 1.8 + 32,
     };

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="48px" height="48px" viewBox="0 0 48 48">
+<title>Cool-down</title>
+<circle cx="24" cy="24" r="21" fill="#5AA9E6" stroke="#51514E" stroke-width="2"/>
+<ellipse cx="24" cy="14" rx="14" ry="8" fill="#FFFFFF" fill-opacity="0.16"/>
+<rect x="14.2" y="10.5" width="5.6" height="17" rx="2.8" fill="none" stroke="#FFFFFF" stroke-width="2"/><circle cx="17" cy="31" r="5" fill="#FFFFFF"/><rect x="15.7" y="19" width="2.6" height="12" fill="#FFFFFF"/><path d="M30,14 V32 M24.5,26.5 L30,32.5 L35.5,26.5" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

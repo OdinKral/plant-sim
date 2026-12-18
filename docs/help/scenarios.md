@@ -19,6 +19,8 @@ A name, a note and a **diff**: only the settings that differ from the base. The 
    the others, the change as a number, a percent, and the words "better" or "worse" with an arrow (never colour alone).
    "Better" means lower for cost, carbon, energy, demand and unmet heating or cooling; higher for efficiencies.
    Heat-pump share, shed electricity, peak loads and the weather are shown without a verdict.
+   A "–" means the number cannot be given: for example, chiller plant kW/ton needs at least 100 ton-hours of cooling, so a
+   winter week (a few hours of trim cooling) shows "–" instead of a misleading figure.
 4. **Why** gives one sentence per scenario: its biggest change in the main numbers, whether electricity or gas moved,
    what changed in the settings.
 5. **Trend overlay** draws any trend point for each scenario (hourly average, daily for a year) in °F / MBH / tons / kW.

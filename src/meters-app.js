@@ -90,7 +90,7 @@
       const col = n.endUse ? useColor(n.endUse) : css('--s1');
       rows.push(`<div class="mrow${st.node === id ? ' sel' : ''}" data-id="${id}" style="padding-left:${4 + depth * 16}px">
         <span class="nm"><span class="tw" data-tw="${id}">${grp ? (open ? '▾' : '▸') : ''}</span><span class="t" title="${n.name}">${n.kind === 'enduse' || n.kind === 'unmetered' || n.kind === 'loss' ? (USE_LABEL[n.endUse] || n.name) : n.name}</span></span>
-        <span class="r"><b>${kw >= 100 ? fmt(kw, 0) : kw.toFixed(1)}</b></span><span class="r">${n.parent ? (par > 0 ? (kw / par * 100).toFixed(0) + ' %' : '–') : '100 %'}</span><span class="r">${kw > 0.05 ? model.pf(id, h).toFixed(2) : '–'}</span>
+        <span class="r"><b>${kw >= 100 ? fmt(kw, 0) : fmt(kw, 1)}</b></span><span class="r">${n.parent ? (par > 0 ? (kw / par * 100).toFixed(0) + ' %' : '–') : '100 %'}</span><span class="r">${kw > 0.05 ? model.pf(id, h).toFixed(2) : '–'}</span>
         <span style="grid-column:1 / -1"><i class="bk" style="width:${Math.max(0.5, kw / tot * 100)}%;background:${col}"></i></span></div>`);
       if (grp && open) n.children.forEach((c) => walk(c, depth + 1));
     })('main', 0);
@@ -105,16 +105,16 @@
     let m = `<b>${n.name}</b>, ${whenText()}<br>`;
     if (n.children.length) {
       const parts = n.children.map((c) => `${(USE_LABEL[tree.byId[c].endUse] || tree.byId[c].name)} ${model.kw(c)[h].toFixed(1)}`);
-      m += `kW: ${parts.join(' + ')} = <b>${kw.toFixed(1)} kW</b> (reading ${kw.toFixed(1)}, sum ${n.children.reduce((s, c) => s + model.kw(c)[h], 0).toFixed(1)})<br>`;
-      m += `kVAR: ${n.children.map((c) => model.kvar(c)[h].toFixed(1)).join(' + ')} = <b>${kvar.toFixed(1)} kVAR</b><br>`;
-      m += `kVA = √(${kw.toFixed(1)}² + ${kvar.toFixed(1)}²) = <b>${kva.toFixed(1)} kVA</b>, but the children's kVA add to ${n.children.reduce((s, c) => s + model.kva(c, h), 0).toFixed(1)}: kVA does not add straight.<br>`;
+      m += `kW: ${parts.join(' + ')} = <b>${fmt(kw, 1)} kW</b> (reading ${fmt(kw, 1)}, sum ${n.children.reduce((s, c) => s + model.kw(c)[h], 0).toFixed(1)})<br>`;
+      m += `kVAR: ${n.children.map((c) => model.kvar(c)[h].toFixed(1)).join(' + ')} = <b>${fmt(kvar, 1)} kVAR</b><br>`;
+      m += `kVA = √(${fmt(kw, 1)}² + ${fmt(kvar, 1)}²) = <b>${fmt(kva, 1)} kVA</b>, but the children's kVA add to ${n.children.reduce((s, c) => s + model.kva(c, h), 0).toFixed(1)}: kVA does not add straight.<br>`;
     } else {
-      m += `kW = ${n.kind === 'unmetered' ? `${(tree.byId[n.parent].unmeteredFrac * 100).toFixed(1)} % of the metered end uses next to it` : n.kind === 'loss' ? `no-load ${cfg.distribution.noLoadKW} kW + ${cfg.distribution.loadLossKW} kW × (kVA ÷ ${fmt(cfg.distribution.ratedKVA)})²` : 'made-up hourly profile (swap for the engines)'} = <b>${kw.toFixed(1)} kW</b><br>`;
-      m += `kVAR = kW × tan(acos PF) = ${kw.toFixed(1)} × ${M.tanOfPf(n.pf || model.pf(n.id, h)).toFixed(3)} = <b>${kvar.toFixed(1)} kVAR</b>${n.pf ? ` (made-up PF ${n.pf})` : ''}<br>`;
-      m += `kVA = √(${kw.toFixed(1)}² + ${kvar.toFixed(1)}²) = <b>${kva.toFixed(1)} kVA</b><br>`;
+      m += `kW = ${n.kind === 'unmetered' ? `${(tree.byId[n.parent].unmeteredFrac * 100).toFixed(1)} % of the metered end uses next to it` : n.kind === 'loss' ? `no-load ${cfg.distribution.noLoadKW} kW + ${cfg.distribution.loadLossKW} kW × (kVA ÷ ${fmt(cfg.distribution.ratedKVA)})²` : 'made-up hourly profile (swap for the engines)'} = <b>${fmt(kw, 1)} kW</b><br>`;
+      m += `kVAR = kW × tan(acos PF) = ${fmt(kw, 1)} × ${M.tanOfPf(n.pf || model.pf(n.id, h)).toFixed(3)} = <b>${fmt(kvar, 1)} kVAR</b>${n.pf ? ` (made-up PF ${n.pf})` : ''}<br>`;
+      m += `kVA = √(${fmt(kw, 1)}² + ${fmt(kvar, 1)}²) = <b>${fmt(kva, 1)} kVA</b><br>`;
     }
-    m += `PF = kW ÷ kVA = ${kw.toFixed(1)} ÷ ${kva.toFixed(1)} = <b>${(kva > 0 ? kw / kva : 1).toFixed(3)}</b>`;
-    if (n.areaSf) m += `<br>Per area: ${kw.toFixed(1)} kW ÷ ${fmt(n.areaSf)} ft² = <b>${(kw * 1000 / n.areaSf).toFixed(2)} W/ft²</b>`;
+    m += `PF = kW ÷ kVA = ${fmt(kw, 1)} ÷ ${fmt(kva, 1)} = <b>${(kva > 0 ? kw / kva : 1).toFixed(3)}</b>`;
+    if (n.areaSf) m += `<br>Per area: ${fmt(kw, 1)} kW ÷ ${fmt(n.areaSf)} ft² = <b>${(kw * 1000 / n.areaSf).toFixed(2)} W/ft²</b>`;
     $('treemath').innerHTML = m;
   }
 
@@ -185,9 +185,9 @@
     $('dm-shave-v').textContent = `${st.shave} kW`;
     const rate = T.demand[T.summerMonths.includes(st.month) ? 'summer' : 'winter'];
     const fixedPk = M.monthlyPeaks(model, { id: 'main', type: 'block', intervalMin: st.len })[st.month - 1].peakKW, rollPk = M.monthlyPeaks(model, { id: 'main', type: 'rolling', intervalMin: st.len })[st.month - 1].peakKW;
-    $('dm-math').innerHTML = `<b>Peak, ${M.MONTH_NAMES[st.month - 1]}:</b> ${pm.stamp} for ${st.len} min, average <b>${pm.peakKW.toFixed(1)} kW</b> (${st.type === 'rolling' ? 'rolling' : 'fixed block'}); PF ${pm.pfAtPeak.toFixed(3)} → kVA ${pm.kvaAtPeak.toFixed(0)}.<br>
-      <b>Same month, two meters:</b> fixed block ${fixedPk.toFixed(1)} kW · rolling ${rollPk.toFixed(1)} kW (rolling is never lower: it also looks at windows that straddle the clock marks; here it is ${(rollPk - fixedPk).toFixed(1)} kW ${rollPk > fixedPk + 0.05 ? 'higher' : 'the same'}).<br>
-      <b>Shed ${st.shave} kW:</b> every ${st.len}-minute interval above ${sh.level.toFixed(1)} kW (= ${sh.peakKW.toFixed(1)} − ${st.shave}) must be cut down to it:
+    $('dm-math').innerHTML = `<b>Peak, ${M.MONTH_NAMES[st.month - 1]}:</b> ${pm.stamp} for ${st.len} min, average <b>${fmt(pm.peakKW, 1)} kW</b> (${st.type === 'rolling' ? 'rolling' : 'fixed block'}); PF ${pm.pfAtPeak.toFixed(3)} → kVA ${pm.kvaAtPeak.toFixed(0)}.<br>
+      <b>Same month, two meters:</b> fixed block ${fmt(fixedPk, 1)} kW · rolling ${fmt(rollPk, 1)} kW (rolling is never lower: it also looks at windows that straddle the clock marks; here it is ${(rollPk - fixedPk).toFixed(1)} kW ${rollPk > fixedPk + 0.05 ? 'higher' : 'the same'}).<br>
+      <b>Shed ${st.shave} kW:</b> every ${st.len}-minute interval above ${fmt(sh.level, 1)} kW (= ${fmt(sh.peakKW, 1)} − ${st.shave}) must be cut down to it:
       <b>${sh.intervals}</b> interval${sh.intervals === 1 ? '' : 's'}, <b>${sh.shedKWh.toFixed(1)} kWh</b> shed in all (Σ (kW − ${sh.level.toFixed(0)}) × ${st.len}/60 h).<br>
       Month: ${st.shave} kW × ${money(rate)}/kW = <b>${money(sh.saveMonth)}</b>${sh.saveMonth < 0.5 && st.shave > 0 ? ' <span class="bad">(nothing: the ratchet floor, not this month\'s peak, sets the bill)</span>' : ''}.
       Year, with the ratchet: <b>${money(sh.saveYear)}</b>${sh.saveYear > sh.saveMonth + 1 ? ` (the other 11 months' floor drops too: billed ${sh.billedBefore.toFixed(0)} → ${sh.billedAfter.toFixed(0)} kW this month)` : ''}.

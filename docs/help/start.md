@@ -1,0 +1,47 @@
+# Start here
+
+**plant-sim** is a made-up college campus you can run in your browser: five buildings, their air handlers, the hot- and
+chilled-water loops, a central plant (heat pumps on a ground loop, boilers, chillers) and the electric meter, hour by hour
+over a whole year. Everything is invented (the college, its town, its weather), so you can poke at it freely. It is a
+teaching toy and a conversation starter, not a design tool.
+
+## A four-step tour (about ten minutes)
+
+1. **[Campus](campus.html)**: the whole campus at one hour. Press **Play** to watch a day, or drag the hour slider. The
+   red pipes are hot water and the blue pipes are chilled water, and a thicker pipe carries more load.
+2. **A building**: on the Campus map, click a building (try Birch Library). The [Buildings](buildings.html) screen shows
+   where its heating and cooling load comes from: walls, windows, people and outdoor air.
+3. **A machine**: back on Campus, click a machine chip (GHP-1 is a ground-source heat pump, B-1 a boiler, CH-1 a
+   chiller). Each machine screen shows its insides: [Heat pump](heatpump.html), [Boiler](boiler.html),
+   [Chiller plant](chiller.html), [Ground loop](ground.html).
+4. **[Scenarios](scenarios.html)**: change a setting (a hotter hot-water reset, smaller heat pumps, a demand limit) and
+   compare the bill, the carbon and the comfort side by side.
+
+## Things that work on every screen
+
+- **Click any number** in a tile or calculation table to see its formula, the numbers that went in and the answer.
+- **Export CSV** under each title downloads what the screen shows now, with the units in the column headers.
+- **Help for this screen** is under each title and in the menu.
+- The menu on the left (or behind ☰ on a phone) lists every screen. The **First model (one week)** group is the simpler
+  model the site began with: 4 buildings and air-source heat pumps, one week. It is kept because it is quick to play with.
+
+## Keyboard
+
+| Key | What it does |
+|---|---|
+| Tab / Shift+Tab | Move between controls, links and clickable numbers |
+| ← → (on a slider) | Move the slider one step; Page Up / Page Down move further |
+| Enter or Space (on a number or table row) | Open its maths |
+| Enter (in a typed slider end) | Keep the value you typed |
+| Escape (in a typed slider end) | Cancel the edit |
+| Escape (phone menu open) | Close the menu |
+
+## Units
+
+Most screens show US units (°F, MBH, tons, gpm) with SI alongside or one click away. Controls and Trend logs have an
+**IP / SI** switch, and both remember the same choice. 1 ton = 3.517 kW and 1 MBH = 0.293 kW.
+
+## Where the numbers come from
+
+Each screen cites its sources at the bottom, and its help page says what it simplifies. The landing page lists the
+credits. Code is MIT-licensed and the text and pictures are CC BY 4.0.

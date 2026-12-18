@@ -194,3 +194,11 @@ test('a whole year runs, daily series, starters all modeled', () => {
   for (const s of S.starters()) assert.deepEqual(S.checkDiff(s.diff), [], s.name);
   assert.ok(S.SETTINGS.every((s) => s.modeled !== false));
 });
+
+// polish 2026-12-18: a winter week's few ton-hours of trim cooling gave "21.41 kW/ton", true arithmetic that reads as a broken plant.
+test('chiller kW/ton is only rated when the chillers made at least 100 ton-hours', () => {
+  const win = run({}, 'week'), sum = run({}, 'summerWeek');
+  assert.equal(win.kpis.chillerKWperTon, null, 'winter week: too little cooling to rate');
+  assert.equal(S.fmtKpi(S.KPI.chillerKWperTon, win.kpis.chillerKWperTon), '\u2013');
+  assert.ok(sum.kpis.chillerKWperTon > 0.3 && sum.kpis.chillerKWperTon < 3, 'summer is still rated');
+});

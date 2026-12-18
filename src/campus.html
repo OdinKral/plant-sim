@@ -2,9 +2,20 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title data-campus-title="%s: the whole campus, hour by hour (made-up)">Santulana College: the whole campus, hour by hour (made-up)</title>
+<title data-campus-title="%s: the whole campus, hour by hour · plant-sim">Santulana College: the whole campus, hour by hour · plant-sim</title>
+<!-- stamp:head (tools/stamp-pages.js; edit PAGES there, not here) -->
+<meta name="description" content="Five made-up buildings, their air handlers, the hot- and chilled-water loops and one central plant, with the energy balance checked every hour.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="plant-sim">
+<meta property="og:title" content="Santulana College: the whole campus, hour by hour · plant-sim">
+<meta property="og:description" content="Five made-up buildings, their air handlers, the hot- and chilled-water loops and one central plant, with the energy balance checked every hour.">
+<meta property="og:url" content="https://odinkral.github.io/plant-sim/src/campus.html">
+<meta property="og:image" content="https://odinkral.github.io/plant-sim/img/og-card.png">
+<meta property="og:image:alt" content="A simple drawing of a made-up campus: buildings joined to a central plant by hot- and chilled-water pipes.">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /stamp:head -->
 <link rel="stylesheet" href="style.css">
 <style>
   .player { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin: 0 0 10px; }
@@ -25,9 +36,12 @@
   table.sheet tr.off td { opacity: .5; }
   .adapters { font-size: 13px; }
   .busy { color: var(--ink2); font-style: italic; }
+  .to-settings { display: none; font-size: 13px; }
+  @media (max-width: 860px) { #results { order: -1; } .to-settings { display: inline; } } /* phone: the map first, settings after (polish 2026-12-18) */
 </style>
 </head>
 <body>
+<noscript><p class="noscript">This page draws and runs its simulation with JavaScript, which is turned off. The text and help pages still read fine; turn JavaScript on to play with the numbers.</p></noscript>
 <script src="config.js"></script>
 <script src="shell.js"></script>
 <header>
@@ -43,6 +57,7 @@
       <button type="button" id="play" aria-label="Play the day">▶ Play</button>
       <span class="when" id="when"></span>
       <input type="range" id="hour" min="0" max="23" step="1" value="12" aria-label="Hour of the day">
+      <a class="to-settings" href="#controls">Settings ↓</a>
     </div>
     <div class="site" id="site" aria-label="Site map"></div>
     <div id="tiles" class="tiles"></div>
@@ -99,7 +114,7 @@
   </section>
 </main>
 <footer class="muted">Everything here is invented: campus, buildings, equipment and weather. Simulated, not measured.</footer>
-<footer class="muted">Made-up data, for learning. Not affiliated with any institution. <a href="../index.html">All pages and credits</a>.</footer>
+<footer class="muted site-foot">Made-up data, for learning. Not affiliated with any institution. Code: <a href="../LICENSE">MIT</a>; text and pictures: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Version 0.2.0, 2026-12-18 (<a href="https://github.com/OdinKral/plant-sim/blob/main/CHANGELOG.md">what changed</a>). <a href="../index.html">All pages and credits</a>.</footer>
 <script src="engine/psychro.js"></script>
 <script src="engine/contract.js"></script>
 <script src="engine/weather.js"></script>

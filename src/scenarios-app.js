@@ -225,7 +225,10 @@
   $('csv').addEventListener('click', () => {
     const scs = selected.map((id) => lib.get(id)).filter(Boolean); const results = scs.map((s) => cache.get(keyOf(s)));
     if (results.some((r) => !r)) { say('Still running: try again in a moment.'); return; }
-    download(`campus-scenarios-${period}.csv`, E.comparisonCSV(scs, results, base, { pointId, system: SYS }), 'text/csv');
+    // same pattern as every other screen's CSV: <campus>-<screen>-<part>-<date>.csv (engine/exports.js fileName; polish 2026-12-18)
+    const inst = (((window.CampusConfig || {}).instance || {}).id || 'campus').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const d = new Date(), p2 = (n) => String(n).padStart(2, '0');
+    download(`${inst}-scenarios-${period}-${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}.csv`, E.comparisonCSV(scs, results, base, { pointId, system: SYS }), 'text/csv');
   });
   $('imp').addEventListener('change', async (e) => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;

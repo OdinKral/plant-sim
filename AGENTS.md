@@ -15,6 +15,7 @@ For agents working in this repo. Under one page. Points to the README; does not 
 # shots:  see the header of tools/meters-shots.js (electric meter screen, serves src/ on a random port)
 # shots:  tools/ahu-shots.js OUTDIR (air handlers; PLAYWRIGHT= and CHROMIUM= as in its header)
 # check:  pv check
+# stamp:  node tools/stamp-pages.js   (page heads, footers, robots.txt, sitemap.xml from one list; --check in tests/pages.test.js)
 ```
 
 ## Never touch
@@ -69,3 +70,5 @@ For agents working in this repo. Under one page. Points to the README; does not 
   the 1 % hourly balance. Pages that run campus.js in a browser must load ahu.js (and the worker's importScripts too).
 - 2026-12-18: ahu.js state helpers compute rh/dew point/wet bulb lazily (getters); the eager wet-bulb bisection made a campus
   year 47 s. Keep new per-state fields lazy if they are display-only.
+- 2026-12-18: page heads and the standard footer are STAMPED (tools/stamp-pages.js); hand edits between the `stamp:head` markers
+  or to the `site-foot` footer are overwritten. A new screen needs a `PAGES` row, a `help:` id in shell.js and docs/help/<id>.md.

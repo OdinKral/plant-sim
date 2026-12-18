@@ -2,12 +2,14 @@
   color-scheme: light;
   --surface: #ffffff; --bg: #f6f5f2; --ink: #191919; --ink2: #666666; --grid: #e6e4df; --line: #d6d3cc;
   --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
+  --link: #1a66c2; /* text links: 5.2:1 on --bg (AA); --s1 stays the chart blue (polish 2026-12-18) */
 }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
     --surface: #191919; --bg: #111111; --ink: #efefef; --ink2: #9c9c9c; --grid: #2a2a2a; --line: #3a3a3a;
     --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+    --link: #338ced;
   }
 }
 * { box-sizing: border-box; }
@@ -16,7 +18,7 @@ header { padding: 14px 20px 4px; }
 h1 { font-size: 20px; margin: 0 0 4px; }
 .sub, .muted { color: var(--ink2); }
 .sub { margin: 0; }
-a { color: var(--s1); }
+a { color: var(--link); }
 main { display: grid; grid-template-columns: 300px 1fr; gap: 16px; padding: 12px 20px; }
 @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
 aside { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; align-self: start; }
@@ -115,3 +117,31 @@ svg.plot .rhl { fill: none; stroke: var(--line); stroke-width: 1; }
 .views button[aria-pressed="true"] { border-color: var(--s1); box-shadow: inset 0 0 0 1px var(--s1); font-weight: 600; }
 .math.wide .eq { display: grid; grid-template-columns: 110px 1fr; gap: 8px; }
 .math.wide .eq .muted { width: auto; }
+
+/* ---- polish 2026-12-18: shared across every screen ---- */
+/* keyboard focus, the same everywhere */
+:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+tr[data-calc]:focus-visible { outline-offset: -2px; }
+/* phones: nothing may push the page sideways; wide tables scroll inside their own box */
+main > * { min-width: 0; }
+@media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 960px) { main.ahu-main { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1000px) { main.tr-main, main.ct-main { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) {
+  table { display: block; max-width: 100%; overflow-x: auto; }
+  .tablewrap, article { max-width: 100%; overflow-x: auto; }
+}
+.tablewrap { overflow-x: auto; }
+/* one footer line per screen: the standard one, stamped by tools/stamp-pages.js */
+footer.site-foot { border-top: 1px solid var(--line); margin-top: 8px; }
+/* print the calculation sheets, not the controls */
+@media print {
+  body { background: #fff; color: #000; font-size: 11pt; }
+  aside, .export-bar, .player, button, .shell-help, noscript { display: none !important; }
+  main, .ahu-main, .tr-main, .ct-main { display: block !important; padding: 0 !important; }
+  table.sheet, .tile, .chart, .card { break-inside: avoid; border-color: #999 !important; }
+  a { color: #000; text-decoration: none; }
+  footer { font-size: 9pt; }
+}
+.noscript { margin: 10px 20px; padding: 8px 12px; border-left: 3px solid var(--s8); background: var(--surface); }
+img.badge { vertical-align: -3px; margin-right: 5px; }

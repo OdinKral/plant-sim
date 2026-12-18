@@ -9,8 +9,8 @@
   const fresh = /[?&]reset/.test(location.search);
   const INWC = 249.0889; // Pa per in. w.c.
 
-  document.getElementById('sub').textContent = `Ventilation, coils and fans for the air handlers of ${CFG.instance.campus}, hour by hour: outdoor air, economizer, energy recovery, coils, fans and VAV boxes. Everything here is invented. (Help: docs/help/ahu.md)`;
-  document.getElementById('foot').textContent = `${CFG.instance.campus} and ${CFG.town.name} are made up; so are these units. Methods: ASHRAE Fundamentals (psychrometrics), ASHRAE 62.1 (ventilation rate procedure), 90.1-style economizer limits ("typical"). See docs/help/ahu.md.`;
+  document.getElementById('sub').textContent = `Ventilation, coils and fans for the air handlers of ${CFG.instance.campus}, hour by hour: outdoor air, economizer, energy recovery, coils, fans and VAV boxes. Everything here is invented.`;
+  document.getElementById('foot').textContent = `${CFG.instance.campus} and ${CFG.town.name} are made up; so are these units. Methods: ASHRAE Fundamentals (psychrometrics), ASHRAE 62.1 (ventilation rate procedure), 90.1-style economizer limits ("typical").`;
 
   // ---------- settings ----------
   const unitOf = (i) => CFG.ahus[i];
@@ -179,6 +179,9 @@
     const c = r.coils, f = r.fans;
     const md = document.getElementById('mode');
     md.textContent = MODES[r.mode] || r.mode; md.className = 'mode ' + modeClass(r.mode);
+    // status badge beside the words (graphics from an earlier project of ours; polish 2026-12-18)
+    const ICON = { off: 'off', vent: 'vent', heat: 'heat', econ: 'econ', 'econ+mech': 'econ', mech: 'cool', dehum: 'cool' };
+    md.insertAdjacentHTML('afterbegin', `<img class="badge" src="img/status/mode-${ICON[r.mode] || 'vent'}.svg" alt="" width="18" height="18">`);
     const T = (v) => `${fmt(U.F(v), 1)} °F<small>${fmt(v, 1)} °C</small>`;
     const tiles = [
       { id: 'sat', v: r.on ? T(r.satC) : 'off', k: 'Supply air' },

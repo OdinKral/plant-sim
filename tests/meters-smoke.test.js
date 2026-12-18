@@ -50,10 +50,11 @@ test('meters.html loads, runs the year, closes the roll-ups, draws every section
   } finally { server.close(); }
 });
 
+// 2026-12-18 polish: the stamped footer (tools/stamp-pages.js) links the CC BY licence and the public changelog; both allowed.
 test('no hard-coded host or port in the screen files (relative URLs only; the sources cited as links are the only https)', () => {
   for (const f of ['meters.html', 'meters-app.js', 'engine/meters.js']) {
     const s = fs.readFileSync(path.join(root, f), 'utf8');
     assert.ok(!/127\.0\.0\.1|localhost|:\d{4}\b(?!\))/.test(s.replace(/\d{1,2}:\d\d/g, '')), `${f} has no host:port`);
-    for (const m of s.matchAll(/(?:src|href)="(?!https:\/\/(?:www\.eia\.gov|eta-publications\.lbl\.gov|feds\.pnnl\.gov)\/)(\/|[a-z]+:\/\/)/g)) assert.fail(`${f}: non-relative URL ${m[0]}`);
+    for (const m of s.matchAll(/(?:src|href)="(?!https:\/\/(?:www\.eia\.gov|eta-publications\.lbl\.gov|feds\.pnnl\.gov|creativecommons\.org\/licenses|github\.com\/OdinKral\/plant-sim)\/)(\/|[a-z]+:\/\/)/g)) assert.fail(`${f}: non-relative URL ${m[0]}`);
   }
 });

@@ -14,7 +14,7 @@
 
   let work;
   try { const d = JSON.parse(localStorage.getItem(STORE_WORK) || 'null'); work = d ? C.apply({ controls: BASE }, d).controls : C.clone(BASE); } catch (e) { work = C.clone(BASE); }
-  const state = { units: localStorage.getItem(STORE_UNITS) || CFG.instance.units || 'IP', sel: 'b:ALDER:schedule', wx: null };
+  const state = { units: localStorage.getItem('plant-sim.units') || localStorage.getItem(STORE_UNITS) || CFG.instance.units || 'IP', sel: 'b:ALDER:schedule', wx: null };
   $('campusName').textContent = CFG.instance.campus;
 
   // ---------------------------------------------------------------- units (SI inside, IP shown on request)
@@ -154,10 +154,10 @@
       <div class="row"><button type="button" id="copyMon">Copy Monday to Tue-Fri</button>${custom ? '<button type="button" id="useDefault">Use the campus default week</button>' : ''}
         <label><input type="checkbox" id="ignHol" ${bc.ignoreHolidays ? 'checked' : ''}> runs through holidays</label></div>
       <h3>Exceptions (this building only)</h3><div id="exList"></div>
-      <div class="row"><input type="date" id="exDate" value="2029-03-15" min="2029-01-01" max="2029-12-31"><input id="exName" placeholder="name" value="open day">
-        <input id="exTxt" placeholder="09:00-13:00 occ (empty = closed)" value="09:00-13:00 occ"><button type="button" id="exAdd">Add exception</button></div>
+      <div class="row"><input type="date" id="exDate" aria-label="Exception date" value="2029-03-15" min="2029-01-01" max="2029-12-31"><input id="exName" aria-label="Exception name" placeholder="name" value="open day">
+        <input id="exTxt" aria-label="Exception hours, like 09:00-13:00 occ (empty = closed)" placeholder="09:00-13:00 occ (empty = closed)" value="09:00-13:00 occ"><button type="button" id="exAdd">Add exception</button></div>
       <h3>Check a moment</h3>
-      <div class="row"><input type="date" id="qDate" value="2029-07-04" min="2029-01-01" max="2029-12-31"><input type="time" id="qTime" value="10:00"><span id="qOut"></span></div>
+      <div class="row"><input type="date" id="qDate" aria-label="Date to check" value="2029-07-04" min="2029-01-01" max="2029-12-31"><input type="time" id="qTime" aria-label="Time to check" value="10:00"><span id="qOut"></span></div>
       <div class="warn">${esc(C.checkWeek(bc.week).join('; '))}</div>`;
     P.innerHTML = html;
     const ensureWeek = () => { const o = own(id); if (!o.week) o.week = C.clone(bc.week); return o.week; };
@@ -484,7 +484,7 @@ ${sp.unoccHeatC > sp.occHeatC ? ' Night setback heating is above occupied heatin
   };
   $('undoAll').onclick = () => { work = C.clone(BASE); commit('Everything back to config.js.'); drawPanel(); };
 
-  function setUnits(u) { state.units = u; try { localStorage.setItem(STORE_UNITS, u); } catch (e) { /* ignore */ } $('uIP').setAttribute('aria-pressed', String(u === 'IP')); $('uSI').setAttribute('aria-pressed', String(u === 'SI')); drawPanel(); runPreview(); }
+  function setUnits(u) { state.units = u; try { localStorage.setItem(STORE_UNITS, u); localStorage.setItem('plant-sim.units', u); } catch (e) { /* ignore */ } $('uIP').setAttribute('aria-pressed', String(u === 'IP')); $('uSI').setAttribute('aria-pressed', String(u === 'SI')); drawPanel(); runPreview(); }
   $('uIP').onclick = () => setUnits('IP'); $('uSI').onclick = () => setUnits('SI');
 
   const m = location.hash.match(/^#(.+)$/);

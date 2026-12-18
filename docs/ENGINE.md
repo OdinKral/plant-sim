@@ -91,7 +91,11 @@ Every page includes the shared shell with **one line**, as the first thing in `<
 ```
 To add your screen: make `src/<id>.html` with the one-line include, then in `SCREENS` set `built: true` on your entry
 (or add one). While `built` is false the menu links to `soon.html?s=<id>`, a placeholder that shows the note.
-The current page is highlighted from its file name; nothing else to wire.
+The current page is highlighted from its file name.
+Since 2026-12-18 (polish) a screen also needs: `help: '<id>'` in its `SCREENS` entry plus `docs/help/<id>.md` (the menu and
+the line under the title link to `help.html?s=<id>`), and a row in `PAGES` in `tools/stamp-pages.js`, then
+`node tools/stamp-pages.js` (title, description, share tags, favicon, `<noscript>`, the standard footer). `tests/pages.test.js`
+fails if either is missing. Put the footer line `<footer class="muted">Made-up data, for learning.</footer>` in the page; the stamp fills it.
 
 ## 9. Electric meters (src/engine/meters.js, 2026-12-18)
 

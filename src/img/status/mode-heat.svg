@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="48px" height="48px" viewBox="0 0 48 48">
+<title>Heating</title>
+<circle cx="24" cy="24" r="21" fill="#E8590C" stroke="#51514E" stroke-width="2"/>
+<ellipse cx="24" cy="14" rx="14" ry="8" fill="#FFFFFF" fill-opacity="0.16"/>
+<path d="M24,9.5 C25.5,16 33,19 33,28 A9,9 0 0 1 15,28 C15,23.5 17.5,21.5 19.5,19 C19.8,22.5 21.5,23.8 22.8,24 C20.8,19.5 21,14 24,9.5 Z" fill="#FFFFFF"/><path d="M24,26 C26.5,28.5 28.2,30 28.2,32.5 A4.2,4.2 0 0 1 19.8,32.5 C19.8,30 22,29 24,26 Z" fill="#FFD0A8"/>
+</svg>

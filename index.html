@@ -2,45 +2,112 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>plant-sim: a made-up campus heating plant to play with</title>
+<title>plant-sim: a made-up campus’s heating and cooling, to play with</title>
+<!-- stamp:head (tools/stamp-pages.js; edit PAGES there, not here) -->
+<meta name="description" content="A made-up college campus you can run in your browser: buildings, air handlers, heat pumps, boilers and chillers, hour by hour over a year. For learning; all data invented.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="plant-sim">
+<meta property="og:title" content="plant-sim: a made-up campus’s heating and cooling, to play with">
+<meta property="og:description" content="A made-up college campus you can run in your browser: buildings, air handlers, heat pumps, boilers and chillers, hour by hour over a year. For learning; all data invented.">
+<meta property="og:url" content="https://odinkral.github.io/plant-sim/">
+<meta property="og:image" content="https://odinkral.github.io/plant-sim/img/og-card.png">
+<meta property="og:image:alt" content="A simple drawing of a made-up campus: buildings joined to a central plant by hot- and chilled-water pipes.">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /stamp:head -->
 <link rel="stylesheet" href="src/style.css">
 <style>
-  .land { max-width: 760px; padding: 12px 20px; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; margin: 12px 0 18px; }
+  .land { max-width: 980px; padding: 4px 20px 12px; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: 20px; align-items: center; padding: 18px 20px 6px; max-width: 1020px; }
+  .hero h1 { font-size: 28px; margin: 0 0 6px; }
+  .hero .lead { font-size: 17px; line-height: 1.45; margin: 0 0 10px; }
+  .hero .go { display: inline-block; background: var(--link); color: #fff; font-weight: 650; padding: 8px 16px; border-radius: 8px; text-decoration: none; margin: 4px 8px 4px 0; }
+  .hero .go:hover { filter: brightness(1.1); }
+  .splash-slot { aspect-ratio: 16 / 10; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); display: grid; place-items: center; overflow: hidden; }
+  .splash-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .splash-slot svg { width: 86%; height: auto; }
+  @media (max-width: 760px) { .hero { grid-template-columns: minmax(0, 1fr); } .hero h1 { font-size: 24px; } }
+  .path { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; padding: 0; margin: 10px 0 18px; }
+  .path li { counter-increment: step; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px 10px 44px; position: relative; }
+  .path li::before { content: counter(step); position: absolute; left: 12px; top: 10px; width: 22px; height: 22px; border-radius: 50%; background: var(--link); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 13px; }
+  .path a { font-weight: 650; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin: 6px 0 14px; }
   .card { display: block; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; color: inherit; text-decoration: none; }
   .card:hover { border-color: var(--s1); }
-  .card b { color: var(--s1); }
-  .land h2 { font-size: 16px; margin: 18px 0 6px; }
+  .card b { color: var(--link); }
+  .land h2 { font-size: 16px; margin: 20px 0 4px; }
+  .land h2 + p { margin: 0 0 4px; }
   .land li { margin: 3px 0; }
+  .old .card { border-style: dashed; }
 </style>
 </head>
 <body>
-<header>
-  <h1>plant-sim</h1>
-  <p class="sub">A made-up campus heating plant you can play with in a browser. Move a slider, watch a simulated week re-run.
-    A paper plate for conversations about heat pumps, boilers, hot-water reset and ground loops: not a product, not a design tool.</p>
-  <p class="sub">The campus, Santulana College, is invented: <i>santulana</i> (संतुलन) is Sanskrit for "balance", a nod to the
-    energy balance every screen checks. Its buildings, machines, town and weather are made up too.</p>
+<noscript><p class="noscript">This page draws and runs its simulation with JavaScript, which is turned off. The text and help pages still read fine; turn JavaScript on to play with the numbers.</p></noscript>
+<header class="hero">
+  <div>
+    <h1>plant-sim</h1>
+    <p class="lead">A made-up college campus you can run in your browser: five buildings, their air handlers, and the heat pumps,
+      boilers and chillers that heat and cool them, hour by hour over a whole year. Move a setting and watch the energy, the bill and the
+      comfort change.</p>
+    <p class="sub">For learning and for conversations about campus heating and cooling. It is not a design tool. Everything is invented: the
+      college (Santulana College, from the Sanskrit <i>santulana</i>, "balance"), its town, its machines and its weather.</p>
+    <p><a class="go" href="src/campus.html">Open the campus →</a> <a href="src/help.html?s=start">Read the 2-minute guide</a></p>
+  </div>
+  <figure class="splash-slot" data-splash="landing" style="margin:0">
+    <!-- splash slot: the splash-image agent replaces this SVG with <img src="img/splash-landing.webp" alt="..."> (keep data-splash) -->
+    <svg viewBox="0 0 320 200" role="img" aria-label="A simple drawing of the made-up campus: five buildings joined to a central plant by red hot-water and blue chilled-water pipes, with a well field below">
+      <g stroke-width="5" fill="none" stroke-linecap="round">
+        <path d="M160 100 L60 40 M160 100 L260 40 M160 100 L60 150 M160 100 L260 150 M160 100 L160 30" stroke="var(--s8)" opacity=".75"/>
+        <path d="M166 104 L66 44 M166 104 L266 44" stroke="var(--s1)" opacity=".75"/>
+        <path d="M160 120 L160 160" stroke="var(--s6)" opacity=".75"/>
+      </g>
+      <g fill="var(--surface)" stroke="var(--ink2)" stroke-width="1.5">
+        <rect x="30" y="22" width="60" height="36" rx="4"/><rect x="230" y="22" width="60" height="36" rx="4"/>
+        <rect x="30" y="132" width="60" height="36" rx="4"/><rect x="230" y="132" width="60" height="36" rx="4"/>
+        <rect x="130" y="8" width="60" height="30" rx="4"/><rect x="125" y="82" width="70" height="38" rx="5" stroke="var(--ink)"/>
+      </g>
+      <g fill="var(--s6)">
+        <circle cx="140" cy="172" r="3"/><circle cx="152" cy="172" r="3"/><circle cx="164" cy="172" r="3"/><circle cx="176" cy="172" r="3"/>
+        <circle cx="140" cy="184" r="3"/><circle cx="152" cy="184" r="3"/><circle cx="164" cy="184" r="3"/><circle cx="176" cy="184" r="3"/>
+      </g>
+      <text x="160" y="105" text-anchor="middle" font-size="11" fill="var(--ink)" font-family="system-ui, sans-serif">plant</text>
+    </svg>
+  </figure>
 </header>
-<div class="land">
-  <nav class="cards" aria-label="Pages">
-    <a class="card" href="src/campus.html"><b>Campus</b><br><span class="muted">The whole made-up campus in one view: five buildings, their air handlers, the loops, the central plant and the meters, hour by hour, with the energy balance checked.</span></a>
+<main class="land" style="display:block">
+  <h2>Start here: a ten-minute tour</h2>
+  <ol class="path">
+    <li><a href="src/campus.html">Campus</a><br><span class="muted">The whole campus at one hour. Press Play to watch a day go by.</span></li>
+    <li><a href="src/buildings.html">A building</a><br><span class="muted">Click a building on the campus map to see where its heating and cooling load comes from.</span></li>
+    <li><a href="src/heatpump.html">A machine</a><br><span class="muted">Click a heat pump, boiler or chiller to look inside it.</span></li>
+    <li><a href="src/scenarios.html">Scenarios</a><br><span class="muted">Change a setting and compare the bill, the carbon and the comfort side by side.</span></li>
+  </ol>
+
+  <h2>The campus</h2>
+  <nav class="cards" aria-label="Campus screens">
+    <a class="card" href="src/campus.html"><b>Campus</b><br><span class="muted">All of it in one view, hour by hour, with the energy balance checked every hour.</span></a>
     <a class="card" href="src/scenarios.html"><b>Scenarios</b><br><span class="muted">Change setpoints, resets, machines or prices and compare the runs side by side.</span></a>
-    <a class="card" href="src/weather.html"><b>Weather</b><br><span class="muted">The made-up town's weather year, design days and psychrometric chart.</span></a>
+    <a class="card" href="src/controls.html"><b>Controls</b><br><span class="muted">Schedules, setpoints, resets and control loops for every building.</span></a>
+    <a class="card" href="src/meters.html"><b>Electric meters</b><br><span class="muted">The main meter, the submeters, the 15-minute demand window and the monthly bill.</span></a>
+    <a class="card" href="src/weather.html"><b>Weather</b><br><span class="muted">The made-up town's weather year, its design days and a psychrometric chart.</span></a>
+    <a class="card" href="src/trends.html"><b>Trend logs</b><br><span class="muted">Log any point, chart it, and export it as a CSV file.</span></a>
+  </nav>
+  <h2>Buildings and machines</h2>
+  <nav class="cards" aria-label="Building and machine screens">
     <a class="card" href="src/buildings.html"><b>Buildings</b><br><span class="muted">Where each building's heating and cooling load comes from, piece by piece.</span></a>
     <a class="card" href="src/ahu.html"><b>Air handlers</b><br><span class="muted">Mixing, economizer, heat recovery, coils, fans and VAV reheat, one unit per building.</span></a>
-    <a class="card" href="src/heatpump.html"><b>Heat pump</b><br><span class="muted">Carnot against real, defrost, part load and the balance point.</span></a>
-    <a class="card" href="src/boiler.html"><b>Boiler</b><br><span class="muted">Combustion, condensing, cycling and staging, with where the fuel goes.</span></a>
+    <a class="card" href="src/heatpump.html"><b>Heat pump</b><br><span class="muted">The ideal (Carnot) heat pump against a real one, plus defrost, part load and the balance point.</span></a>
+    <a class="card" href="src/boiler.html"><b>Boiler</b><br><span class="muted">Combustion, condensing, cycling and staging, and where the fuel goes.</span></a>
     <a class="card" href="src/chiller.html"><b>Chiller plant</b><br><span class="muted">Chillers, towers, pumps, staging and the waterside economizer.</span></a>
-    <a class="card" href="src/meters.html"><b>Electric meters</b><br><span class="muted">Main meter, submeters, the 15-minute demand window and the monthly bill.</span></a>
-    <a class="card" href="src/controls.html"><b>Controls</b><br><span class="muted">Schedules, setpoints, resets and control loops for every building.</span></a>
-    <a class="card" href="src/trends.html"><b>Trend logs</b><br><span class="muted">Log any point fast, chart it, and export a CSV.</span></a>
-    <a class="card" href="src/index.html"><b>Plant simulator</b><br><span class="muted">2 heat pumps + 2 condensing boilers, 4 buildings, one week. Sliders, tiles, five charts.</span></a>
-    <a class="card" href="src/dashboard.html"><b>Campus dashboard</b><br><span class="muted">The same week played like a live feed: gauges, building orbs, plain sentences.</span></a>
-    <a class="card" href="src/ground.html"><b>Ground loop</b><br><span class="muted">A vertical well field: flow, heat transfer and ground response, every formula opened.</span></a>
-    <a class="card" href="src/assumptions.html"><b>How it works</b><br><span class="muted">Every formula and number behind the plant, in plain words.</span></a>
+    <a class="card" href="src/ground.html"><b>Ground loop</b><br><span class="muted">A vertical well field: flow, heat transfer and the ground's response, with every formula shown.</span></a>
+  </nav>
+  <h2>The first model (one week)</h2>
+  <p class="muted">The simpler model the site started with: 4 buildings, air-source heat pumps, heating only, one week. It is quick to play with, and it is not the same campus.</p>
+  <nav class="cards old" aria-label="First model screens">
+    <a class="card" href="src/index.html"><b>Plant</b><br><span class="muted">2 heat pumps + 2 condensing boilers, sliders, tiles and five charts.</span></a>
+    <a class="card" href="src/dashboard.html"><b>Dashboard</b><br><span class="muted">The same week played like a live feed: gauges, building orbs and plain sentences.</span></a>
+    <a class="card" href="src/assumptions.html"><b>How it works</b><br><span class="muted">Every formula and number behind the first model, in plain words.</span></a>
   </nav>
 
   <h2>Credits and sources</h2>
@@ -59,9 +126,10 @@
       Oberlin College's Environmental Dashboard and the orbs built there with Lucid
       (<a href="https://www.oberlin.edu/news/environmental-engagement-goes-community-wide">1</a>, <a href="https://www.oberlin.edu/news/lucid-visual">2</a>).
       Our own design and code; none of their art, logos or layout.</li>
+    <li>Status, comfort and outdoor-air badges: graphics from an earlier project of ours.</li>
     <li>Plain HTML and JavaScript, no libraries. Source and tests are in this repository.</li>
   </ul>
-</div>
-<footer class="muted">Made-up data, for learning. Not affiliated with any institution. Code: <a href="LICENSE">MIT</a>; text and pictures: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</footer>
+</main>
+<footer class="muted site-foot">Made-up data, for learning. Not affiliated with any institution. Code: <a href="LICENSE">MIT</a>; text and pictures: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Version 0.2.0, 2026-12-18 (<a href="https://github.com/OdinKral/plant-sim/blob/main/CHANGELOG.md">what changed</a>). <a href="index.html">All pages and credits</a>.</footer>
 </body>
 </html>

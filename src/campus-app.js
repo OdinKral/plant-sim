@@ -72,7 +72,9 @@
   // The day runs the full chain (real air handlers). The year runs twice: a quick estimate here with simplified air
   // handlers (about 2 s), then the full chain in a Web Worker (10 to 30 s), which replaces it when it lands.
   const quick = C.build({ ahu: false });
-  let yearSum = null, yearFull = false, yearKey = null, dayRun = null, worker = null, ask = 0;
+  let yearSum = null, yearFull = false, yearKey = null, dayRun = null, worker = null, ask = 0, askAt = 0, tookS = null;
+  // the year's status line counts the seconds while the full chain runs (polish 2026-12-18)
+  setInterval(() => { const c = document.getElementById('year-clock'); if (c && !yearFull && askAt) c.textContent = ' ' + Math.round((Date.now() - askAt) / 1000) + ' s so far.'; }, 1000);
   function runDay() {
     if (state.day === 'heating') return C.run(campus, heatDay, runOpts({ cycles: 10 }));
     if (state.day === 'cooling') return C.run(campus, coolDay, runOpts({ cycles: 10 }));
@@ -92,10 +94,10 @@
         worker.onmessage = (e) => {
           if (e.data.id !== ask) return; // a newer setting is already on its way
           if (e.data.error) { document.getElementById('year-status').textContent = 'The full-chain year did not finish: ' + e.data.error; return; }
-          yearSum = e.data.summary; yearFull = true; drawYear();
+          yearSum = e.data.summary; yearFull = true; tookS = Math.round((Date.now() - askAt) / 1000); drawYear();
         };
       }
-      ask += 1;
+      ask += 1; askAt = Date.now();
       worker.postMessage({ id: ask, oat: oat(), demandLimitKW: state.limitKW });
     } catch (e) { /* no worker (file: URL): the quick estimate stays */ }
   }
@@ -256,7 +258,7 @@
   function drawTables(h) {
     let s = '<tr><th>Building</th><th>Air handler</th><th class="n">Outdoor air</th><th class="n">Airflow</th><th class="n">Room</th><th class="n">Heating</th><th class="n">Cooling</th><th class="n">Lights + plugs</th><th class="n">Fans</th><th class="n">Electric</th></tr>';
     for (const b of h.buildings) {
-      s += `<tr><td><a href="${hrefOf('buildings', `bldg=${encodeURIComponent(b.id)}&${screenParams()}`)}">${esc(b.name)}</a></td><td>${esc(b.ahu.mode)}${b.ahu.erv ? ', heat recovery' : ''}</td>` +
+      s += `<tr><td><a href="${hrefOf('buildings', `bldg=${encodeURIComponent(b.id)}&${screenParams()}`)}">${esc(b.name)}</a></td><td>${badge(b.ahu.mode)}${esc(b.ahu.mode)}${b.ahu.erv ? ', heat recovery' : ''}</td>` +
         `<td class="n">${fmt(100 * b.ahu.oaFrac)} %</td><td class="n">${fmt(U.cfm(b.ahu.airflowM3s))} cfm</td><td class="n">${fmt(F(b.r.tZoneC), 1)} °F</td>` +
         `<td class="n">${b.r.heatKW > 0 ? fmt(mbh(b.r.heatKW)) + ' MBH' : '–'}</td><td class="n">${b.r.coolKW > 0 ? fmt(tons(b.r.coolKW), 1) + ' tons' : '–'}</td>` +
         `<td class="n">${fmt(b.elec.lightsKW + b.elec.plugsKW)} kW</td><td class="n">${fmt(b.elec.fanKW, 1)} kW</td><td class="n">${fmt(b.elec.totalKW)} kW</td></tr>`;
@@ -342,6 +344,12 @@
     });
   }
 
+  // status badge beside the AHU mode words (graphics from an earlier project of ours; polish 2026-12-18)
+  function badge(mode) {
+    const m = String(mode);
+    const f = /warm-up/.test(m) ? 'warmup' : /^off|setback|standby/.test(m) ? 'off' : /economizer/.test(m) ? 'econ' : /cool|dehum/.test(m) ? 'cool' : /heat/.test(m) ? 'heat' : 'vent';
+    return `<img class="badge" src="img/status/mode-${f}.svg" alt="" width="16" height="16">`;
+  }
   // ---------- the year ----------
   function drawYear() {
     const Y = yearSum, t = Y.totals;
@@ -353,8 +361,8 @@
     const lines = [], vlines = [];
     const lh = Y.lineHeat, lc = Y.lineCool;
     document.getElementById('year-status').innerHTML = yearFull
-      ? 'Full chain: every hour through the real air handlers, loops, plant and meters.'
-      : '<span class="busy">Quick estimate (air handlers simplified to fan power from airflow, no reheat): the full-chain year is running in the background and replaces this in 10 to 30 seconds.</span>';
+      ? 'Full chain: every hour through the real air handlers, loops, plant and meters' + (tookS !== null ? ' (took ' + tookS + ' s).' : '.')
+      : '<span class="busy">Quick estimate (air handlers simplified to fan power from airflow, no reheat): the full-chain year is running in the background and replaces this in 10 to 30 seconds.<span id="year-clock"></span></span>';
     document.body.dataset.yearFull = yearFull ? '1' : '0';
     const xs = heatX.concat(coolX), xlo = Math.min(...xs), xhi = Math.max(...xs);
     if (lh) {
