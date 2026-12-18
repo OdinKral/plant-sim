@@ -34,6 +34,7 @@
     <p id="hourline" class="verdict"></p>
     <div id="tiles" class="tiles"></div>
     <div id="math" class="math" aria-live="polite"><b>Open any number</b><p class="muted">Click a tile (or a row of the calculation sheet) to see how it was worked out.</p></div>
+    <div class="machine-card"><h3>The plant this hour <span id="machine-sub">one boiler drawn; water moves at its flow, coloured by its temperature; click a number for its maths</span></h3><div class="machine-wrap" id="machine"></div></div>
     <div id="changed" class="changed" aria-live="polite"><b>What changed</b><p class="muted">Move a slider: the key numbers before and after show up here.</p></div>
 
     <h2 class="sec">Why condensing needs cold return water</h2>
@@ -101,6 +102,7 @@
 <script src="engine/export-boiler.js"></script>
 <script src="export.js"></script>
 <script src="ranges.js"></script>
+<script src="machines.js"></script>
 <script src="boiler-app.js"></script>
 <footer class="muted site-foot">Made-up data, for learning. Not affiliated with any institution. Code: <a href="../LICENSE">MIT</a>; text and pictures: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Version 0.2.0, 2026-12-18 (<a href="https://github.com/OdinKral/plant-sim/blob/main/CHANGELOG.md">what changed</a>). <a href="../index.html">All pages and credits</a>.</footer>
 </body>

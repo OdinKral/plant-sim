@@ -459,6 +459,7 @@
 
   function render() {
     tiles(); warnings(); openMath(openId); verdict(); charts(); renderSheet();
+    window.Machines.mount(document.getElementById('machine'), window.Machines.chiller(res), (id) => openMath(id, true));
     document.body.dataset.ready = '1';
   }
   flush();

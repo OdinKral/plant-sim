@@ -641,6 +641,7 @@
   let whyC = null, dayC = null, seasonC = null;
   function render() {
     tiles(); warnings(); whyLine(); lossBars(); seasonTable(); sheetTable();
+    window.Machines.mount(document.getElementById('machine'), window.Machines.boiler(hr, P.count), (id) => openMath(id, true));
     const ws = whySpecs(), ds = daySpecs(), ss = seasonSpecs();
     if (!whyC) { whyC = ws.map((s) => chart(hosts.why, s)); dayC = ds.map((s) => chart(hosts.day, s)); seasonC = ss.map((s) => chart(hosts.season, s)); howSure(); }
     else { ws.forEach((s, i) => { whyC[i].update(s); }); ds.forEach((s, i) => { dayC[i].update(s); }); ss.forEach((s, i) => { seasonC[i].update(s); }); }

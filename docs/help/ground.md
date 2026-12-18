@@ -4,6 +4,9 @@
 
 ## What it shows
 
+**The field at the design hour** is drawn from the side: the heat pump, the two headers (to the field and back) and one U
+per bore (two for a double U), up to 8 bores; nothing else is piped. The water moves at its real flow (faster dashes, more flow; no dashes, no flow), each pipe is coloured by its temperature (blue cold, red hot, the strip on the drawing is the key), and fans, compressors and pumps turn only while they run. Click a number on it to open its maths. If your device asks for less motion, the drawing holds still and keeps every number. On a phone, swipe it sideways.
+
 A **ground loop** is a field of deep vertical holes (bores), each with a U-shaped plastic pipe grouted in. Water, or water
 with antifreeze (glycol), is pumped down and back up. In winter it picks up the earth's heat for the heat pumps, and in summer
 it gives heat back.

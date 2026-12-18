@@ -587,6 +587,7 @@
     tiles();
     warnings();
     verdict();
+    window.Machines.mount(document.getElementById('machine'), window.Machines.wellField(res, p), (id) => openMath(id, true));
     const sp = sweepSpecs();
     if (!sweepCharts.length) { const host = document.getElementById('sweep'); sp.forEach((s) => { sweepCharts.push(chart(host, s)); }); }
     else sweepCharts.forEach((c, i) => { c.update(sp[i]); });

@@ -25,7 +25,7 @@ Air handlers (`ahu.html`): localStorage `ahu-params` (settings) and `ahu-ranges`
 
 ## Licences
 
-Our own code; no third-party code bundled or installed. Chiller curve coefficients are published by ASHRAE (90.1-2019 Addendum bd, Appendix J) as simulation inputs and cited at the use. pygfunction (BSD-3) is used only offline to make the test fixture, never shipped. Licence (chosen 2026-12-18): code MIT (`LICENSE`), text/docs/pictures CC BY 4.0 (`LICENSE-CONTENT.md`). Published 2026-12-18 as one clean commit; later changes are normal commits, pushed by the owner. The status badges in `src/img/status/` are graphics from an earlier project of ours (CC BY 4.0 here).
+Our own code; no third-party code bundled or installed. Chiller curve coefficients are published by ASHRAE (90.1-2019 Addendum bd, Appendix J) as simulation inputs and cited at the use. pygfunction (BSD-3) is used only offline to make the test fixture, never shipped. Licence (chosen 2026-12-18): code MIT (`LICENSE`), text/docs/pictures CC BY 4.0 (`LICENSE-CONTENT.md`). Published 2026-12-18 as one clean commit; later changes are normal commits, pushed by the owner. The status badges in `src/img/status/` are graphics from an earlier project of ours (CC BY 4.0 here). The machine drawings (src/machines.js, 2026-12-18) are our own, drawn in code from textbook symbols (CC BY 4.0 as pictures); the earlier project's unit-ventilator cutaway was not used (a different machine and a different, fixed-colour style).
 Dashboard ideas credited to Oberlin College's Environmental Dashboard / Lucid in the README.
 
 ## Security note

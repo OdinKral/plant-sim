@@ -147,6 +147,11 @@
     document.body.dataset.hour = String(hour);
     drawSite(h);
     drawTiles(h);
+    window.Machines.mount(document.getElementById('machine'), window.Machines.campusPlant(h, campus), (k) => {
+      const b = document.querySelector(`#tiles button.tile[data-k="${k}"]`);
+      if (b && !b.classList.contains('open')) b.click();
+      if (b) b.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
     drawBalanceHour(h);
     drawTables(h);
     // keep the day charts' hour mark in step

@@ -4,6 +4,10 @@
 
 ## What it shows
 
+**The machines** (under "Central plant this hour") draw the plant at the hour you pick: the well field and the heat pumps,
+the boilers after them on the hot-water supply, the chillers and the cooling tower on chilled water. It follows the hour
+slider and Play. The water moves at its real flow (faster dashes, more flow; no dashes, no flow), each pipe is coloured by its temperature (blue cold, red hot, the strip on the drawing is the key), and fans, compressors and pumps turn only while they run. Click a number on it to open its maths. If your device asks for less motion, the drawing holds still and keeps every number. On a phone, swipe it sideways.
+
 The whole campus at one hour, with every part connected: the **buildings** make heating and cooling loads, their **air
 handlers** turn those into coil loads, the **hot-water and chilled-water loops** carry them to the **central plant**, and the
 plant's machines (two ground-source heat pumps, three boilers, three chillers) make the heat and the cooling. The **electric

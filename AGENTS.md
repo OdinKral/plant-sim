@@ -14,6 +14,7 @@ For agents working in this repo. Under one page. Points to the README; does not 
 # campus: serve the PARENT dir, then PLAYWRIGHT=... CHROMIUM=... node tools/campus-screen-shots.js http://127.0.0.1:PORT/plant-sim/ OUTDIR
 # shots:  see the header of tools/meters-shots.js (electric meter screen, serves src/ on a random port)
 # shots:  tools/ahu-shots.js OUTDIR (air handlers; PLAYWRIGHT= and CHROMIUM= as in its header)
+# draw:   src/machines.js draws every machine picture (docs/ENGINE.md "Machine drawings"); tools/machines-shots.js URL OUTDIR [--reduced] (desktop + phone + each drawing; --reduced fails if anything moves); tools/machines-gallery.js OUT.html (edge cases from the engines, by eye)
 # check:  pv check
 # stamp:  node tools/stamp-pages.js   (page heads, footers, robots.txt, sitemap.xml from one list; --check in tests/pages.test.js)
 ```
@@ -72,3 +73,5 @@ For agents working in this repo. Under one page. Points to the README; does not 
   year 47 s. Keep new per-state fields lazy if they are display-only.
 - 2026-12-18: page heads and the standard footer are STAMPED (tools/stamp-pages.js); hand edits between the `stamp:head` markers
   or to the `site-foot` footer are overwritten. A new screen needs a `PAGES` row, a `help:` id in shell.js and docs/help/<id>.md.
+- 2026-12-18: the heat-pump page runs a ground-source unit as a WATER spec (heatpump-app.js specOf); `H.defaultSpec('ground')` returns
+  an AIR spec (anything but 'water' is air). Feed tools and tests the page's way, or the source-side numbers come back null.

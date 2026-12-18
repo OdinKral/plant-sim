@@ -529,6 +529,7 @@
     fill('bal', balSpecs());
     fill('day', daySpecs());
     renderSheet();
+    window.Machines.mount(document.getElementById('machine'), window.Machines.heatpump(Object.assign({}, res, { mode: p.mode, source: p.source, oatC: p.oatC })), (id) => openMath(id, true));
     if (openId && sheet.find((s) => s.id === openId)) openMath(openId); else if (openId) openMath('eta2');
     document.body.dataset.ready = '1';
     document.body.dataset.cop = res.r.efficiency.toFixed(3);

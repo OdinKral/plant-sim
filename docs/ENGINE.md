@@ -144,6 +144,17 @@ one hour on top of the building engine's room balance; `day(spec, yearRecords, s
 hw: { ... } }` (SI, contract units). The chilled water a unit sends back (`chw.returnC`, `flowKgS`) is the chiller's
 `enteringWaterC` and flow once a campus run sums the units; hot water likewise for the boiler or heat pump.
 
+## Machine drawings (src/machines.js, added 2026-12-18, branch feat/machines-1218)
+
+One shared style for every machine picture: the Air handlers drawing's (plain boxes, line pipes, dashes that move with the
+flow). `Machines.chiller(plantHour)`, `boiler(plantHour, count)`, `heatpump({ r, inp, mode, source, srcC, oatC, ground })`,
+`wellField(GroundSim.run(p), p)` and `campusPlant(hour, campus)` each take the engine's own result and return an SVG string;
+`Machines.mount(host, svg, openMath)` puts it on the page and sends clicks on a number to the page's maths. The mapping is
+pure and pinned by tests/machines.test.js: `flowDur(flow / design flow)` (1.2 s at design, the AHU pace; no flow, no dashes),
+`tempColor(°C)` (one fixed blue→violet→red ramp, 0–82 °C, so the same water looks the same everywhere), `spinDur(speed)`,
+`flameScale(firing, onFraction)`, `valveOpen(x)`. A new machine screen adds one drawing function here, a `machine-card` in its
+page and one `mount` call in its render; style.css stops every animation under prefers-reduced-motion.
+
 ## Checks
 
 `node --test tests/*.test.js`: contract (this file's shapes), psychrometrics against ASHRAE table values, the

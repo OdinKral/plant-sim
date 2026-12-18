@@ -145,3 +145,57 @@ footer.site-foot { border-top: 1px solid var(--line); margin-top: 8px; }
 }
 .noscript { margin: 10px 20px; padding: 8px 12px; border-left: 3px solid var(--s8); background: var(--surface); }
 img.badge { vertical-align: -3px; margin-right: 5px; }
+
+/* machine drawings (src/machines.js): the Air handlers drawing's style, shared by every machine screen (2026-12-18).
+   Pipe colour and dash speed come inline from the live values; everything that moves stops under reduced motion. */
+.machine-card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 10px 0; }
+.machine-card h3 { font-size: 14px; margin: 0 0 4px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.machine-card h3 span { font-weight: 400; color: var(--ink2); font-size: 12px; }
+.machine-wrap { overflow-x: auto; }
+svg.machine { width: 100%; min-width: 720px; height: auto; display: block; }
+@media (max-width: 760px) { .machine-card h3 span::after { content: " · swipe sideways to see it all"; } }
+svg.machine text { font: 11px system-ui, sans-serif; fill: var(--ink); }
+svg.machine .lbl { fill: var(--ink2); font-size: 10px; }
+svg.machine .ttl { font-size: 13px; font-weight: 650; }
+svg.machine .val { font-weight: 650; font-variant-numeric: tabular-nums; }
+svg.machine .val[data-calc] { cursor: pointer; }
+svg.machine .val[data-calc]:hover, svg.machine .val[data-calc]:focus, svg.machine .val.open { fill: var(--s1); text-decoration: underline; outline: none; }
+svg.machine .box { fill: var(--bg); stroke: var(--line); }
+svg.machine .on { stroke: var(--s1); stroke-width: 1.5; }
+svg.machine .tubes, svg.machine .fill-pack { fill: none; stroke: var(--line); stroke-width: 1; }
+svg.machine .tubes.hx { stroke: var(--ink2); }
+svg.machine .pipe { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+svg.machine .flow { fill: none; stroke: var(--bg); stroke-dasharray: 6 5; stroke-linecap: butt; animation: m-flow 1.2s linear infinite; }
+svg.machine .leg { fill: none; stroke-width: 3; }
+svg.machine .duct, svg.machine .stack { fill: none; stroke: var(--ink2); stroke-width: 2; }
+svg.machine .spray { fill: none; stroke: var(--s1); stroke-width: 1.5; stroke-dasharray: 2 4; }
+svg.machine .basin { fill: none; stroke: var(--s1); stroke-width: 3; }
+svg.machine .drain { fill: none; stroke: var(--s1); stroke-width: 2; stroke-dasharray: 3 3; }
+svg.machine .arr { fill: var(--ink2); }
+svg.machine .arr.air { fill: var(--s3); }
+svg.machine .body { fill: var(--surface); stroke: var(--ink2); stroke-width: 1.5; }
+svg.machine .on > .body { stroke: var(--s1); }
+svg.machine .tri { fill: var(--ink2); }
+svg.machine .pump.on .tri { fill: var(--s1); }
+svg.machine .vanes { fill: none; stroke: var(--ink2); stroke-width: 1; stroke-dasharray: 3 3; }
+svg.machine .blade { fill: var(--line); stroke: var(--ink2); stroke-width: 1; }
+svg.machine .fan.on .blade { fill: var(--s3); fill-opacity: .5; stroke: var(--s3); }
+svg.machine .hub { fill: var(--ink2); }
+svg.machine .line, svg.machine .rotor { fill: none; stroke: var(--ink2); stroke-width: 1.5; }
+svg.machine .comp.on .rotor { stroke: var(--s1); stroke-width: 2; }
+svg.machine .valve .fill { fill: var(--s1); stroke: none; }
+svg.machine .valve.gas .fill { fill: var(--s4); }
+svg.machine .xv .body { fill: var(--surface); }
+svg.machine .flame { fill: var(--s4); stroke: var(--s2); stroke-width: 1.5; transform-origin: 0 0; animation: m-flicker .9s ease-in-out infinite alternate; }
+svg.machine .flame.cycling { animation-name: m-cycle; animation-duration: 3s; }
+svg.machine .burner { stroke: var(--ink2); stroke-width: 4; }
+svg.machine .soil { fill: var(--s4); fill-opacity: .08; }
+svg.machine .surface { stroke: var(--s6); stroke-width: 2; }
+svg.machine .bore { fill: var(--surface); fill-opacity: .6; stroke: var(--line); }
+svg.machine .uloop { fill: none; stroke: var(--s6); stroke-width: 2; }
+svg.machine .spin { animation: m-spin linear infinite; }
+@keyframes m-flow { to { stroke-dashoffset: -11; } }
+@keyframes m-spin { to { transform: rotate(360deg); } }
+@keyframes m-flicker { from { transform: scaleY(.9); } to { transform: scaleY(1.05); } }
+@keyframes m-cycle { 0%, 45% { opacity: 1; } 55%, 100% { opacity: .15; } }
+@media (prefers-reduced-motion: reduce) { svg.machine .flow, svg.machine .spin, svg.machine .flame { animation: none; } }

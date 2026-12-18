@@ -5,6 +5,8 @@ water coming back to it. Everything is made up: the plant, the campus, the clima
 
 ## What the screen shows
 
+- **The plant this hour:** a plain drawing of one boiler (burner, heat exchanger, flue, gas and air), the primary and
+  secondary pumps and the common pipe between them. The flame grows with the firing rate and blinks when the burner cycles; the water moves at its real flow (faster dashes, more flow; no dashes, no flow), each pipe is coloured by its temperature (blue cold, red hot, the strip on the drawing is the key), and fans, compressors and pumps turn only while they run. Click a number on it to open its maths. If your device asks for less motion, the drawing holds still and keeps every number. On a phone, swipe it sideways.
 - **The hour you pick** (outdoor air slider): the heating load, the supply temperature the reset schedule asks for, the
   water coming back from the buildings, the water actually entering the boilers, the flue gas temperature next to its dew
   point, how many boilers run and how hard, efficiency, gas, CO₂ and cycling. Click any tile to see its formula, the

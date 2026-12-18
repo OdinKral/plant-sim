@@ -8,6 +8,11 @@ the pressure ratio, any capacity lost to frost, the outdoor temperature below wh
 point), how much backup that is on the coldest design day, and what a heat-recovery unit would get. Click any tile,
 or any row of the calculation sheet, to see its formula, the numbers that went in, and one plain sentence on what it means.
 
+**The heat pump this hour** is a plain drawing: the building's water on the left, the source (outdoor air, the ground loop
+or source water) on the right, and the refrigerant loop between them through the compressor and the expansion valve. Which
+exchanger is the condenser flips with the mode, and so does the refrigerant's direction (a reversing valve does that in a
+real unit). The water moves at its real flow (faster dashes, more flow; no dashes, no flow), each pipe is coloured by its temperature (blue cold, red hot, the strip on the drawing is the key), and fans, compressors and pumps turn only while they run. Click a number on it to open its maths. If your device asks for less motion, the drawing holds still and keeps every number. On a phone, swipe it sideways.
+
 Below the tiles:
 - **Carnot and the real machine:** COP against outdoor air (or source water) at three water temperatures; the real COP
   next to the two Carnot ceilings (at the water temperatures and at the refrigerant temperatures); the share of Carnot

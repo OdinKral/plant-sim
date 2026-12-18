@@ -2,6 +2,14 @@
 
 All data in plant-sim is made up. Versions are in `VERSION` and printed in every page footer.
 
+## Unreleased (feat/machines-1218)
+
+- **Machine drawings** on Chiller plant, Boilers, Heat pump, Ground loop and Campus: one plain drawing per screen in the Air
+  handlers drawing's style (textbook symbols, no maker's machine), drawn from the live values. Water moves at its flow, pipes
+  are coloured by temperature, fans/compressors/pumps turn only while they run, the burner flame follows firing, and numbers
+  on the drawing open their maths. Reduced motion holds everything still; on a phone the drawing swipes sideways inside its
+  card. Code in `src/machines.js`, tests in `tests/machines.test.js`.
+
 ## 0.2.0, 2026-12-18: polish
 
 - **Landing page**: says what this is in one sentence, with a four-step "Start here" tour (Campus → a building → a machine

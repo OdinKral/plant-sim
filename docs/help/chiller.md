@@ -11,6 +11,8 @@ maker's machine.
   load on each chiller, condenser water, ΔT across the chillers, the supply water the buildings get, refrigerant lift and
   how close the chiller gets to Carnot, tower fan speed and approach, pump power, free cooling and load not met.
   **Click any tile** to see its formula, the numbers that went in, and one plain sentence.
+- **The plant this hour:** a plain drawing of one chiller (evaporator, compressor, condenser, expansion valve), the cooling
+  tower, the pumps and the decoupler between the plant and the buildings. the water moves at its real flow (faster dashes, more flow; no dashes, no flow), each pipe is coloured by its temperature (blue cold, red hot, the strip on the drawing is the key), and fans, compressors and pumps turn only while they run. Click a number on it to open its maths. If your device asks for less motion, the drawing holds still and keeps every number. On a phone, swipe it sideways.
 - **Charts:** kW/ton against part load at several condenser temperatures; the lift picture (COP against lift, with the
   Carnot ceiling); the plant's power split against load; kW/ton against wet bulb; tower approach and fan power against fan
   speed; two low-ΔT charts; and pump power against flow (the cube law, with and without a pressure setpoint).
