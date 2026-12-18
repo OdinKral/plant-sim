@@ -24,7 +24,8 @@ test('schedule: week blocks, gaps are unoccupied, standby blocks', () => {
   assert.equal(C.modeAt(bc, ctl.holidays, 1, 2, 10).mode, 'occ');
   assert.equal(C.modeAt(bc, ctl.holidays, 1, 2, 6).mode, 'unocc');
   assert.equal(C.modeAt(bc, ctl.holidays, 1, 2, 6.5).mode, 'occ', 'block start is inclusive');
-  assert.equal(C.modeAt(bc, ctl.holidays, 1, 2, 18).mode, 'standby', 'block end is exclusive; standby follows');
+  assert.equal(C.modeAt(bc, ctl.holidays, 1, 2, 19.5).mode, 'occ', 'occupied until 20:00 (people stay until then; 2026-12-18)');
+  assert.equal(C.modeAt(bc, ctl.holidays, 1, 2, 20).mode, 'standby', 'block end is exclusive; standby follows');
   assert.equal(C.modeAt(bc, ctl.holidays, 1, 2, 21).mode, 'unocc');
   assert.equal(C.modeAt(bc, ctl.holidays, 1, 6, 12).mode, 'unocc', 'Saturday is empty');
   assert.deepEqual(C.checkWeek(ctl.defaultWeek), []);
@@ -65,8 +66,11 @@ test('priority array: override at 8 beats the schedule at 16; relinquish when em
 });
 
 test('setpoints: modes, building overrides, dead band forced open', () => {
-  const sp = C.buildingCtl(ctl, 'DUNMORE').setpoints;
+  // a building's own setpoints override the campus ones (the base campus has none since 2026-12-18, so make one)
+  const own = { ...ctl, buildings: { ...ctl.buildings, DUNMORE: { ...ctl.buildings.DUNMORE, setpoints: { occHeatC: 19 } } } };
+  const sp = C.buildingCtl(own, 'DUNMORE').setpoints;
   assert.equal(C.setpointsFor(sp, 'occ').heatC, 19);
+  assert.equal(C.setpointsFor(C.buildingCtl(ctl, 'DUNMORE').setpoints, 'occ').heatC, 21, 'the base gym uses the campus 21 °C');
   assert.equal(C.setpointsFor(sp, 'unocc').heatC, 15.5);
   const bad = Object.assign({}, ctl.setpoints, { occCoolC: 21.5 });
   const s = C.setpointsFor(bad, 'occ');

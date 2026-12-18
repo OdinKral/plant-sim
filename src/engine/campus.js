@@ -117,7 +117,11 @@
     let stepOpts;
     if (o.controls !== false && E.controls && E.controls.loadsHook && cfg.controls) {
       const tau = {};
-      for (const b of buildings) tau[b.id] = b.d.tauH;
+      for (const b of buildings) {
+        tau[b.id] = b.d.tauH;
+        // campus holidays close the building for its people too (engine/loads.js occAt), not only for its schedule
+        b.holidays = E.controls.buildingCtl(cfg.controls, b.id).ignoreHolidays ? [] : cfg.controls.holidays || [];
+      }
       stepOpts = { ctl: E.controls.loadsHook(cfg.controls, tau) };
     } else adapters.push('controls (each building type\u2019s own schedule)');
     return { cfg, buildings, heatPeakKW: heatPeak, coolPeakKW: coolPeak, plant, adapters, A, stepOpts, ahus };

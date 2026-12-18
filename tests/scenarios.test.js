@@ -202,3 +202,10 @@ test('chiller kW/ton is only rated when the chillers made at least 100 ton-hours
   assert.equal(S.fmtKpi(S.KPI.chillerKWperTon, win.kpis.chillerKWperTon), '\u2013');
   assert.ok(sum.kpis.chillerKWperTon > 0.3 && sum.kpis.chillerKWperTon < 3, 'summer is still rated');
 });
+
+// polish round 2 (2026-12-18): a KPI that is itself a percent changes in percentage points, not a percent of a percent
+test('a percent KPI shows its change in points ("−88 points"), not "−88 (−90%)"', () => {
+  const cell = { value: 10, abs: -88, pct: -89.8, verdict: 'neutral' };
+  assert.equal(S.fmtDelta(S.KPI.hpSharePct, cell), '\u221288 points');
+  assert.equal(S.fmtDelta(S.KPI.boilerEff, { value: 88.1, abs: -2.7, pct: -2.97, verdict: 'worse' }), '\u22122.7 points');
+});

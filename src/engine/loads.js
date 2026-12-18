@@ -109,6 +109,9 @@
   }
 
   function occAt(b, wx) {
+    // a campus holiday closes the building: nobody in (b.holidays is set by engine/campus.js from the controls block,
+    // empty when the building ignores holidays; 2026-12-18, the comfort KPI found people in closed buildings)
+    if (b.holidays && b.holidays.some((x) => x.month === wx.month && x.day === wx.day)) return 0;
     const s = wx.dow >= 5 ? b.occ.we : b.occ.wd;
     return s[wx.hourOfDay];
   }

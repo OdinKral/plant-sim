@@ -69,6 +69,8 @@ images land; replace the file, the URL stays). The landing page's picture slot i
 - **Scenarios** (`scenarios.html`, added 2026-12-18): two to four scenarios (a name plus only the settings that differ) run over
   the same weather and period and compared side by side: what's different, KPIs with deltas, a "why" sentence, an overlay
   trend chart, CSV out, scenarios in and out as JSON. Runs on the campus engine (heating and cooling). Engine `src/engine/scenarios.js`; how-to in `docs/help/scenarios.md`.
+  Since 0.3.0 also the five standard scores of [BOPTEST](https://github.com/ibpsa/project1-boptest) (IBPSA Project 1):
+  thermal discomfort, energy, cost, CO₂ and peak electricity per m², re-implemented with credit in `src/engine/kpi.js`.
 - **Ground loop** (`ground.html`, added 2026-12-18): a made-up vertical well field. Sliders for the grid, depth, spacing,
   U-tube size (HDPE SDR-11 3/4", 1", 1-1/4"), single or double U, where the pipes sit, grout and soil, ground temperature,
   water or propylene glycol, flow per bore, heating/cooling loads and hours, pumping. Every tile opens to show its

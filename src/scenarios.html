@@ -84,6 +84,16 @@
 
   <div class="panel tbl-scroll"><table class="cmp" id="cmp"></table></div>
   <div class="panel" id="whys" aria-live="polite"></div>
+  <div class="panel tbl-scroll" id="std">
+    <b>Standard scores</b> <span class="muted">(BOPTEST core KPIs: the same names and units a controller test bench uses)</span>
+    <table class="cmp" id="stdTable"></table>
+    <p class="muted" id="stdZones"></p>
+    <p class="muted" style="font-size:12.5px">Names and definitions from <a href="https://github.com/ibpsa/project1-boptest">BOPTEST</a>
+      (the Building Optimization Testing framework, IBPSA Project 1, BSD-3-style licence), re-implemented here; no BOPTEST code is copied.
+      Differences: plant-sim steps hourly (BOPTEST: 15-minute peaks); the comfort band is 21–24 °C (69.8–75.2 °F) when people are in,
+      15–30 °C (59–86 °F) when the building is empty; cost uses this campus's made-up tariff in dollars, not euros. Per m² is per square
+      metre of floor (1 m² = 10.76 ft²). 1 K·h of discomfort = 1.8 °F·h.</p>
+  </div>
 
   <div class="panel">
     <div class="bar"><b>Trend overlay</b>
@@ -109,8 +119,9 @@
 <script src="sim.js"></script>
 <script src="engine/trends.js"></script>
 <script src="engine/trends-points.js"></script>
+<script src="engine/kpi.js"></script>
 <script src="engine/scenarios.js"></script>
 <script src="scenarios-app.js"></script>
-<footer class="muted site-foot">Made-up data, for learning. Not affiliated with any institution. Code: <a href="../LICENSE">MIT</a>; text and pictures: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Version 0.2.0, 2026-12-18 (<a href="https://github.com/OdinKral/plant-sim/blob/main/CHANGELOG.md">what changed</a>). <a href="../index.html">All pages and credits</a>.</footer>
+<footer class="muted site-foot">Made-up data, for learning. Not affiliated with any institution. Code: <a href="../LICENSE">MIT</a>; text and pictures: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Version 0.3.0, 2026-12-18 (<a href="https://github.com/OdinKral/plant-sim/blob/main/CHANGELOG.md">what changed</a>). <a href="../index.html">All pages and credits</a>.</footer>
 </body>
 </html>

@@ -188,6 +188,20 @@
       onHover: (i) => { const x = Wx.dateOf(i + 1); return `${MON[x.month - 1]} ${x.day}: heating ${fmt(dh[i], 2)}, cooling ${fmt(dc[i], 2)} MMBtu`; } });
   }
 
+  // one plain comfort line (engine/kpi.js, the BOPTEST discomfort score for this one building over the year), 2026-12-18
+  function comfortLine(r) {
+    const K = E.kpi, box = document.getElementById('comfort');
+    if (!K || !box) return;
+    const c = K.discomfortOf(r.hours), lo = F(K.BAND.occ[0]), hi = F(K.BAND.occ[1]);
+    const band = `${f1(lo)}–${f1(hi)} °F while people are in`;
+    box.textContent = c.hoursOut === 0
+      ? `Comfort over the year: every hour inside the comfort band (${band}). Discomfort score 0 K·h (BOPTEST tdis).`
+      : `Comfort over the year: ${fmt(c.hoursOut)} hours outside the comfort band (${band}), ` +
+        `${fmt(c.tdis, 1)} K·h = ${fmt(c.tdis * 1.8, 1)} °F·h (BOPTEST tdis; ${fmt(c.coldKh, 1)} too cold, ${fmt(c.hotKh, 1)} too warm). ` +
+        'The heating and cooling setpoints on the left set where the room sits.';
+    document.body.dataset.tdis = c.tdis.toFixed(2);
+  }
+
   function render() {
     const b = spec();
     const r = L.run(b, weatherForRun());
@@ -200,6 +214,7 @@
     document.getElementById('lead').firstChild.textContent = `${b.name}: a made-up ${L.TYPES[b.type].label.toLowerCase()}, ${fmt(b.ft2)} ft² on ${b.stories} ${b.stories > 1 ? 'stories' : 'story'}, in ${CFG.town.name} (invented). ` +
       'Change its walls, windows, air and schedules: a whole year re-runs hour by hour, and every number opens to show its formula, the values that went in, and what it means. ';
     window.UI.tiles(document.getElementById('tiles'), tilesFor(b, d, r, pk, hand, bp, line), document.getElementById('math'), open);
+    comfortLine(r);
     dayCharts(r);
     designCharts(pk);
     scatter(r, bp, line);

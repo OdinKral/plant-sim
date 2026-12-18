@@ -75,3 +75,6 @@ For agents working in this repo. Under one page. Points to the README; does not 
   or to the `site-foot` footer are overwritten. A new screen needs a `PAGES` row, a `help:` id in shell.js and docs/help/<id>.md.
 - 2026-12-18: the heat-pump page runs a ground-source unit as a WATER spec (heatpump-app.js specOf); `H.defaultSpec('ground')` returns
   an AIR spec (anything but 'water' is air). Feed tools and tests the page's way, or the source-side numbers come back null.
+- 2026-12-18: people come from the building TYPE's profile (engine/loads.js TYPES occ), the schedule from config controls; they
+  are separate on purpose, so the comfort KPI can catch a bad schedule. Editing a base schedule? Keep 'occ' over every hour with
+  people (tests/kpi.test.js checks it), or the base campus stops scoring 0 K·h.

@@ -160,6 +160,9 @@
 
   // ---------- site map (our own simple drawing) ----------
   const SPOTS = [[24, 18], [24, 196], [506, 18], [506, 196], [265, 6], [150, 250], [380, 250]];
+  // map-card text that fits a 112 px card: the warm-up flag alone, and an SVG squeeze for anything over ~16 characters
+  const cardMode = (m) => (/warm-up/.test(m) ? 'warm-up' : m);
+  const fit = (s, px) => (s.length > 16 ? ` textLength="${px}" lengthAdjust="spacingAndGlyphs"` : '');
   function drawSite(h) {
     const W = 640, H = 320, plant = { x: 240, y: 96, w: 160, h: 100 };
     const pc = [plant.x + plant.w / 2, plant.y + plant.h / 2];
@@ -178,7 +181,8 @@
         `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="6" style="fill:var(${fill});fill-opacity:.16;stroke:var(${fill === '--line' ? '--ink2' : fill});stroke-width:1.5"/>` +
         `<text class="bl" x="${x + 8}" y="${y + 18}">${esc(b.name)}</text>` +
         `<text class="bv" x="${x + 8}" y="${y + 35}">${esc(what)}</text>` +
-        `<text class="bv" x="${x + 8}" y="${y + 51}">${fmt(b.elec.totalKW)} kW · ${esc(b.ahu.mode)}</text></a>`;
+        // polish r2 (2026-12-18): "heating (warm-up)" ran out of the card; say "warm-up", and squeeze anything still too long
+        `<text class="bv" x="${x + 8}" y="${y + 51}"${fit(`${fmt(b.elec.totalKW)} kW · ${cardMode(b.ahu.mode)}`, w - 14)}>${esc(`${fmt(b.elec.totalKW)} kW · ${cardMode(b.ahu.mode)}`)}</text></a>`;
     });
     // the plant and its machines
     const units = [].concat(

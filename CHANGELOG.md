@@ -2,8 +2,26 @@
 
 All data in plant-sim is made up. Versions are in `VERSION` and printed in every page footer.
 
-## Unreleased (feat/machines-1218)
+## 0.3.0, 2026-12-18: the sim keeps its people comfortable, and says so
 
+- **Standard scores**: the Scenarios screen now shows the five core scores of BOPTEST, the controller test bench of IBPSA
+  Project 1 (thermal discomfort `tdis_tot`, energy `ener_tot`, cost `cost_tot`, CO₂ `emis_tot`, peak electricity
+  `pele_tot`), with plain names, units, the change against the first scenario as a word, and which buildings drifted.
+  Definitions re-implemented from BOPTEST with credit; the CSV carries them too. Each building on the Buildings screen
+  gets one comfort line.
+- **Fixed: Dunmore Gym was held at 19 °C while people were in**, 2 °C under the comfort band, and a campus-wide setpoint
+  change skipped it. It now uses the campus setpoints (21 °C heating, 24 °C cooling).
+- **Fixed: schedules ended while people were still in.** Elm Science's evening and weekend lab users, the office's
+  stragglers, the library's late hours and Friday nights, and the gym's Sunday all sat in standby or setback with no
+  outdoor air. Every base schedule is now occupied whenever people are in; standby is only for empty hours.
+- **Fixed: campus holidays closed the schedules but not the buildings.** People still came in on the ten holidays, to
+  cold rooms. A holiday now closes the building (the residence hall stays open).
+- The base campus scores 0 K·h of discomfort in a winter week, a summer week and the whole year (tested). Being
+  comfortable costs about 8 % more energy and 5 % more on the bill in a winter week than the old, chilly base.
+- **Scenarios**: a percent result (heat-pump share, boiler efficiency) changes in points: "−88 points", not "−88 (−90%)".
+- **Campus map**: "heating (warm-up)" no longer runs out of its building card.
+- Help: the whole-year run takes 10 to 30 seconds per scenario (it said about a second); the air handlers are simulated,
+  not stood in for.
 - **Machine drawings** on Chiller plant, Boilers, Heat pump, Ground loop and Campus: one plain drawing per screen in the Air
   handlers drawing's style (textbook symbols, no maker's machine), drawn from the live values. Water moves at its flow, pipes
   are coloured by temperature, fans/compressors/pumps turn only while they run, the burner flame follows firing, and numbers

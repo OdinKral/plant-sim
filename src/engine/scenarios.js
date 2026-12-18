@@ -20,10 +20,11 @@
   const Ct = node ? require('./controls.js') : root.Engine.controls;
   const W = node ? require('./weather.js') : root.Engine.weather;
   const CFG = node ? require('../config.js') : root.CampusConfig;
-  const api = factory(T, TP, Cm, Ct, W, CFG);
+  const Kp = node ? require('./kpi.js') : root.Engine.kpi; // BOPTEST-style standard scores (optional in a browser page)
+  const api = factory(T, TP, Cm, Ct, W, CFG, Kp);
   if (node) module.exports = api;
   else { root.Engine = root.Engine || {}; root.Engine.scenarios = api; }
-})(typeof self !== 'undefined' ? self : this, function (T, TP, Cm, Ct, W, CFG) {
+})(typeof self !== 'undefined' ? self : this, function (T, TP, Cm, Ct, W, CFG, Kp) {
   'use strict';
 
   const FORMAT = 'campus-scenarios';
@@ -310,6 +311,8 @@
     const res = Cm.run(campus, sel.recs, { demandLimitKW: runOpts.demandLimitKW || 0, warm: sel.warm, cycles: sel.cycles });
     const out = { period: o.period || 'week', kpis: kpisOf(res.hours), notModeled: SETTINGS.filter((s) => s.modeled === false && s.key in settings && !same(settings[s.key], s.base)).map((s) => s.key),
       adapters: campus.adapters, maxResidFrac: res.totals.maxResidFrac };
+    // the standard scores (engine/kpi.js: BOPTEST's core KPI names, per zone and per m²), 2026-12-18
+    if (Kp) out.boptest = Kp.of(campus, res.hours);
     if (o.withPoints !== false) {
       const reg = registry();
       const ids = pointList().map((d) => d.id);
@@ -371,6 +374,7 @@
     if (cell.verdict === 'same') return 'same';
     const sign = cell.abs > 0 ? '+' : '\u2212';
     const num = Math.abs(cell.abs).toLocaleString('en-US', { minimumFractionDigits: k.fmt, maximumFractionDigits: k.fmt });
+    if (k.unit === '%') return `${sign}${num} points`; // a percent KPI moves in percentage points (polish r2, 2026-12-18)
     const pct = cell.pct === null ? '' : ` (${sign}${Math.abs(cell.pct).toFixed(Math.abs(cell.pct) < 10 ? 1 : 0)}%)`;
     return `${sign}${k.unit === '$' ? '$' : ''}${num}${pct}`;
   }
@@ -409,6 +413,15 @@
       const val = Number.isFinite(v) ? T.fmtNum(v) : '';
       return i === 0 ? [val] : [val, Number.isFinite(cmp[i][k.key].abs) ? `${T.fmtNum(cmp[i][k.key].abs)}${cmp[i][k.key].pct === null ? '' : ' (' + cmp[i][k.key].pct.toFixed(1) + '%)'}` : ''];
     })));
+    if (Kp && results.every((r) => r.boptest)) {
+      rows.push([], ['standard scores: BOPTEST core KPIs (IBPSA Project 1, github.com/ibpsa/project1-boptest), re-implemented; hourly steps, comfort band 21-24 C occupied / 15-30 C empty']);
+      for (const k of Kp.KPIS) rows.push([`${k.label}, ${k.key} (${k.unit})`].concat(results.flatMap((r, i) => {
+        const v = T.fmtNum(r.boptest[k.key]);
+        if (i === 0) return [v];
+        const c = Kp.compare(results[0].boptest, r.boptest)[k.key];
+        return [v, `${T.fmtNum(c.delta)}${c.pct === null ? '' : ' (' + c.pct.toFixed(1) + '%)'} ${c.verdict}`];
+      })));
+    }
     if (o && o.pointId && results.every((r) => r.series && r.series.cols[o.pointId])) {
       const def = registry().get(o.pointId);
       const sys = o.system || 'IP';

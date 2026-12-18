@@ -5,7 +5,12 @@ run hour by hour through a made-up year. Tiles at the top: the design heating an
 the heating and cooling over the year, the outdoor air it needs, and how slowly it cools down. Click any tile to see
 its formula, the numbers that went in, and one plain sentence on what it means.
 
-Below the tiles:
+Under the tiles, one **comfort line**: how many hours of the year the room sits outside the comfort band (69.8–75.2 °F
+while people are in, 59–86 °F when empty) and the discomfort score in K·h, the same `tdis` score the Scenarios screen
+shows for the whole campus (from BOPTEST). With the type's own setpoints it is 0; lower the heating setpoint on the left
+to see it grow. This screen runs the building alone, on its type's schedule, without the campus calendar or holidays.
+
+Below that:
 - **One day, piece by piece:** each hour's heat gains (sun, people, lights, plug loads) above zero and losses (walls
   and windows, leaks, outdoor air) below zero, with the building's mass soaking heat up or giving it back. The black
   line is what the coils must do.

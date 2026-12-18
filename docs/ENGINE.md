@@ -180,6 +180,20 @@ Time is minutes since 2029-01-01 00:00 (a Monday): contract hour `h` is minute `
 `campus.build({ config })` -> `campus.run(campus, recs, { demandLimitKW, warm, cycles })`; KPIs come from the hours it returns.
 To expose a new setting add it to `SETTINGS`. Details: `docs/help/scenarios.md`.
 
+### 7a. BOPTEST-style KPIs (added 2026-12-18, branch feat/kpi-1218)
+
+`src/engine/kpi.js`: `kpi.of(campus, hours)` gives BOPTEST's five core KPIs with BOPTEST's names and normalising
+(`tdis_tot` K·h/zone, `ener_tot` kWh/m², `cost_tot` $/m², `emis_tot` kgCO₂/m², `pele_tot` kW/m²), plus unmet plant heat
+and cooling per m² as context. `kpi.compare(base, test)` scores a run against a baseline (better / worse / same, as words);
+`kpi.table(cmp)` gives report rows. The comfort band follows occupancy (`r.occ > 0.05`), not the controller's schedule;
+default 21–24 °C occupied, 15–30 °C unoccupied (BOPTEST bestest_hydronic cases). Hourly steps, so peaks are hourly means
+(BOPTEST: 15-minute). Unmet plant heat does not feed back into `r.tZoneC`, so `tdis_tot` under-counts a short plant.
+`kpi.discomfortOf(hours)` scores one zone's hourly rows `{ tZoneC, occ }` (the Buildings screen's comfort line).
+On screens since 2026-12-18 (r2): `scenarios.runOne` returns them as `result.boptest`, the Scenarios screen shows a
+"Standard scores" table with the credit, and the CSV carries them. Test: `tests/kpi.test.js`, which also holds the base
+campus to under 0.5 K·h/zone (every zone under 1) in a winter week and a summer week, checks every base schedule covers
+the hours people are in, and that campus holidays close the buildings.
+
 ## 8. Controls: schedules, setpoints, resets, loops (added 2026-12-18, branch feat/controls-1218)
 Settings live in the `controls` block of `src/config.js` (week schedules `[startH, endH, 'occ'|'standby']` Mon..Sun, holidays,
 setpoints per mode, optimal start, `resets.hw/chw` two-point lines, `resets.dat/static` trim-and-respond, `loops` PI + process).
@@ -189,6 +203,9 @@ L.run(building, recs, { ctl: Engine.controls.loadsHook(CampusConfig.controls) })
 ```
 `hourControl(ctl, id, wx, { tZoneC, tauH })` → `{ mode: 'occ'|'standby'|'unocc'|'warmup', occupied, heatSetC, coolSetC,
 hwSupplyC, chwSupplyC, who, level, source }`. Without `opts.ctl` the loads engine is unchanged (type schedules, `config.loads`).
+**People follow the type profile, not the schedule** (so a schedule can be wrong, and the comfort KPI sees it). Two links,
+2026-12-18: the base schedules are `occ` wherever the profile has people (over 5 %), and `campus.build` copies the campus
+holidays onto each building (`b.holidays`, empty when the building `ignoreHolidays`), so `loads` puts nobody in on a holiday.
 **Scenario record** (what the controls screen saves, for the scenarios screen): localStorage `campus-sim.scenarios.v1` =
 `[{ name, created, from, diff }]`, `diff` a flat map of dotted paths from the config root to new values (arrays whole), e.g.
 `{ "controls.setpoints.occHeatC": 20 }`; `controls.apply(config, diff)` rebuilds the edited config, `controls.diff(a, b)` makes one.

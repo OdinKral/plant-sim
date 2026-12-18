@@ -122,12 +122,53 @@
     }
     t.append(body);
 
+    renderStd(scs, results);
+
     const w = $('whys'); w.textContent = '';
     w.append(el('b', {}, 'Why'));
     scs.forEach((s, i) => { if (i > 0) w.append(el('div', { class: 'why' }, E.why(s, results[i], cmp[i], base))); });
     if (scs.length < 2) w.append(el('div', { class: 'muted' }, 'Tick a second scenario to compare.'));
 
     renderChart(scs, results);
+  }
+
+  // the standard scores (engine/kpi.js): plain name, BOPTEST name, unit; value per scenario, change against the first, a word
+  const PLAIN = { tdis_tot: 'how far rooms drift outside the comfort band while people are in, summed over the hours, per building',
+    ener_tot: 'all site energy (electricity and gas) per m² of floor', cost_tot: 'the energy bill per m² of floor',
+    emis_tot: 'carbon per m² of floor', pele_tot: 'the highest hour of electric demand per m² of floor' };
+  function renderStd(scs, results) {
+    const K = window.Engine.kpi, t = $('stdTable');
+    t.textContent = '';
+    if (!K || !results.every((r) => r.boptest)) { $('std').hidden = true; return; }
+    $('std').hidden = false;
+    const head = el('tr', {}, el('th', { scope: 'col' }, 'Score'));
+    for (const s of scs) head.append(el('th', { scope: 'col' }, s.name));
+    const body = el('tbody');
+    for (const k of K.KPIS) {
+      const tr = el('tr', {}, el('th', { scope: 'row' }, k.label, el('span', { class: 'muted' }, ` (${k.unit})`),
+        el('span', { class: 'dl neutral' }, el('code', {}, k.key), ' \u00b7 ', PLAIN[k.key])));
+      results.forEach((r, i) => {
+        const v = r.boptest[k.key];
+        const val = el('span', { class: 'val' }, v.toLocaleString('en-US', { minimumFractionDigits: k.fmt, maximumFractionDigits: k.fmt }));
+        if (i === 0) { tr.append(el('td', {}, val)); return; }
+        const c = K.compare(results[0].boptest, r.boptest)[k.key];
+        const pct = c.pct === null ? '' : ` (${c.pct >= 0 ? '+' : '\u2212'}${Math.abs(c.pct).toFixed(Math.abs(c.pct) < 10 ? 1 : 0)}%)`;
+        const txt = c.verdict === 'same' ? 'same' : `${c.delta >= 0 ? '+' : '\u2212'}${Math.abs(c.delta).toLocaleString('en-US', { maximumFractionDigits: k.fmt })}${pct} \u00b7 ${c.verdict}`;
+        tr.append(el('td', {}, val, el('span', { class: 'dl ' + c.verdict }, txt)));
+      });
+      body.append(tr);
+    }
+    t.append(el('thead', {}, head), body);
+    // where the discomfort is, by building, so a number never stands alone
+    const names = Object.fromEntries((window.CampusConfig.buildings || []).map((b) => [b.id, b.name]));
+    const parts = scs.map((s, i) => {
+      const z = Object.entries(results[i].boptest.tdis_zones).filter(([, v]) => v >= 0.05);
+      const short = results[i].kpis.unmetHeatKWh + results[i].kpis.unmetCoolKWh;
+      // the score cannot see a short plant (unmet heat does not cool the rooms in this model), so say it beside the score
+      const note = short >= 1 ? ` (but the plant fell ${Math.round(short).toLocaleString('en-US')} kWh short, which this score does not see)` : '';
+      return `${s.name}: ${z.length ? z.map(([id, v]) => `${names[id] || id} ${v.toFixed(1)} K\u00b7h`).join(', ') : 'every building inside the band'}${note}`;
+    });
+    $('stdZones').textContent = 'Discomfort by building. ' + parts.join('. ') + '.';
   }
 
   function renderPointPicker() {

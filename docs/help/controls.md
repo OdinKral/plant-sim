@@ -24,11 +24,18 @@ you see what it costs or saves.
 - **Schedule.** A week grid like a BAS schedule object. Blue = occupied, amber = standby, grey = unoccupied (night setback).
   Drag a block to move it, drag its ends to stretch it (15-minute steps), click empty time to add two occupied hours,
   double-click to switch occupied ↔ standby, × to delete, or type the day (`06:30-18:00 occ, 18:00-21:00 standby`).
-  **Holidays** (campus-wide) make the day unoccupied unless the building runs through holidays (the residence hall).
+  The base schedules are **occupied whenever people are in** (more than 5 % of the building's people, from its type's
+  profile on the Buildings screen); standby is only for empty evening hours. Standby and unoccupied bring in no outdoor
+  air and use the setback, so a schedule that ends while people stay makes them cold, unventilated and counted as
+  discomfort on the Scenarios screen's standard scores (fixed 2026-12-18, when that score first ran).
+  **Holidays** (campus-wide) make the day unoccupied, and the building is closed: nobody comes in. A building that runs
+  through holidays (the residence hall) keeps its people.
   **Exceptions** belong to one building and beat both ("open day on 15 March, 09:00-13:00"). *Check a moment* tells you the
   mode at any date and time and which rule decided it.
 - **Setpoints.** Heating and cooling for each mode. Cooling must sit at least the dead band above heating, or the two would
-  fight; if you squeeze it, the controller pushes cooling up and the screen says so.
+  fight; if you squeeze it, the controller pushes cooling up and the screen says so. Occupied heating 21 °C (69.8 °F) and
+  cooling 24 °C (75.2 °F) are the edges of the comfort band the standard scores use, so the base campus scores no
+  discomfort. Every building uses the campus setpoints (the gym had its own 19 °C until 2026-12-18).
 - **Override (priority array).** Like BACnet's 16 command priorities: the schedule writes at 16, an operator at 8; the strongest
   filled slot wins until it is released. Try overriding a building to occupied and look at the week: it runs all weekend.
   That is the classic forgotten override.

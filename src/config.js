@@ -63,10 +63,13 @@
 
     // Controls (engine/controls.js, screen controls.html): schedules, setpoints, resets, PI loops. Invented, "typical".
     // week = Mon..Sun, each a list of [startHour, endHour, 'occ' | 'standby']; uncovered time is unoccupied.
+    // Rule (2026-12-18, plant-sim-r2): 'occ' covers every hour the building type's people profile (engine/loads.js TYPES occ)
+    // has people in (over 5 %); standby is only for empty hours. Standby and unoccupied run no outdoor air and a setback, so
+    // people in those hours are cold and unventilated (the comfort KPI, engine/kpi.js, found this). tests/kpi.test.js checks it.
     controls: {
       defaultWeek: [
-        [[6.5, 18, 'occ'], [18, 21, 'standby']], [[6.5, 18, 'occ'], [18, 21, 'standby']], [[6.5, 18, 'occ'], [18, 21, 'standby']],
-        [[6.5, 18, 'occ'], [18, 21, 'standby']], [[6.5, 17, 'occ']], [], [],
+        [[6.5, 20, 'occ'], [20, 21, 'standby']], [[6.5, 20, 'occ'], [20, 21, 'standby']], [[6.5, 20, 'occ'], [20, 21, 'standby']],
+        [[6.5, 20, 'occ'], [20, 21, 'standby']], [[6.5, 20, 'occ']], [], [],
       ],
       holidays: [
         { month: 1, day: 1, name: 'New Year' }, { month: 5, day: 28, name: 'Spring holiday' }, { month: 7, day: 4, name: 'Midsummer' },
@@ -78,11 +81,12 @@
       optimalStart: { on: true, maxH: 4, tauH: 60, oversize: 1.15, designInC: 21, designOutC: -23, learnAlpha: 0.3 },
       buildings: {
         ALDER: {},
-        BIRCH: { week: [[[7.5, 22, 'occ']], [[7.5, 22, 'occ']], [[7.5, 22, 'occ']], [[7.5, 22, 'occ']], [[7.5, 20, 'occ']], [[9.5, 18, 'occ']], [[11.5, 20, 'occ']]] },
+        BIRCH: { week: [[[7.5, 23, 'occ']], [[7.5, 23, 'occ']], [[7.5, 23, 'occ']], [[7.5, 23, 'occ']], [[7.5, 23, 'occ']], [[9.5, 20, 'occ']], [[9.5, 20, 'occ']]] },
         CEDAR: { week: [[[0, 24, 'occ']], [[0, 24, 'occ']], [[0, 24, 'occ']], [[0, 24, 'occ']], [[0, 24, 'occ']], [[0, 24, 'occ']], [[0, 24, 'occ']]], ignoreHolidays: true },
-        DUNMORE: { week: [[[5.5, 22, 'occ']], [[5.5, 22, 'occ']], [[5.5, 22, 'occ']], [[5.5, 22, 'occ']], [[5.5, 21, 'occ']], [[7.5, 18, 'occ']], [[9.5, 17, 'occ']]],
-          setpoints: { occHeatC: 19, occCoolC: 24.5 } },
-        ELM: { week: [[[7, 19, 'occ'], [19, 22, 'standby']], [[7, 19, 'occ'], [19, 22, 'standby']], [[7, 19, 'occ'], [19, 22, 'standby']], [[7, 19, 'occ'], [19, 22, 'standby']], [[7, 18, 'occ']], [[9.5, 16, 'standby']], []] },
+        // Dunmore used the campus setpoints' 21 °C since 2026-12-18 (it had its own 19 °C heating / 24.5 °C cooling, outside
+        // the 21–24 °C comfort band, and a campus-wide setpoint change skipped it).
+        DUNMORE: { week: [[[5.5, 22, 'occ']], [[5.5, 22, 'occ']], [[5.5, 22, 'occ']], [[5.5, 22, 'occ']], [[5.5, 22, 'occ']], [[7.5, 18, 'occ']], [[7.5, 18, 'occ']]] },
+        ELM: { week: [[[7, 21, 'occ'], [21, 22, 'standby']], [[7, 21, 'occ'], [21, 22, 'standby']], [[7, 21, 'occ'], [21, 22, 'standby']], [[7, 21, 'occ'], [21, 22, 'standby']], [[7, 21, 'occ']], [[9.5, 16, 'occ']], [[9.5, 16, 'occ']]] },
       },
       resets: {
         hw: { x1: -23, y1: 60, x2: 15, y2: 43, input: 'OAT', label: 'Hot water supply from outdoor air' },
