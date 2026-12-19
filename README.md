@@ -13,6 +13,10 @@ Everything here is invented: the college (Santulana College), its town, its buil
 utility tariff. Nothing comes from a real site, building, meter or drawing, and no page sends anything anywhere: it all runs
 in your browser. Every page footer says so.
 
+One exception, on purpose: `cases/forum-cases.yaml` collects 61 **real**, solved troubleshooting cases from public HVAC
+forums and trade articles (short quotes, linked, no names), so the fault puzzles rest on what technicians actually saw.
+Method, sources and coverage: `docs/FORUM-CASES.md`.
+
 ## Run it locally
 
 ```bash
@@ -45,7 +49,8 @@ Check it the way Pages will see it: serve the PARENT folder and open `http://127
 share-card tags, favicon, `<noscript>` line and the standard footer (licence + version from `VERSION`), plus `robots.txt`
 and `sitemap.xml`, from one list (`PAGES`). A new page = a row there, then `node tools/stamp-pages.js`;
 `tests/pages.test.js` fails if a page is out of date. The share image is `img/og-card.png` (a placeholder until the splash
-images land; replace the file, the URL stays). The landing page's picture slot is `<figure data-splash="landing">`.
+images land; replace the file, the URL stays). The landing page's picture (`img/splash-landing.webp`, 2026-12-19, an iteration; made with local open models, receipt in
+`img/splash-landing.receipt.md`) sits in `<figure data-splash="landing">`; `tests/splash.test.js` checks it (exists, under 200 KB, has alt text).
 
 ## Use it
 
@@ -92,6 +97,19 @@ images land; replace the file, the URL stays). The landing page's picture slot i
   roll-ups by average, min, max, last or first). Outdoor air (dry bulb, humidity, wet bulb, dew point, enthalpy) is one click.
   Engine: `src/engine/trends.js` (pure, browser and Node); naming scheme and one-line registration for other screens in
   `docs/POINTS.md`; the reusable "Export CSV" button is `src/export.js`. Help for people: `docs/help/trends.md`.
+- **Why** (`why.html`, added 2026-12-19): six lessons from the HVAC books, each a plain-words "why" and a chart to play with:
+  pumps vs the cube law, pump/motor/drive efficiency, the condensing knee, radiators vs radiant floors on the reset line, an
+  energy signature (monthly energy vs degree-days, with waste and base temperature to move), and the tower-fan vs chiller
+  trade-off for condenser water. Each is pinned to its cited book number in `tests/why.test.js`; books are cited by title
+  and page only. Engines: `src/engine/pump.js` (new; the campus distribution pumps now use it), `src/engine/signature.js`
+  (new), `boiler.js` EMITTERS/emitterReset, `chiller.js` cwOptimum. Help: `docs/help/why.md`. Shots: `tools/why-shots.js OUTDIR`.
+- **Find the fault** (`faults.html`, added 2026-12-19): troubleshooting practice. A small made-up building (one zone, AHU-1,
+  boiler B-1 + pump P-1, air-cooled chiller CH-1, 20-second steps) runs a day or two with one hidden fault from a library of 11.
+  Read the work order and alarms (free), open equipment screens and trend points (1 step each), walk out for field readings
+  (2 steps), then make the call. Score = right fault and few steps; the debrief replays the trend with the clues shaded
+  against a healthy twin of the same days and explains the usual wrong guesses. `?seed=&level=&fault=` replays a challenge, so
+  a link can be shared. Engine `src/engine/faults.js`; every fault cites its symptom source and says what is simplified
+  (`docs/help/faults.md`).
 - **Boiler** (`boiler.html`, added 2026-12-18): N identical "typical" hot-water boilers, condensing or not, on the shared
   engine contract. Sliders for boiler size, turndown, flue O₂ at full and low fire, flue approach, jacket loss, cycling
   water and differential, piping (primary/secondary or variable primary), staging (few at high fire or many at low fire),
@@ -183,6 +201,39 @@ better but the library get cold; push the warm-up earlier and watch the cold hou
   so link it from the screen; a true number can still mislead (kW/ton over a few ton-hours), so rate only above a floor.
   Did an earlier lesson recur? Partly: the "tool headers with real paths" lesson held (scrub clean), but help paths written as
   plain text were the same kind of slip: pointing at a file instead of linking it.
+- **Outcome 2026-12-19 (forum cases):** 61 real, solved cases from public forums and trade articles (`cases/forum-cases.yaml`,
+  `docs/FORUM-CASES.md`), every quote re-read against its page, plus ten proposed Find the fault puzzles (not built). Remains:
+  boilers, VAV and hydronics at 7 cases; no solved tower, flow-switch or parallel fan-box case; most cases single-source.
+  Lesson: research agents read forum replies through summarisers, so the quote check must re-read the raw page (defuddle
+  shows only a HeatingHelp thread's first post); that check now lives in `tools/forum-cases.py --verify`.
+
+- **Outcome 2026-12-19 (physics round 3):** the Why screen's six lessons, each pinned to its cited book number
+  (`tests/why.test.js`, 15 tests); campus distribution pumps on a system curve (year pump energy −5.9 %, balance still ~1e-16);
+  242 of 243 tests pass (1 skipped). Remains: emitter choice as a campus/controls setting, a landing card for Why, a published
+  VSD chiller curve set for lesson 6. Lessons: a sweep that lets the plant restage shows the staging jump, not the trade-off, so
+  hold staging fixed when teaching one variable; and a published curve set can be nearly flat in the input you want to teach
+  (90.1 Path A vs condenser water), so read what it says before writing the lesson. Earlier lesson recurred? No: help is linked
+  from the menu, and paths in tool headers stay placeholders.
+- **Outcome 2026-12-19 (release 0.4.0):** physics round 3, Find the fault (with the windup test and boiler C_D), the painted
+  landing, the thermostat demo engine and the forum cases on one release; landing cards for Why and Find the fault. 272 of 273
+  tests pass (1 skipped). Lessons: two branches that each add one menu row can merge cleanly and still split a menu group in
+  two, so look at the menu after a merge, not only the diff; and a receipt can carry a local folder path just like a tool
+  header, so the scrub reads receipts too. Earlier lesson recurred? Yes, the local-path one, caught by the publish scrub.
+- **Outcome 2026-12-19 (polish round 2):** the polish checks became scripts (`tools/ui-audit.js` scoreboard,
+  `tools/flows-check.js`, `tools/publish-scrub.py`) and a ledger (`docs/POLISH-LEDGER.md`). Measured on the 0.4.0 tip, then fixed:
+  hidden phone-menu links were 20 invisible Tab stops on every page, typed slider ends and a date field had no focus ring,
+  white-on-blue buttons were under AA. Added a skip link, reduced motion everywhere, and "Copy a link to these settings" on eight
+  screens. Remains: a site-wide units switch, one table helper (sticky header, sort), loading and error states (ranked in the
+  ledger). Lessons: hand checks vanish with the scratchpad that ran them, so a round's checks must land as scripts; and a menu
+  hidden with a transform is still in the Tab order, so hide it for real (`visibility`). Earlier lesson recurred? Yes: round 1's
+  "0 a11y misses" was true for what it checked by hand, and the script found 450 it never looked for.
+- **Outcome 2026-12-19 (polish round 3):** one table helper (sort + sticky header on 7 tables, `data-sort`), one fault line for
+  uncaught errors, print keeps the number tiles, AA text in the Campus and Ground drawings. The audit grew SVG-text and print
+  checks and a ready-time measurement; the before/after sheet is a script. Remains: the site-wide units switch (deferred: it
+  touches every screen's strings and wants its own round), loading states, a glossary. Lessons: a fixed 15 s ready timeout
+  turned machine load into "errors" twice, so ready time is now measured, not judged; and a print sheet that hid `button`
+  hid every number, because the numbers are buttons. Earlier lesson recurred? Yes: the new checks found 17 misses that
+  round 2's "21/21 clean" could not see, the same shape as round 1's "0".
 
 ## Test
 
@@ -203,11 +254,13 @@ see the header of the file). The 2026-12-17 set is in the shots folder you pass.
 `tools/campus-shots.js` serves `src/` on its own random port and shoots the Weather and Buildings screens, the side menu and the phone drawer, failing on any page error; the 2026-12-18 set is in the shots folder you pass.
 `tools/campus-screen-shots.js` shoots the Campus screen after its full-chain year lands (design days, a demand limit, a colder day, phone width); `tools/pages-check.js` loads every screen under `/plant-sim/` and fails on any error. The 2026-12-18 set is in the shots folder you pass.
 `tools/controls-shots.js` drives the controls screen with real drags and clicks and checks each gesture (set in the shots folder you pass).
+`tools/faults-shots.js OUTDIR [--video]` plays one challenge (economizer stuck, seed 2026) like a tech would, a wrong call on a phone, and the windup and cycling "why" panels; 10 checks, fails on any page error; the 2026-12-19 set and a 40 s recording are in the shots folder you pass.
 
 ## How it breaks
 
-- Campus (`campus.js`): pumps, tower fans and the ground loop's water temperature are still small named formulas (no module
-  yet); heat pumps and boilers sit in parallel on one header, so a heat pump's leaving water (about 130 °F at most) can sit
+- Campus (`campus.js`): tower fans, condenser pumps and the ground loop's water temperature are still small named formulas (no
+  module yet); the hot- and chilled-water pumps ride a system curve (`engine/pump.js`, 2026-12-19) sized to the design-day
+  peaks, so an hour whose coil load beats the design peak runs the pump past its design point; heat pumps and boilers sit in parallel on one header, so a heat pump's leaving water (about 130 °F at most) can sit
   under the wanted supply while the boilers add the rest of the heat; the heating load line is fit over every heating hour,
   summer reheat included.
 - The heat pumps use the campus-sim engine (engine/heatpump.js): typical textbook shapes, not a manufacturer's table; inside generic published ranges at A7/W35, A7/W55 and A-7/W35, about 10 % low at A-7/W55.
@@ -236,6 +289,7 @@ see the header of the file). The 2026-12-17 set is in the shots folder you pass.
   building comparisons, plain-language messages, a community framing) from **Oberlin College's Environmental Dashboard**
   and the building orbs developed there with **Lucid** (see https://www.oberlin.edu/news/environmental-engagement-goes-community-wide
   and https://www.oberlin.edu/news/lucid-visual). Our own design and code; none of their art, logos or layout.
+- Landing picture: generated by us with local open-weight models (Z-Image-Turbo, FLUX.2 klein; Apache-2.0), CC BY 4.0 here; prompts and steps in `img/splash-landing.receipt.md`.
 - Chart colours: the validated default categorical palette of the dataviz skill.
 - Antecedent in our own work: an earlier strategy simulator of ours (a Python plant model with a similar COP and condensing
   approach); this repo was written fresh.

@@ -13,7 +13,9 @@ water coming back to it. Everything is made up: the plant, the campus, the clima
   numbers that went in, and one plain sentence.
 - **Why condensing needs cold return water:** efficiency against the water entering the boiler at four firing rates
   (with the 80 °F rating-test point marked), and the flue gas dew point against excess air.
-- **Where the fuel goes:** heat into the water, latent heat lost up the flue, hot dry flue gas, jacket and purge losses.
+- **Where the fuel goes:** heat into the water, latent heat lost up the flue, hot dry flue gas, jacket and purge losses, and the
+  other start-up losses of cycling (C_D).
+- **Why short-cycling wastes fuel:** one boiler's efficiency across low loads, with no C_D, this page's C_D and C_D 0.25.
 - **One day, hour by hour:** temperatures, efficiency and firing, boilers on and cycles, gas.
 - **The season:** four reset schedules compared over a made-up year (efficiency, hours condensing, gas, cost, CO₂, heat not
   delivered), and season efficiency against the mild-weather supply temperature for both pipings.
@@ -30,6 +32,9 @@ water coming back to it. Everything is made up: the plant, the campus, the clima
 4. More excess air dilutes the vapour, which lowers the dew point and carries more heat up the flue.
 5. At low fire the same heat exchanger handles less gas, so the flue leaves colder (better). Below the burner's
    minimum fire it has to cycle on and off. The casing loses heat all the time, and every restart blows cold air through.
+   Each start also costs fuel (purge air, warming metal and water back up); books lump it all into one cycling degradation
+   coefficient C_D (0.15-0.25, Wijeysundera 2016, p. 642): fuel = steady fuel ÷ (1 − C_D·(1 − run fraction)). This page uses
+   0.2; the **Why short-cycling wastes fuel** chart and the C_D slider show it (added 2026-12-19).
 6. Outdoor reset lowers the supply in mild weather. Radiators give off heat in proportion to how far their water is above
    the room, so cooler supply means the valves open further and the water comes back colder.
 7. **Primary/secondary piping** lets the boiler pumps move more water than the buildings use. The extra hot water runs

@@ -12,6 +12,9 @@ body.shell-collapsed .shell-nav { display: none; }
 .shell-brand { font-weight: 700; color: var(--ink, #111); text-decoration: none; }
 .shell-brand:hover { color: var(--s1, #257de0); }
 .shell-help { font-size: 13px; margin: 4px 0 0; color: var(--ink2, #666); }
+/* "Copy a link to these settings" reads like the help links beside it (polish r2 2026-12-19) */
+.shell-share { font: inherit; color: var(--link, #1a66c2); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+.shell-share-said { color: var(--ink2, #666); }
 .shell-first { border-left: 3px solid var(--s1, #257de0); background: var(--surface, #fff); padding: 6px 10px; border-radius: 4px; max-width: 900px; }
 .shell-nav ul { list-style: none; margin: 0; padding: 0; }
 .shell-group { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink2, #666); padding: 12px 14px 3px; }
@@ -25,18 +28,36 @@ body.shell-collapsed .shell-nav { display: none; }
 body.shell-collapsed .shell-open { display: block; }
 body.shell-collapsed > header, body.shell-collapsed > article { padding-left: 56px; }
 .shell-scrim { display: none; }
+/* "Skip to the screen": the first Tab stop on every page, shown only while it has focus (polish r2 2026-12-19) */
+.shell-skip { position: fixed; top: 6px; left: 6px; z-index: 40; transform: translateY(-200%); background: var(--fill, #1a66c2); color: #fff;
+  padding: 6px 12px; border-radius: 6px; font: 600 14px/1.4 system-ui, sans-serif; text-decoration: none; }
+.shell-skip:focus { transform: none; }
+@media print { .shell-skip { display: none !important; } }
 @media (max-width: 860px) {
   body.has-shell, body.has-shell.shell-collapsed { padding-left: 0; padding-top: 44px; }
   .shell-open { display: block; }
-  .shell-nav, body.shell-collapsed .shell-nav { display: block; transform: translateX(-105%); transition: transform .2s; box-shadow: none; }
-  body.shell-drawer .shell-nav { transform: none; box-shadow: 4px 0 18px rgba(0,0,0,.25); }
+  /* closed: off screen AND hidden, so its links are not Tab stops (polish r2: 20 invisible stops on every phone page) */
+  .shell-nav, body.shell-collapsed .shell-nav { display: block; transform: translateX(-105%); visibility: hidden; transition: transform .2s, visibility 0s .2s; box-shadow: none; }
+  body.shell-drawer .shell-nav { transform: none; visibility: visible; transition: transform .2s; box-shadow: 4px 0 18px rgba(0,0,0,.25); }
   body.shell-drawer .shell-scrim { display: block; position: fixed; inset: 0; z-index: 28; background: rgba(0,0,0,.35); }
   body.shell-collapsed > header, body.shell-collapsed > article { padding-left: 20px; }
 }
 @media print { .shell-nav, .shell-open, .shell-scrim { display: none !important; } body.has-shell { padding: 0; } }
 
+/* one table helper (shell.js, table[data-sort]): sortable headers that read as headers, a header row that stays in view (polish r3 2026-12-19) */
+button.shell-sort { font: inherit; font-weight: inherit; color: inherit; text-align: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+button.shell-sort::after { content: " \2195"; color: var(--ink2, #666); font-weight: 400; }
+th[aria-sort="ascending"] button.shell-sort::after { content: " \2191"; color: var(--ink, #111); }
+th[aria-sort="descending"] button.shell-sort::after { content: " \2193"; color: var(--ink, #111); }
+button.shell-sort:hover { text-decoration: underline; }
+table[data-sort] thead th, table[data-sort] tr:first-child > th { position: sticky; top: 0; z-index: 2; background: var(--surface, #fff); }
+@media (max-width: 860px) { table[data-sort] thead th, table[data-sort] tr:first-child > th { top: 44px; } }
+@media print { button.shell-sort::after { content: none; } table[data-sort] th { position: static; } }
+/* one line for "something broke" (shell.js fault) */
+.shell-fault { margin: 6px 0; padding: 6px 10px; border-left: 4px solid var(--s8, #ec4647); background: var(--surface, #fff); color: var(--ink, #111); max-width: 900px; }
+
 /* the Export CSV button, the same on every screen (export.js, Export.screen) */
 .export-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 4px; }
 button.export-csv { font: inherit; font-size: 14px; padding: 4px 12px; border-radius: 6px; border: 1px solid var(--link, #1a66c2); background: var(--surface, #fff);
   color: var(--link, #1a66c2); cursor: pointer; font-weight: 600; }
-button.export-csv:hover, button.export-csv:focus-visible { background: var(--link, #1a66c2); color: #fff; }
+button.export-csv:hover, button.export-csv:focus-visible { background: var(--fill, #1a66c2); color: #fff; }

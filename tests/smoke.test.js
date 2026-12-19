@@ -71,7 +71,7 @@ test('page loads headless and runs a week', async (t) => {
 
     const boiler = await load(base + 'boiler.html?reset');
     assert.match(boiler, /data-ready="1"/, 'boiler-app.js finished');
-    assert.equal((boiler.match(/class="chart"/g) || []).length, 2 + 1 + 4 + 2, 'why ×2, losses, day ×4, season ×2');
+    assert.equal((boiler.match(/class="chart"/g) || []).length, 2 + 1 + 1 + 4 + 2, 'why ×2, cycling, losses, day ×4, season ×2');
     assert.ok((boiler.match(/<tr data-calc=/g) || []).length >= 15, 'calculation sheet filled');
     assert.equal((boiler.match(/class="rb"/g) || []).length, 2 * (boiler.match(/type="range"/g) || []).length, 'every slider has a min and a max field');
     assert.match(boiler, /% efficient\./, 'hour sentence written');

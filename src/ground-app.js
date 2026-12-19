@@ -483,8 +483,8 @@
         <text x="${size + 4}" y="66">pipe: ${S.PIPES[p.pipe].label} SDR-11</text>
         <text x="${size + 4}" y="84">OD ${fmt(g.ro * 2 * 1000, 1)} mm, ID ${fmt(g.di * 1000, 1)} mm</text>
         <text x="${size + 4}" y="102">${fmt(lay.D * 1000, 0)} mm off centre</text>
-        <text x="${size + 4}" y="130" fill="${css(heating() ? cold : hot)}">↓ in: ${T(d.tin)}</text>
-        <text x="${size + 4}" y="148" fill="${css(heating() ? hot : cold)}">↑ out: ${T(d.tout)}</text>
+        <text x="${size + 4}" y="130"><tspan fill="${css(heating() ? cold : hot)}">↓</tspan> in: ${T(d.tin)}</text>
+        <text x="${size + 4}" y="148"><tspan fill="${css(heating() ? hot : cold)}">↑</tspan> out: ${T(d.tout)}</text>
         <text x="${size + 4}" y="166" fill="${css('--ink2')}">wall: ${T(d.tbDesign)}</text>
         <text x="${size + 4}" y="194">R_b ${fmt(b.Rb, 3)} → R_b* ${fmt(b.RbStar, 3)}</text>
       </g></svg>`;

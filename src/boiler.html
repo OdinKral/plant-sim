@@ -42,6 +42,20 @@
     <div class="grid2" id="why-charts"></div>
     <div class="chart"><h3>Where the fuel goes this hour<span id="loss-note"></span></h3><div id="losses" class="lossbars"></div></div>
 
+    <h2 class="sec" id="why-cycling">Why short-cycling wastes fuel</h2>
+    <p>A burner cannot turn down forever: below its minimum fire it switches on and off. Every start costs fuel that heats
+    nothing useful: the fan purges the firebox with air before and after each burn (that air leaves warm), the metal and water
+    have to warm up again, and between burns the flue keeps drawing heat out. Books lump all of it into one number, the cycling
+    degradation coefficient C<sub>D</sub>: part-load factor PLF = 1 − C<sub>D</sub>·(1 − run fraction), fuel = steady fuel ÷ PLF.
+    A burner on half the time with C<sub>D</sub> 0.2 burns about 11 % more gas than the heat needs. Bigger boilers on small loads
+    (mild days, summer reheat) live in this corner. Move the <b>Cycling degradation</b> and <b>Water heated between on and off</b>
+    sliders to see it.</p>
+    <div class="grid2"><div id="cycle-chart"></div><p class="muted">Source: Wijeysundera, <i>Principles of Heating, Ventilation and Air
+    Conditioning with Worked Examples</i> (World Scientific, 2016), p. 642: C<sub>D</sub> typically 0.15 to 0.25; the heat-pump screen
+    uses the same rule at 0.25. This page sets boilers at 0.2. Simplified: the purge this page works out from airflow is counted
+    as one part of the lump, never twice; a real burner's penalty depends on its controls (pre-purge time, post-purge, flue damper),
+    which one coefficient cannot tell apart.</p></div>
+
     <h2 class="sec">One day, hour by hour</h2>
     <p class="muted">A day whose average is the outdoor temperature you picked, 9 °F colder at dawn and warmer mid-afternoon.</p>
     <p id="cursor" class="cursor muted">Hover a chart to read one hour.</p>
@@ -104,6 +118,6 @@
 <script src="ranges.js"></script>
 <script src="machines.js"></script>
 <script src="boiler-app.js"></script>
-<footer class="muted site-foot">Made-up data, for learning. Not affiliated with any institution. Code: <a href="../LICENSE">MIT</a>; text and pictures: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Version 0.3.0, 2026-12-18 (<a href="https://github.com/OdinKral/plant-sim/blob/main/CHANGELOG.md">what changed</a>). <a href="../index.html">All pages and credits</a>.</footer>
+<footer class="muted site-foot">Made-up data, for learning. Not affiliated with any institution. Code: <a href="../LICENSE">MIT</a>; text and pictures: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Version 0.4.0, 2026-12-19 (<a href="https://github.com/OdinKral/plant-sim/blob/main/CHANGELOG.md">what changed</a>). <a href="../index.html">All pages and credits</a>.</footer>
 </body>
 </html>

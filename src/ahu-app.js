@@ -450,7 +450,7 @@
   // ---------- boxes, hand-off ----------
   function zonesTable() {
     const rows = r.zones.map((z) => `<tr data-calc="reheat"><td>${z.name}</td><td>${fmt(U.mbh(z.loadKW))}</td><td>${fmt(U.cfm(z.m3s))}</td><td>${fmt(100 * z.frac)} %</td><td>${fmt(U.mbh(z.reheatKW))}</td><td>${isFinite(z.dischargeC) ? fmt(U.F(z.dischargeC), 1) : '–'}</td><td>${z.unmetKW > 0.05 ? fmt(U.mbh(z.unmetKW)) : ''}</td></tr>`).join('');
-    document.getElementById('zones').innerHTML = `<table class="z"><thead><tr><th>Zone</th><th>Load MBH (+ cool)</th><th>cfm</th><th>of max</th><th>Reheat MBH</th><th>Discharge °F</th><th>Unmet MBH</th></tr></thead><tbody>${rows}</tbody></table>`;
+    document.getElementById('zones').innerHTML = `<table class="z" data-sort="ahu-zones"><thead><tr><th>Zone</th><th>Load MBH (+ cool)</th><th>cfm</th><th>of max</th><th>Reheat MBH</th><th>Discharge °F</th><th>Unmet MBH</th></tr></thead><tbody>${rows}</tbody></table>`;
   }
   function handoff() {
     const hd = A.handoff(r), sum = (k) => hours.reduce((t, hr) => t + k(hr), 0);

@@ -1,0 +1,449 @@
+{
+ "vav_velocity_at_1inwg_fpm": {
+  "multipoint": {
+   "n": 51,
+   "min": 2315.0,
+   "median": 2709.0,
+   "max": 2966.0
+  },
+  "cross-flow": {
+   "n": 55,
+   "min": 2315.0,
+   "median": 2828.0,
+   "max": 3075.0
+  },
+  "krueger": {
+   "n": 1,
+   "min": 2625,
+   "median": 2625,
+   "max": 2625
+  }
+ },
+ "vav_min_cfm_over_K": {
+  "median": 0.17320028510334998
+ },
+ "vav_K_round_power_law": {
+  "a": 10.641767745831599,
+  "b": 2.139186040049022,
+  "n": 10,
+  "note": "K[cfm@1inwg] = a*D[in]^b, round inlets 4-16, Nailor multipoint"
+ },
+ "boiler_logistic_fits": {
+  "Lochinvar load 10%": {
+   "eta_low": 86.95,
+   "eta_high": 99.0,
+   "T0_F": 113.0,
+   "width_F": 12.0,
+   "rmse_pts": 0.25
+  },
+  "Lochinvar load 50%": {
+   "eta_low": 86.9,
+   "eta_high": 98.2,
+   "T0_F": 113.0,
+   "width_F": 11.0,
+   "rmse_pts": 0.22
+  },
+  "Lochinvar load 100%": {
+   "eta_low": 86.8,
+   "eta_high": 97.9,
+   "T0_F": 111.0,
+   "width_F": 12.0,
+   "rmse_pts": 0.16
+  },
+  "Viessmann load 7%": {
+   "eta_low": 88.0,
+   "eta_high": 98.5,
+   "T0_F": 112.0,
+   "width_F": 12.0,
+   "rmse_pts": 0.54
+  },
+  "Viessmann load 20%": {
+   "eta_low": 88.0,
+   "eta_high": 98.1,
+   "T0_F": 112.0,
+   "width_F": 12.0,
+   "rmse_pts": 0.51
+  },
+  "Viessmann load 40%": {
+   "eta_low": 88.0,
+   "eta_high": 97.8,
+   "T0_F": 110.0,
+   "width_F": 13.0,
+   "rmse_pts": 0.51
+  },
+  "Viessmann load 60%": {
+   "eta_low": 88.0,
+   "eta_high": 97.6,
+   "T0_F": 108.0,
+   "width_F": 14.0,
+   "rmse_pts": 0.5
+  },
+  "Viessmann load 80%": {
+   "eta_low": 88.0,
+   "eta_high": 96.7,
+   "T0_F": 110.0,
+   "width_F": 13.0,
+   "rmse_pts": 0.47
+  },
+  "Viessmann load 100%": {
+   "eta_low": 88.0,
+   "eta_high": 96.1,
+   "T0_F": 110.0,
+   "width_F": 13.0,
+   "rmse_pts": 0.45
+  }
+ },
+ "chiller_scroll_air_cooled_eer_ratio": {
+  "per_F_ambient_drop": 0.01781876382636754,
+  "per_unit_unloading": 0.1590771661015701,
+  "n": 54,
+  "rmse": 0.11504511552858732,
+  "note": "EER/EER_full = 1 + a*(95-T_amb) + b*(1-capacity/capacity_full); tables are AHRI IPLV points where ambient falls with load"
+ },
+ "chiller_iplv_eer_range": {
+  "min": 13.1,
+  "max": 14.6
+ },
+ "heatpump_airsource_curves": {
+  "max_demand_capacity_ratio_to_peak": {
+   "-3": 0.752,
+   "7": 0.843,
+   "17": 0.826,
+   "27": 0.95,
+   "37": 0.992,
+   "47": 0.851,
+   "57": 0.967,
+   "67": 1.0
+  },
+  "median_demand_COP": {
+   "-3": 2.43,
+   "7": 2.96,
+   "17": 3.45,
+   "27": 3.94,
+   "37": 4.47,
+   "47": 5.11,
+   "57": 5.55,
+   "67": 6.03
+  },
+  "max_demand_COP": {
+   "-3": 2.11,
+   "7": 2.44,
+   "17": 3.36,
+   "27": 3.32,
+   "37": 3.71,
+   "47": 3.52,
+   "57": 4.82,
+   "67": 5.29
+  },
+  "note": "net integrated capacity (defrost subtracted), indoor 70 F, efficiency mode; max-demand capacity is capped at mild outdoor temperatures by the maker, so the ratio is to the peak, not to 47 F"
+ },
+ "nrel_capacity_retention_5F": {
+  "min": 0.48,
+  "median": 0.575,
+  "max": 0.676,
+  "n": 13
+ },
+ "nrel_pct_time_defrost": {
+  "min": 0.3,
+  "median": 0.95,
+  "max": 6.3,
+  "n": 12
+ },
+ "heatpump_water_source_median": {
+  "cooling_EER @EWT 59F": 19.0,
+  "cooling_EER @EWT 77F": 14.7,
+  "cooling_EER @EWT 86F": 13.6,
+  "heating_COP @EWT 32F": 3.5,
+  "heating_COP @EWT 50F": 4.3,
+  "heating_COP @EWT 68F": 4.6
+ },
+ "fan_curve_collapsed": {
+  "39L size 12 forward-curved fan": {
+   "x_Q_over_Qmax": [
+    0.0,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9
+   ],
+   "P_over_P0_median": [
+    0.998,
+    0.82,
+    0.745,
+    0.744,
+    0.751,
+    0.72,
+    0.652,
+    0.568,
+    0.484,
+    0.333
+   ],
+   "P_over_P0_min": [
+    0.997,
+    0.812,
+    0.737,
+    0.737,
+    0.728,
+    0.706,
+    0.637,
+    0.56,
+    0.478,
+    0.287
+   ],
+   "P_over_P0_max": [
+    0.998,
+    0.823,
+    0.763,
+    0.75,
+    0.754,
+    0.728,
+    0.662,
+    0.584,
+    0.493,
+    0.346
+   ],
+   "n_curves_used": 11,
+   "shutoff_inwg_per_rpm2_median": 2.6796875e-06,
+   "qmax_kcfm_per_rpm_median": 0.010333333333333333
+  },
+  "39M size 30 forward-curved fan": {
+   "x_Q_over_Qmax": [
+    0.0,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9
+   ],
+   "P_over_P0_median": [
+    1.0,
+    0.836,
+    0.816,
+    0.86,
+    0.883,
+    0.859,
+    0.781,
+    0.673,
+    0.543,
+    0.353
+   ],
+   "P_over_P0_min": [
+    1.0,
+    0.829,
+    0.807,
+    0.854,
+    0.878,
+    0.856,
+    0.776,
+    0.669,
+    0.537,
+    0.339
+   ],
+   "P_over_P0_max": [
+    1.0,
+    0.848,
+    0.83,
+    0.872,
+    0.892,
+    0.872,
+    0.795,
+    0.679,
+    0.545,
+    0.359
+   ],
+   "n_curves_used": 5,
+   "shutoff_inwg_per_rpm2_median": 4.959183673469388e-06,
+   "qmax_kcfm_per_rpm_median": 0.025599999999999998
+  }
+ },
+ "vav_trane_velocity_at_1inwg_fpm": {
+  "by_inlet_in": {
+   "4": 3048,
+   "5": 3198,
+   "6": 2597,
+   "8": 2687,
+   "10": 2759,
+   "12": 2673,
+   "14": 2674,
+   "16": 2706
+  },
+  "median": 2696,
+  "min": 2597,
+  "max": 3198
+ },
+ "tower_nominal_ratings": {
+  "airflow_per_ton": {
+   "n": 616,
+   "p10": 203.2,
+   "median": 225.5,
+   "p90": 266.8,
+   "min": 190.0,
+   "max": 300.0
+  },
+  "fan_hp_per_ton": {
+   "n": 616,
+   "p10": 0.0303,
+   "median": 0.0492,
+   "p90": 0.0748,
+   "min": 0.0149,
+   "max": 0.0976
+  },
+  "basis": "3 gpm/ton, 95/85/78 F; fan hp is nameplate motor hp, not absorbed power"
+ },
+ "desiccant_wheel": {
+  "moisture_removal_fraction_median": 0.516,
+  "min": 0.354,
+  "max": 0.819,
+  "temp_rise_F_median": 43.0,
+  "n": 54,
+  "latent_Btuh_formula": "0.68 * cfm * (grains_in - grains_out) (maker formula, reproduced to 1 % on all 54 points)",
+  "note": "removal fraction depends on wheel depth and entering state; 6 wheel designations of one maker"
+ },
+ "fan_curve_collapsed_airfoil": {
+  "x_Q_over_Qmax": [
+   0.0,
+   0.05,
+   0.1,
+   0.15,
+   0.2,
+   0.25,
+   0.3,
+   0.35,
+   0.4,
+   0.45,
+   0.5,
+   0.55,
+   0.6,
+   0.65,
+   0.7,
+   0.75,
+   0.8,
+   0.85,
+   0.9,
+   0.95
+  ],
+  "P_over_P0_median": [
+   null,
+   0.923,
+   0.856,
+   0.796,
+   0.74,
+   0.687,
+   0.64,
+   0.598,
+   0.56,
+   0.523,
+   0.483,
+   0.44,
+   0.393,
+   0.344,
+   0.295,
+   0.249,
+   0.204,
+   0.159,
+   0.113,
+   0.062
+  ],
+  "P_over_P0_min": [
+   null,
+   0.921,
+   0.854,
+   0.794,
+   0.739,
+   0.686,
+   0.639,
+   0.597,
+   0.559,
+   0.518,
+   0.481,
+   0.439,
+   0.391,
+   0.343,
+   0.293,
+   0.247,
+   0.2,
+   0.158,
+   0.105,
+   0.061
+  ],
+  "P_over_P0_max": [
+   null,
+   0.929,
+   0.861,
+   0.801,
+   0.745,
+   0.693,
+   0.646,
+   0.6,
+   0.563,
+   0.526,
+   0.486,
+   0.445,
+   0.394,
+   0.347,
+   0.297,
+   0.251,
+   0.206,
+   0.161,
+   0.115,
+   0.064
+  ],
+  "n_curves": 11,
+  "note": "Daikin Vision 44.5 in airfoil, P0 = pressure at 0.1 kcfm; curves are unlabelled but obey the affinity laws to 0.7 %"
+ },
+ "unitvent_parameters": {
+  "warmup_outdoor_air_damper_closed_below_setpoint": {
+   "value": 3.0,
+   "unit": "F"
+  },
+  "discharge_air_low_limit_setpoint": {
+   "value": 55.0,
+   "unit": "F"
+  },
+  "freezestat_cut_out": {
+   "value": 38.0,
+   "unit": "F"
+  },
+  "freezestat_reset": {
+   "value": 45.0,
+   "unit": "F"
+  },
+  "freezestat_capillary_fraction": {
+   "value": 15.0,
+   "unit": "%"
+  },
+  "variable_airflow_min": {
+   "value": 50.0,
+   "unit": "% of nominal"
+  },
+  "variable_airflow_max": {
+   "value": 100.0,
+   "unit": "% of nominal"
+  },
+  "dx_low_limit_cut_out": {
+   "value": 28.0,
+   "unit": "F"
+  },
+  "dx_low_limit_cut_in": {
+   "value": 48.0,
+   "unit": "F"
+  },
+  "dx_low_ambient_lockout": {
+   "value": 60.0,
+   "unit": "F"
+  },
+  "eoc_valve_deadband": {
+   "value": 2.0,
+   "unit": "F"
+  }
+ }
+}

@@ -96,6 +96,15 @@ Since 2026-12-18 (polish) a screen also needs: `help: '<id>'` in its `SCREENS` e
 the line under the title link to `help.html?s=<id>`), and a row in `PAGES` in `tools/stamp-pages.js`, then
 `node tools/stamp-pages.js` (title, description, share tags, favicon, `<noscript>`, the standard footer). `tests/pages.test.js`
 fails if either is missing. Put the footer line `<footer class="muted">Made-up data, for learning.</footer>` in the page; the stamp fills it.
+Since 2026-12-19 (polish round 2): if the screen saves its settings in localStorage, list those keys in its `SCREENS` entry
+(`keys: ['<id>-params', '<id>-ranges']`) and it gets "Copy a link to these settings" for free (`?set=`, written before your
+script runs). If it keeps its view in the address bar instead (Campus, Meters, Find the fault), leave `keys` out. Give the page
+exactly one `<h1>` (the skip link lands on it), white text only on `var(--fill)`, and no `outline: none` on focus; then run
+`tools/ui-audit.js --compare` against the last ledger row (docs/POLISH-LEDGER.md).
+Since 2026-12-19 (polish round 3): a table of like rows (buildings, units, zones) gets click-to-sort headers and a header that
+stays in view by adding `data-sort="<unique-name>"` to the `<table>` (header row = the last `<thead>` row, or a first row of
+`<th>`); the pick survives your redraws. Never on a step-by-step sheet. Uncaught errors already show a line on your screen
+(`CampusShell.fault(msg)` shows one yourself). Text on a chart-colour fill uses `var(--on-s1)` / `--on-s2` / `--on-s7`.
 
 ## 9. Electric meters (src/engine/meters.js, 2026-12-18)
 
@@ -219,3 +228,24 @@ displayed (`units: 'SI'` for SI), file `<instance>-<screen>[-<part>]-<date>.csv`
 trend point the campus run fills (outdoor air, loads, plants, meters, the electric-meter tree), header cells in the Trend logs format. Tests:
 `tests/export-<screen>.test.js` (header, row count, round trip) and `tests/export-smoke.test.js` (clicks every button in headless Chromium; needs
 `PLAYWRIGHT=` and `CHROMIUM=`, skips without them).
+
+## 10. Troubleshooting mode (src/engine/faults.js, added 2026-12-19, branch feat/faults-r3-1219)
+
+A separate practice building (one zone, AHU-1, boiler B-1 with pump P-1, air-cooled chiller CH-1) stepped every 20 s, because
+faults like short-cycling need minutes and the campus chain is hourly. It borrows the boiler's combustion efficiency and purge
+method from engine/boiler.js and the weather year from engine/weather.js. `scenario(seed, level, fault?)` → a replayable challenge
+(fault, day, onset, severity); `run(sc)` → minute samples of every point in `POINTS` (what the BAS READS), `truth`, `alarms`
+(from readings only) and `now` (for field readings); `healthy(sc)` is the same days without the fault; `clues(r, h)` gives the
+minute windows each fault's clue shows in, never shown by the healthy twin; `score(fault, guess, steps)`. `LIBRARY` holds each
+fault's physics, symptoms, ticket, tempting wrong guesses, source and simplifications; `DECOYS` are wrong answers to explain.
+Screen: src/faults.html + src/faults-app.js; CSV: engine/export-faults.js; tests: tests/faults.test.js; shots: tools/faults-shots.js.
+## 11. Thermostat demo: one room, minute steps (2026-12-19, branch feat/thermostat-demo-1219)
+
+`src/engine/thermostat.js` is a side engine, outside the hourly campus contract: one lumped room (C, UA, steady gain), one
+cooling unit (`single` on/off, `twostage` 65 %/100 %, `variable` PI 30-100 %), a thermostat with a 1 °F differential, a
+one-minute step solved exactly for each step. `run({kind, setpointF})` and `race({kind, setpointsF})` return the room temperature,
+capacity and electric kW each minute plus a summary (minute it reaches 72 °F, kWh, lowest °F). It shows "the thermostat placebo":
+for on/off equipment a 60 °F setpoint reaches 72 °F at the same minute as a 72 °F setpoint, then overshoots and costs more;
+two-stage and variable speed are the honest exceptions (a far setpoint holds full capacity longer), never faster than full.
+`tools/thermostat-demo.js OUTDIR` writes the charts (SVG), CSV and summary.json used by the post. Tests: `tests/thermostat.test.js`.
+No page yet (a stepping stone). All values invented (`DEFAULTS`).

@@ -51,6 +51,7 @@
       maxLwtC: 88, // high limit (190 °F)
       cycleWaterKg: 400, diffK: 5.6, // water the burner heats between on and off; on/off differential (10 °F)
       minCycleMin: 10, purgeS: 60, // anti-short-cycle (shortest on+off); pre+post purge at full-fire airflow
+      cdCycling: 0.2, // cycling degradation C_D, mid of the 0.15-0.25 range (Wijeysundera 2016, p. 642); 0 = purge only
       minReturnC: null,
     },
     noncondensing: {
@@ -59,6 +60,7 @@
       approachLowK: 70, approachFullK: 130, // flue 300-400 °F
       jacketFrac: 0.01, designDTK: 11.1, minFlowFrac: 0.25, maxLwtC: 93,
       cycleWaterKg: 600, diffK: 5.6, minCycleMin: 10, purgeS: 60,
+      cdCycling: 0.2,
       minReturnC: 60, // 140 °F: below this flue gas condenses on surfaces not built for it (typical guidance)
     },
     plant: {
@@ -199,7 +201,7 @@
     const notes = [];
     const off = (why) => ({ outputKW: 0, inputKW: 0, fuel: 'gas', efficiency: 0, kwPerTon: null, leavingWaterC: ewt, flowKgS: flow,
       staging: 0, unmetKW: load, notes: why ? [why] : [], firing: 0, onFraction: 0, cyclesPerHour: 0,
-      losses: { dry: 0, latent: 0, vapour: 0, condensate: 0, jacket: 0, purge: 0 }, gasThermsH: 0, co2KgH: 0, condensateKgH: 0 });
+      losses: { dry: 0, latent: 0, vapour: 0, condensate: 0, jacket: 0, purge: 0, startup: 0 }, plf: 1, gasThermsH: 0, co2KgH: 0, condensateKgH: 0 });
     if (!(load > 0)) return off();
     if (flow < s.minFlowFrac * designFlow(s)) return off(`Flow ${flow.toFixed(2)} kg/s is below the boiler's minimum ${(s.minFlowFrac * designFlow(s)).toFixed(2)} kg/s: the flow switch keeps the burner off.`);
     const top = Math.min(input.leavingSetpointC == null ? s.maxLwtC : input.leavingSetpointC, s.maxLwtC);
@@ -214,7 +216,7 @@
     // Modulating: find the firing rate whose heat to water covers output + jacket (fixed point; efficiency moves slowly).
     let fire = clamp((out + jac) / (s.ratedInputKW * 0.9), 0, 1), ce;
     for (let i = 0; i < 30; i++) { ce = combustionEff(s, Math.max(fire, minFire(s)), ewt, air); fire = clamp((out + jac) / (s.ratedInputKW * ce.eff), 0, 1); }
-    let onFraction = 1, cycles = 0, purge = 0, firing = fire, inputKW;
+    let onFraction = 1, cycles = 0, purge = 0, firing = fire, inputKW, plf = 1, startupKW = 0;
     if (fire >= minFire(s)) {
       ce = combustionEff(s, fire, ewt, air);
       inputKW = (out + jac) / ce.eff;
@@ -235,17 +237,28 @@
       }
       onFraction = clamp((out + jac + purge) / qMin, 0, 1);
       inputKW = s.ratedInputKW * firing * onFraction;
+      // Cycling degradation (improvement 8): the lumped part-load factor PLF = 1 − C_D·(1 − run fraction) that the heat
+      // pump already uses (Wijeysundera, Principles of HVAC, 2016, p. 642: C_D typically 0.15-0.25). C_D lumps ALL
+      // start/stop penalties: purge air, warming the metal and water each start, flue draught while off. The purge above
+      // is one named piece of it, so the rest ("start-up") is what the lump adds beyond purge; never below zero.
+      const cd = s.cdCycling || 0;
+      const run = clamp((out + jac) / qMin, 0, 1); // run fraction the load alone needs
+      plf = 1 - cd * (1 - run);
+      startupKW = Math.max(0, (s.ratedInputKW * firing * run) / plf - inputKW); // the lump beyond steady firing + purge
+      inputKW += startupKW;
       notes.push(`Load is under min fire (${(100 * firing).toFixed(0)} % of input): the burner cycles ${cycles.toFixed(1)} times an hour, on ${(100 * onFraction).toFixed(0)} % of the time.`);
+      if (cd > 0) notes.push(`Each start costs fuel (purge, warming up): part-load factor ${plf.toFixed(2)} at C_D ${cd}, so ${(100 * (1 / plf - 1)).toFixed(0)} % more fuel than steady firing would need.`);
     }
     const fuelMolH = (inputKW * 3600) / DEFAULTS.fuel.hhvKJmol;
-    const losses = { dry: (inputKW * ce.dry) / DEFAULTS.fuel.hhvKJmol, latent: (inputKW * ce.latent) / DEFAULTS.fuel.hhvKJmol,
-      vapour: (inputKW * ce.vapour) / DEFAULTS.fuel.hhvKJmol, condensate: (inputKW * ce.condensate) / DEFAULTS.fuel.hhvKJmol, jacket: jac, purge };
+    const burnKW = inputKW - startupKW; // fuel that burns at steady combustion efficiency; the start-up lump is all loss
+    const losses = { dry: (burnKW * ce.dry) / DEFAULTS.fuel.hhvKJmol, latent: (burnKW * ce.latent) / DEFAULTS.fuel.hhvKJmol,
+      vapour: (burnKW * ce.vapour) / DEFAULTS.fuel.hhvKJmol, condensate: (burnKW * ce.condensate) / DEFAULTS.fuel.hhvKJmol, jacket: jac, purge, startup: startupKW };
     if (s.type === 'noncondensing' && s.minReturnC != null && ewt < s.minReturnC) notes.push(`Return ${ewt.toFixed(0)} °C is below ${s.minReturnC} °C: flue gas will condense on surfaces that are not built for it (corrosion).`);
     if (s.type !== 'noncondensing') notes.push(ce.condensedFrac > 0 ? `Condensing: ${(100 * ce.condensedFrac).toFixed(0)} % of the flue water vapour turns to liquid.` : `Not condensing: the flue (${ce.op.flueC.toFixed(0)} °C) is above its dew point (${ce.comb.dewPointC.toFixed(0)} °C).`);
     const therms = K.U.therms(inputKW);
     return { outputKW: out, inputKW, fuel: 'gas', efficiency: out / inputKW, kwPerTon: null, leavingWaterC: lwt, flowKgS: flow,
       staging: 1, unmetKW: load - out, notes,
-      firing, onFraction, cyclesPerHour: cycles, combustionEff: ce.eff, flueC: ce.op.flueC, dewPointC: ce.comb.dewPointC,
+      firing, onFraction, cyclesPerHour: cycles, plf, startupKW, combustionEff: ce.eff, flueC: ce.op.flueC, dewPointC: ce.comb.dewPointC,
       o2Pct: ce.op.o2Pct, excessAir: ce.op.lambda - 1, condensedFrac: ce.condensedFrac,
       condensateKgH: ce.condensateKgPerMolFuel * fuelMolH, losses,
       gasThermsH: therms, co2KgH: therms * 0.1 * DEFAULTS.fuel.co2KgPerMMBtu };
@@ -276,6 +289,31 @@
     const tr = (lo + hi) / 2;
     return { qKW: m * CP_W * (tsC - tr), trC: tr };
   }
+  /**
+   * Emitter choices (lesson 4 on why.html). Exponents from Cold Climate HVAC 2018 (Springer Proceedings), PDF p. 689, a
+   * paper's model: radiators n = 1.3, underfloor about 1.1. Design temperatures are "typical", ours.
+   */
+  const EMITTERS = {
+    radiator: { label: 'radiators / fin-tube (180/150 °F)', designSupplyC: C(180), designReturnC: C(150), roomC: C(68), n: 1.3 },
+    underfloor: { label: 'radiant floor (95/86 °F)', designSupplyC: C(95), designReturnC: C(86), roomC: C(68), n: 1.1 },
+  };
+  /**
+   * Supply and return water an emitter needs to give a share `loadFrac` of its design heat at constant (design) flow:
+   *   Q/Qd = (ΔT_mean/ΔT_mean,d)^n  ⇒  ΔT_mean = ΔT_mean,d·L^(1/n);  water ΔT = ΔT_d·L;  Ts = Troom + ΔT_mean + ΔT/2.
+   * The lower the design temperatures and the smaller n, the lower and flatter the reset line.
+   */
+  function emitterSupplyC(e, loadFrac) {
+    const L = clamp(loadFrac, 0, 1.5);
+    const dTmD = (e.designSupplyC + e.designReturnC) / 2 - e.roomC, dTw = (e.designSupplyC - e.designReturnC) * L;
+    const tm = e.roomC + dTmD * Math.pow(L, 1 / e.n);
+    return { supplyC: tm + dTw / 2, returnC: tm - dTw / 2, meanC: tm };
+  }
+  /** The reset line an emitter asks for: load share falls straight from 1 at the design OAT to 0 at the balance OAT. */
+  function emitterReset(e, oatC, designOatC, balanceOatC) {
+    const L = clamp((balanceOatC - oatC) / (balanceOatC - designOatC), 0, 1);
+    return Object.assign({ loadFrac: L }, emitterSupplyC(e, L));
+  }
+
   /**
    * The building side for one hour: what return water comes back and how much flow the secondary pump moves.
    * two-way valves: coil flow throttles to the load; the secondary pump keeps a minimum (bypass at supply temp).
@@ -398,5 +436,5 @@
 
   return { DEFAULTS, FALLBACK_PLANT, CP, psatKPa, tsatC, hfgKJmol, lambdaFromO2, combustion, flueLosses, spec, designFlow, operatingPoint,
     jacketKW, combustionEff, capacityKW, simulate, model, ratedPoint, resetSetpoint, emitterAtFlow, buildingSide, decouple,
-    stageCount, manyLowFire, loadAtOat, plantHour, seasonRun };
+    stageCount, manyLowFire, loadAtOat, plantHour, seasonRun, EMITTERS, emitterSupplyC, emitterReset };
 });

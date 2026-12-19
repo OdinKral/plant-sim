@@ -3,6 +3,8 @@
   --surface: #ffffff; --bg: #f6f5f2; --ink: #191919; --ink2: #666666; --grid: #e6e4df; --line: #d6d3cc;
   --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
   --link: #1a66c2; /* text links: 5.2:1 on --bg (AA); --s1 stays the chart blue (polish 2026-12-18) */
+  --fill: #1a66c2; /* a filled button or block carrying white text: 5.9:1 in both themes (polish r2 2026-12-19) */
+  --on-s1: #000; --on-s2: #000; --on-s7: #fff; /* text ON a chart-colour fill (campus plant chips): AA in this theme (polish r3 2026-12-19) */
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -10,6 +12,8 @@
     --surface: #191919; --bg: #111111; --ink: #efefef; --ink2: #9c9c9c; --grid: #2a2a2a; --line: #3a3a3a;
     --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
     --link: #338ced;
+    --fill: #1a66c2;
+    --on-s1: #000; --on-s2: #000; --on-s7: #000;
   }
 }
 * { box-sizing: border-box; }
@@ -76,7 +80,7 @@ table.sheet tr[data-calc]:hover, table.sheet tr.open { background: var(--bg); }
 .rb:first-child { text-align: right; }
 .rb:last-child { text-align: left; }
 .rb:hover { border-color: var(--line); cursor: text; }
-.rb:focus { color: var(--ink); background: var(--surface); border-color: var(--s1); outline: none; }
+.rb:focus { color: var(--ink); background: var(--surface); border-color: var(--s1); } /* keeps the shared focus ring (r2) */
 .rb.bad { border-color: var(--s8); outline: 1px solid var(--s8); }
 .rreset { margin: 10px 0 2px; font-size: 11px; text-align: right; }
 .rreset a { color: var(--ink2); }
@@ -122,6 +126,12 @@ svg.plot .rhl { fill: none; stroke: var(--line); stroke-width: 1; }
 /* keyboard focus, the same everywhere */
 :focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
 tr[data-calc]:focus-visible { outline-offset: -2px; }
+/* a date field focuses its own day/month parts, so ring the whole box (polish r2: Trend logs' Start had no ring) */
+input[type=date]:focus-within, input[type=time]:focus-within { outline: 2px solid var(--s1); outline-offset: 2px; }
+/* polish r2 2026-12-19: nothing slides or fades for people who asked for less motion (the machine drawings already stop) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+}
 /* phones: nothing may push the page sideways; wide tables scroll inside their own box */
 main > * { min-width: 0; }
 @media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); } }
@@ -137,7 +147,8 @@ footer.site-foot { border-top: 1px solid var(--line); margin-top: 8px; }
 /* print the calculation sheets, not the controls */
 @media print {
   body { background: #fff; color: #000; font-size: 11pt; }
-  aside, .export-bar, .player, button, .shell-help, noscript { display: none !important; }
+  aside, .export-bar, .player, button:not(.tile):not(.shell-sort), .shell-help, noscript { display: none !important; }
+  button.tile { color: #000 !important; background: #fff !important; border: 1px solid #999 !important; } /* the numbers ARE tiles: print them (polish r3) */
   main, .ahu-main, .tr-main, .ct-main { display: block !important; padding: 0 !important; }
   table.sheet, .tile, .chart, .card { break-inside: avoid; border-color: #999 !important; }
   a { color: #000; text-decoration: none; }

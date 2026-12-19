@@ -334,7 +334,7 @@
       return `<tr><td><i style="display:inline-block;width:10px;height:3px;background:${colorOf(x.i)};margin-right:6px"></i>${esc(x.s.id)}</td><td>${esc(unitLabel(x.d))}</td>` +
         (bin ? `<td colspan="2">${st.count ? 'on ' + Math.round(100 * st.mean) + ' % of the time' : '–'}</td><td></td>` : `<td>${c(st.min)}</td><td>${c(st.mean)}</td><td>${c(st.max)}</td>`) + `</tr>`;
     });
-    $('stats').innerHTML = rows.length ? `<table class="stats"><thead><tr><th>Point</th><th>Unit</th><th>Min</th><th>Average</th><th>Max</th></tr></thead><tbody>${rows.join('')}</tbody></table>` : '<p class="empty">Pick points on the left to see them here.</p>';
+    $('stats').innerHTML = rows.length ? `<table class="stats" data-sort="trends-stats"><thead><tr><th>Point</th><th>Unit</th><th>Min</th><th>Average</th><th>Max</th></tr></thead><tbody>${rows.join('')}</tbody></table>` : '<p class="empty">Pick points on the left to see them here.</p>';
   }
 
   // zoom / pan / hover

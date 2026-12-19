@@ -5,7 +5,7 @@
  */
 /* global importScripts, self */
 importScripts('config.js', 'engine/psychro.js', 'engine/contract.js', 'engine/weather.js', 'engine/loads.js', 'engine/controls.js',
-  'engine/chiller.js', 'engine/heatpump.js', 'engine/boiler.js', 'engine/ahu.js', 'engine/campus.js',
+  'engine/chiller.js', 'engine/heatpump.js', 'engine/boiler.js', 'engine/ahu.js', 'engine/pump.js', 'engine/campus.js',
   'sim.js', 'engine/trends.js', 'engine/trends-points.js', 'engine/scenarios.js', 'engine/meters.js', 'engine/exports.js', 'engine/export-campus.js');
 let campus = null, year = null;
 self.onmessage = (e) => {

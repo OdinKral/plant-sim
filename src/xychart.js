@@ -1,7 +1,7 @@
 /* xychart.js: small canvas x-y line charts with a shared hover line (no library).
  * Lifted from ground-app.js's chart() so other screens can use it; ground-app.js still has its own copy (fold it in later).
  *   const c = XYChart.make(hostEl, spec); c.update(newSpec);
- * spec: { title, note, unit, x (shared) | series[i].x, series: [{ name, color: '--s1', data, dash, width }], xLabel,
+ * spec: { title, note, unit, x (shared) | series[i].x, series: [{ name, color: '--s1', data, dash, width, points (dots, no line) }], xLabel,
  *         yMin, yMax, marks: [{ x, label, color, dash }], hlines: [{ y, label, color }], group (charts sharing a hover),
  *         hxFmt(x), vFmt(v), height, xTicks(lo, hi) -> [[v, label]] }
  */
@@ -102,6 +102,11 @@
     for (const s of spec.series) {
       const xs = s.x || spec.x;
       g.strokeStyle = css(s.color); g.lineWidth = s.width || 2; g.setLineDash(s.dash ? [5, 4] : []);
+      if (s.points) { // a scatter: one dot per value, no line (why.html, energy signature)
+        g.fillStyle = css(s.color);
+        for (let i = 0; i < s.data.length; i++) if (isFinite(s.data[i]) && isFinite(xs[i])) { g.beginPath(); g.arc(X(xs[i]), Y(s.data[i]), 4, 0, Math.PI * 2); g.fill(); }
+        g.setLineDash([]); continue;
+      }
       g.beginPath();
       let pen = false;
       for (let i = 0; i < s.data.length; i++) {

@@ -51,6 +51,10 @@ you see what it costs or saves.
 - **PI loops.** A PI controller on a made-up process (gain, time constant, dead time). Move the P gain and integral time and
   watch the step response: *stable*, *oscillatory but settles*, or *hunting*. **Make it hunt** shows what too much gain and too
   little integral time do (the output slams 0-100 %, the valve wears out). **SIMC gains** (Skogestad 2003) is a safe start.
+  **Windup test** (2026-12-19): a setpoint step while the valve is stuck, then freed, with anti-windup switched off. The output
+  rides to 100 %, the integral keeps growing, and when the valve frees the loop overshoots far past setpoint; the grey line is
+  the same loop with anti-windup on. You can also set the step size, the stuck time and the switch yourself. The "why" panel
+  under the charts explains it (Åström & Hägglund, *Advanced PID Control*, §3.5, p. 76).
 
 ## Units
 

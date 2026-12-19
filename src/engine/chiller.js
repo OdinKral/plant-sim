@@ -357,6 +357,7 @@
       const pick = (ok.length ? ok : tried).reduce((a, b) => (b.totalKW < a.totalKW - 1e-9 ? b : a));
       n = pick.n;
     }
+    if (isFinite(c.fixedN) && chLoad > 1e-9) n = clamp(Math.round(c.fixedN), 1, N); // a sweep that must not restage (cwOptimum)
     const r = evalN(n);
     const delivered = econ.kw + r.out;
     const unmetKW = Math.max(0, loadKW - delivered);
@@ -422,7 +423,45 @@
     return { x: xs, rs: xs.map((s) => Object.assign(towerOut(t, Q, L, c.twbC, s), { fanKW: t.cells * t.cellFanKW * s * s * s })), tower: t };
   }
 
-  return { VERSION: '1.0.0', DEFAULTS, fromConfig, SETS, KW_PER_TON, model, kind: 'chiller', capacityKW, simulate, makeSpec, curves, eirfplr, iplv,
+  /**
+   * Lesson 6 (why.html): colder condenser water makes the chillers cheaper and the tower fans dearer. Sweep the tower's
+   * condenser-water setpoint at this hour's load and wet bulb (reset off, fixed setpoint), and find the cheapest total.
+   * Condenser pumps run at constant flow, so they do not move the answer and are left out of `sumKW`.
+   * Source: ASHRAE Handbook, HVAC Applications 2011, ch. 47 Design and Application of Controls, p. 47.5 (condenser water floats
+   * between limits; tower fans set from chiller load). Our own words; the numbers are the model's.
+   * The 90.1 Path A curves (set I) make a constant-speed centrifugal care little about condenser water near 30 °C (capacity
+   * falls about as fast as EIR rises). `extraPerK` is a labelled teaching knob: extra chiller kW per K of condenser water,
+   * as a share, about 85 °F (0 = the curves as they are; 0.02 is about 1 %/°F, a chiller that cares more, like a VSD one).
+   */
+  function cwOptimum(cfg, extraPerK) {
+    const c = Object.assign({}, DEFAULTS, cfg);
+    const ex = isFinite(extraPerK) ? extraPerK : 0;
+    const adj = (kw, t) => kw * Math.max(0.2, 1 + ex * (t - F2C(85)));
+    if (makeSpec(c).set.condenser !== 'water') return null;
+    const lo = Math.max(c.minEcwtC, c.twbC + 1.0), hi = Math.max(lo + 2, F2C(90));
+    const xs = []; for (let t = lo; t <= hi + 1e-9; t += (hi - lo) / 40) xs.push(t);
+    // the chillers the reset rule would run stay on across the sweep, so the chart shows the temperature trade-off, not a restaging
+    const rr = plantHour(Object.assign({}, c, { cwReset: true }));
+    const rs = xs.map((t) => {
+      const r = plantHour(Object.assign({}, c, { cwReset: false, fixedEcwtC: t, fixedN: rr.n }));
+      const reach = !(r.tower && r.tower.speed >= 1 && r.ecwt > t + 0.05); // the tower can make it at all
+      const ch = adj(r.chillerKW, r.ecwt);
+      return { sp: t, ecwt: r.ecwt, chillerKW: ch, fanKW: r.fansKW, sumKW: ch + r.fansKW, reach, unmet: r.unmetKW, n: r.n };
+    });
+    const ok = rs.filter((r) => r.reach && r.unmet < 0.005 * Math.max(1, c.loadTons * KW_PER_TON));
+    const best = (ok.length ? ok : rs).reduce((a, b) => (b.sumKW < a.sumKW ? b : a));
+    const rch = adj(rr.chillerKW, rr.ecwt);
+    const reset = { sp: rr.ecwtSp, ecwt: rr.ecwt, chillerKW: rch, fanKW: rr.fansKW, sumKW: rch + rr.fansKW };
+    return { x: xs, rs, best, reset, twbC: c.twbC, n: rr.n };
+  }
+  /** Lesson 6: the cheapest condenser water at each share of plant load, against the wet-bulb + approach reset. */
+  function cwOptimumByLoad(cfg, fracs, extraPerK) {
+    const c = Object.assign({}, DEFAULTS, cfg), cap = c.count * c.tonsEach;
+    const fs = fracs || [0.15, 0.25, 0.35, 0.5, 0.65, 0.8, 0.95];
+    return fs.map((f) => { const o = cwOptimum(Object.assign({}, c, { loadTons: f * cap }), extraPerK); return { frac: f, best: o.best, reset: o.reset }; });
+  }
+
+  return { VERSION: '1.0.0', DEFAULTS, fromConfig, SETS, cwOptimum, cwOptimumByLoad, KW_PER_TON, model, kind: 'chiller', capacityKW, simulate, makeSpec, curves, eirfplr, iplv,
     wSat, hSat, merkel, towerC, towerOut, towerControl, makeTower, TOWER_DESIGN, pumpKW, loopHead,
     plantHour, curveSweep, loadSweep, wbSweep, liftSweep, dtSweep, towerSweep, F2C };
 });

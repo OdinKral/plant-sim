@@ -5,21 +5,81 @@
  */
 (function () {
   'use strict';
+  // Shareable settings (polish r2 2026-12-19). A screen that keeps its settings in localStorage lists those keys in
+  // SCREENS (`keys`). "Copy a link to these settings" packs them into ?set=<base64url JSON>; opening such a link writes
+  // them back BEFORE the screen's own script reads them (shell.js is the first script in <body>). A link is someone
+  // else's input: only the screen's own keys are written, and only numbers, true/false and short plain words survive.
+  const SAFE_WORD = /^[\w .%:+-]{0,40}$/;
+  function clean(v, depth) {
+    if (typeof v === 'number') return Number.isFinite(v) ? v : undefined;
+    if (typeof v === 'boolean' || v === null) return v;
+    if (typeof v === 'string') return SAFE_WORD.test(v) ? v : undefined;
+    if (depth > 3 || typeof v !== 'object') return undefined;
+    if (Array.isArray(v)) return v.length <= 64 ? v.map((x) => clean(x, depth + 1)).filter((x) => x !== undefined) : undefined;
+    const o = {};
+    for (const [k, x] of Object.entries(v)) {
+      if (!/^[\w-]{1,40}$/.test(k) || k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+      const c = clean(x, depth + 1);
+      if (c !== undefined) o[k] = c;
+    }
+    return o;
+  }
+  const b64u = (s) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const unb64u = (s) => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
+  function packSettings(keys, read) { // read(key) -> stored string or null
+    const o = {};
+    for (const k of keys) { const s = read(k); if (s) { try { o[k] = JSON.parse(s); } catch (e) { /* not JSON: skip */ } } }
+    return Object.keys(o).length ? b64u(JSON.stringify(o)) : '';
+  }
+  function unpackSettings(code, keys) { // -> { key: JSON string } with only the allowed keys, cleaned; {} on any problem
+    const out = {};
+    if (!code || code.length > 8000) return out;
+    let o;
+    try { o = JSON.parse(unb64u(code)); } catch (e) { return out; }
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return out;
+    for (const k of keys) if (Object.prototype.hasOwnProperty.call(o, k)) { const c = clean(o[k], 0); if (c !== undefined) out[k] = JSON.stringify(c); }
+    return out;
+  }
+  // The table helper's order (polish r3 2026-12-19), here so node tests can reach it: cells -> row indexes. A column that is
+  // of numbers (cells that START with one: "1,240 kW", "−3.5 °F", "$12") sorts by value; blanks, "–" and "off" go last either
+  // way; anything else ("Birch 9", "COP 3.2") sorts as text.
+  function sortOrder(cells, dir) {
+    const num = (s) => { const m = s.replace(/,/g, '').replace(/\u2212/g, '-').match(/^\$?(-?\d+(\.\d+)?)/); return m ? parseFloat(m[1]) : NaN; };
+    const vals = cells.map((s, i) => ({ i, s, n: num(s) }));
+    const words = vals.filter((v) => v.s && v.s !== '\u2013' && v.s.toLowerCase() !== 'off');
+    const numeric = words.length > 0 && words.every((v) => Number.isFinite(v.n));
+    vals.sort((a, b) => {
+      if (numeric) {
+        const fa = Number.isFinite(a.n), fb = Number.isFinite(b.n);
+        if (fa !== fb) return fa ? -1 : 1;
+        return fa ? (a.n - b.n) * dir || a.i - b.i : a.i - b.i;
+      }
+      return a.s.localeCompare(b.s, undefined, { numeric: true }) * dir || a.i - b.i;
+    });
+    return vals.map((v) => v.i);
+  }
+  if (typeof document === 'undefined') { // node: the tests load the codec only
+    if (typeof module !== 'undefined') module.exports = { packSettings, unpackSettings, clean, sortOrder };
+    return;
+  }
+
   const SCREENS = [
     { id: 'campus', label: 'Campus', href: 'campus.html', built: true, group: 'Campus', help: 'campus' },
     { id: 'scenarios', label: 'Scenarios', href: 'scenarios.html', built: true, group: 'Campus', help: 'scenarios' },
     { id: 'controls', label: 'Controls', href: 'controls.html', built: true, group: 'Campus', help: 'controls' },
     { id: 'meters', label: 'Electric meters', href: 'meters.html', built: true, group: 'Campus', help: 'meters' },
-    { id: 'weather', label: 'Weather', href: 'weather.html', built: true, group: 'Campus', help: 'weather' },
-    { id: 'buildings', label: 'Buildings', href: 'buildings.html', built: true, group: 'Loads', help: 'buildings' },
-    { id: 'ahu', label: 'Air handlers', href: 'ahu.html', built: true, group: 'Loads', help: 'ahu' },
-    { id: 'chiller', label: 'Chiller plant', href: 'chiller.html', built: true, group: 'Machines', help: 'chiller' },
-    { id: 'boiler', label: 'Boiler', href: 'boiler.html', built: true, group: 'Machines', help: 'boiler' },
-    { id: 'heatpump', label: 'Heat pump', href: 'heatpump.html', built: true, group: 'Machines', help: 'heatpump' },
-    { id: 'ground', label: 'Ground loop', href: 'ground.html', built: true, group: 'Machines', help: 'ground' },
+    { id: 'weather', label: 'Weather', href: 'weather.html', built: true, group: 'Campus', help: 'weather', keys: ['campus-weather-params'] },
+    { id: 'buildings', label: 'Buildings', href: 'buildings.html', built: true, group: 'Loads', help: 'buildings', keys: ['campus-buildings-params'] },
+    { id: 'ahu', label: 'Air handlers', href: 'ahu.html', built: true, group: 'Loads', help: 'ahu', keys: ['ahu-params', 'ahu-ranges'] },
+    { id: 'chiller', label: 'Chiller plant', href: 'chiller.html', built: true, group: 'Machines', help: 'chiller', keys: ['chiller-params', 'chiller-ranges'] },
+    { id: 'boiler', label: 'Boiler', href: 'boiler.html', built: true, group: 'Machines', help: 'boiler', keys: ['boiler-params', 'boiler-ranges'] },
+    { id: 'heatpump', label: 'Heat pump', href: 'heatpump.html', built: true, group: 'Machines', help: 'heatpump', keys: ['heatpump-params', 'heatpump-ranges'] },
+    { id: 'ground', label: 'Ground loop', href: 'ground.html', built: true, group: 'Machines', help: 'ground', keys: ['ground-loop-params', 'ground-loop-ranges'] },
     { id: 'trends', label: 'Trend logs', href: 'trends.html', built: true, group: 'Data', help: 'trends' },
+    { id: 'why', label: 'Why (six lessons)', href: 'why.html', built: true, group: 'Learn', help: 'why' },
+    { id: 'faults', label: 'Find the fault', href: 'faults.html', built: true, group: 'Learn', help: 'faults' },
     // The first model (2026-12-17): one week, 4 buildings, air-source heat pumps. Kept, and labelled as such (polish 2026-12-18).
-    { id: 'plant', label: 'Plant', href: 'index.html', built: true, group: 'First model (one week)', help: 'first-model', first: true },
+    { id: 'plant', label: 'Plant', href: 'index.html', built: true, group: 'First model (one week)', help: 'first-model', first: true, keys: ['plant-sim-params'] },
     { id: 'dashboard', label: 'Dashboard', href: 'dashboard.html', built: true, group: 'First model (one week)', help: 'first-model', first: true },
     { id: 'assumptions', label: 'How it works', href: 'assumptions.html', built: true, group: 'First model (one week)', help: 'first-model', first: true },
   ];
@@ -45,6 +105,13 @@
     html += `<li><a href="${href}"${cur ? ' aria-current="page"' : ''}${s.built ? '' : ' class="soon"'}>${s.label}${s.built ? '' : ' <small>soon</small>'}</a></li>`;
   }
   const me = SCREENS.find((s) => s.href === here && here !== 'help.html');
+  // a shared-settings link: write its values before the screen's script runs, then tidy the address bar
+  const shared = new URLSearchParams(location.search).get('set');
+  if (me && me.keys && shared) {
+    const vals = unpackSettings(shared, me.keys);
+    try { for (const [k, v] of Object.entries(vals)) localStorage.setItem(k, v); } catch (e) { /* private window: the defaults show */ }
+    try { const u = new URL(location.href); u.searchParams.delete('set'); history.replaceState(null, '', u); } catch (e) { /* file: URLs */ }
+  }
   const helpFor = here === 'help.html' ? new URLSearchParams(location.search).get('s') : null;
   html += `<li class="shell-group">Help</li><li><a href="help.html?s=${me ? me.help : 'start'}"${helpFor === 'start' ? ' aria-current="page"' : ''}>${me ? 'Help for this screen' : 'Start here'}</a></li>`;
   html += '</ul><p class="shell-foot">Everything here is invented.</p>';
@@ -65,17 +132,48 @@
   body.insertBefore(open, body.firstChild);
   body.insertBefore(nav, body.firstChild);
 
+  // Keyboard path (polish r2 2026-12-19): the first Tab stop skips the menu; on a phone the closed drawer is out of the
+  // Tab order (shell.css hides it), opening it moves focus in, closing it hands focus back to the button.
+  const skip = document.createElement('a');
+  skip.className = 'shell-skip';
+  skip.href = '#screen';
+  skip.textContent = 'Skip to the screen';
+  skip.addEventListener('click', (e) => {
+    const t = document.getElementById('screen') || document.querySelector('h1');
+    if (!t) return;
+    e.preventDefault();
+    if (!t.hasAttribute('tabindex')) t.tabIndex = -1;
+    t.focus();
+  });
+  body.insertBefore(skip, body.firstChild);
+  function markScreen() { // the skip link's target: the page's <h1>, unless the page names its own #screen
+    const h1 = document.querySelector('h1');
+    if (h1 && !document.getElementById('screen') && !h1.id) h1.id = 'screen';
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', markScreen); else markScreen();
+
   const phone = () => window.matchMedia('(max-width: 860px)').matches;
   try { if (localStorage.getItem(KEY) === '1') body.classList.add('shell-collapsed'); } catch (e) { /* private window */ }
+  const expanded = () => open.setAttribute('aria-expanded', String(phone() ? body.classList.contains('shell-drawer') : !body.classList.contains('shell-collapsed')));
   function setCollapsed(c) {
     body.classList.toggle('shell-collapsed', c);
     try { localStorage.setItem(KEY, c ? '1' : '0'); } catch (e) { /* ignore */ }
+    expanded();
     window.dispatchEvent(new Event('resize')); // charts redraw to the new width
   }
-  open.addEventListener('click', () => (phone() ? body.classList.add('shell-drawer') : setCollapsed(false)));
-  nav.querySelector('.shell-hide').addEventListener('click', () => (phone() ? body.classList.remove('shell-drawer') : setCollapsed(true)));
-  scrim.addEventListener('click', () => body.classList.remove('shell-drawer'));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') body.classList.remove('shell-drawer'); });
+  function drawer(on) {
+    const was = body.classList.contains('shell-drawer');
+    body.classList.toggle('shell-drawer', on);
+    expanded();
+    if (on) (nav.querySelector('a[aria-current]') || nav.querySelector('a')).focus();
+    else if (was) open.focus();
+  }
+  expanded();
+  open.addEventListener('click', () => (phone() ? drawer(true) : (setCollapsed(false), nav.querySelector('.shell-hide').focus())));
+  nav.querySelector('.shell-hide').addEventListener('click', () => (phone() ? drawer(false) : (setCollapsed(true), open.focus())));
+  scrim.addEventListener('click', () => drawer(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && body.classList.contains('shell-drawer')) drawer(false); });
+  window.matchMedia('(max-width: 860px)').addEventListener('change', expanded);
 
   // Clickable calculation rows (<tr data-calc>) on any screen: reachable with Tab, opened with Enter or Space (polish 2026-12-18).
   function keyRows(root) {
@@ -85,8 +183,74 @@
     const r = e.target.closest && e.target.closest('tr[data-calc]');
     if (r && e.target === r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); r.click(); }
   });
+  // One table helper (polish r3 2026-12-19): any <table data-sort="name"> gets click-to-sort headers (buttons, aria-sort) and a
+  // header row that stays in view (shell.css). The pick is kept per name, so it survives a screen redrawing the table.
+  // Only for tables of like rows (buildings, zones, units): a step-by-step sheet keeps its order, so it never gets data-sort.
+  const sortPick = {}; // name -> { col, dir: 1 | -1 }
+  function headOf(t) {
+    if (t.tHead && t.tHead.rows.length) return t.tHead.rows[t.tHead.rows.length - 1];
+    const r = t.rows[0];
+    return r && r.cells.length && [...r.cells].every((c) => c.tagName === 'TH') ? r : null;
+  }
+  function sortTable(t) {
+    const head = headOf(t);
+    if (!head || t.tBodies.length !== 1) return;
+    const name = t.dataset.sort;
+    const pick = sortPick[name];
+    [...head.cells].forEach((th, i) => {
+      let b = th.querySelector('button.shell-sort');
+      if (!b) {
+        b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'shell-sort';
+        b.title = 'Sort by this column (click again to reverse)';
+        while (th.firstChild) b.appendChild(th.firstChild);
+        th.appendChild(b);
+        b.addEventListener('click', () => {
+          const p = sortPick[name];
+          sortPick[name] = { col: i, dir: p && p.col === i ? -p.dir : 1 };
+          sortTable(t);
+        });
+      }
+      if (pick && pick.col === i) th.setAttribute('aria-sort', pick.dir > 0 ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort');
+    });
+    if (!pick) return;
+    const tb = t.tBodies[0];
+    const rows = [...tb.rows].filter((r) => r !== head);
+    const order = sortOrder(rows.map((r) => { const c = r.cells[pick.col]; return c ? c.textContent.trim() : ''; }), pick.dir);
+    const vals = order.map((i) => ({ r: rows[i] }));
+    if (vals.every((v, i) => v.r === rows[i])) return; // already in order: touch nothing (no observer loop)
+    for (const v of vals) tb.appendChild(v.r);
+  }
+  function sortTables(root) { (root.querySelectorAll ? root : document).querySelectorAll('table[data-sort]').forEach(sortTable); }
+
   let rowsQueued = false;
-  new MutationObserver(() => { if (!rowsQueued) { rowsQueued = true; requestAnimationFrame(() => { rowsQueued = false; keyRows(document); }); } }).observe(document.documentElement, { childList: true, subtree: true });
+  new MutationObserver(() => { if (!rowsQueued) { rowsQueued = true; requestAnimationFrame(() => { rowsQueued = false; keyRows(document); sortTables(document); }); } }).observe(document.documentElement, { childList: true, subtree: true });
+
+  // One place for "something broke" (polish r3 2026-12-19): before this, an error in a screen's script left a half-drawn
+  // screen and said nothing. Any uncaught error, failed promise or failed file shows one line at the top of the page.
+  // Screens that handle their own failures (Export alerts, scenario workers falling back) are unchanged.
+  let faultEl = null;
+  function fault(what) {
+    if (!faultEl) {
+      faultEl = document.createElement('p');
+      faultEl.className = 'shell-fault';
+      faultEl.setAttribute('role', 'alert');
+      const h1 = document.querySelector('h1');
+      const head = document.querySelector('body > header') || (h1 && h1.parentElement);
+      if (head) head.appendChild(faultEl); else body.appendChild(faultEl);
+    }
+    faultEl.textContent = 'Something on this screen stopped working (' + String(what).slice(0, 160) + '). ' +
+      'The numbers shown may be out of date. Reloading the page usually clears it.';
+    document.body.dataset.fault = '1';
+  }
+  window.addEventListener('error', (e) => {
+    const t = e.target;
+    if (t && t !== window && (t.src || t.href)) { fault('a file did not load: ' + String(t.src || t.href).split('/').pop()); return; }
+    if (/ResizeObserver loop/.test(e.message || '')) return; // harmless browser notice
+    fault(e.message || 'an error');
+  }, true);
+  window.addEventListener('unhandledrejection', (e) => fault((e.reason && e.reason.message) || 'a background step failed'));
 
   // The campus name lives in config.js only (2026-12-18). A page writes a fallback inside <span data-campus-name>,
   // and may give <title data-campus-title="%s ..."> ; with config.js loaded, both take the configured name.
@@ -108,6 +272,26 @@
     const p = document.createElement('p');
     p.className = 'shell-help';
     p.innerHTML = `<a href="help.html?s=${me.help}">Help for this screen</a> · <a href="help.html?s=start">Start here</a>`;
+    if (me.keys) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'shell-share';
+      b.textContent = 'Copy a link to these settings';
+      const said = document.createElement('span');
+      said.className = 'shell-share-said';
+      said.setAttribute('role', 'status');
+      b.addEventListener('click', async () => {
+        let code = '';
+        try { code = packSettings(me.keys, (k) => localStorage.getItem(k)); } catch (e) { /* private window */ }
+        const u = new URL(location.href);
+        u.search = code ? '?set=' + code : '';
+        u.hash = '';
+        try { await navigator.clipboard.writeText(u.href); said.textContent = code ? ' Link copied.' : ' Link copied (these are the default settings).'; } catch (e) {
+          window.prompt('Copy this link:', u.href); // no clipboard (http or an old browser): show it to copy by hand
+        }
+      });
+      p.append(' · ', b, said);
+    }
     if (me.first) {
       p.className += ' shell-first';
       p.innerHTML = '<b>First model.</b> One week, 4 buildings, air-source heat pumps: the simpler model this site started with. ' +
@@ -118,5 +302,5 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', screenNotes); else screenNotes();
 
-  window.CampusShell = { SCREENS, campusName };
+  window.CampusShell = { SCREENS, campusName, fault, sortTables };
 })();

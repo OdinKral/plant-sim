@@ -1,0 +1,2278 @@
+# Forum cases: real, solved HVAC troubleshooting cases from public forums and trade articles (plant-sim).
+# Schema and method: docs/FORUM-CASES.md. Check: python3 tools/forum-cases.py
+# Quotes are verbatim (<= 25 words) and belong to their authors; everything else is our paraphrase. Link always.
+cases:
+- id: fc-boilers-01
+  family: boilers
+  equipment: boiler/steam
+  status: solved
+  symptom_class:
+  - short-cycling
+  symptom: Old gas-fired one-pipe steam boiler cycled on and off constantly, sometimes shutting off before the burners fully
+    lit, with a faint gas smell.
+  checks:
+  - Forum helpers pointed at the burner controls first (igniter, flame sensor, gas valve) and asked for photos of the igniter
+    assembly and control module.
+  - A technician then looked at the whole boiler rather than the flame circuit.
+  wrong_guesses:
+  - Flame sensor, igniter and gas valve were the suspects offered; none was the cause.
+  root_cause: The low-water sensor was clogged with sediment, so the control kept dropping out the burner even though the
+    flame side was fine.
+  fix: Technician drained the system and cleaned the low-water sensor.
+  would_show: A trend of burner run time under a minute with the water level normal, plus the low-water cutoff input dropping
+    in and out (inferred).
+  solved_evidence: Original poster reports the boiler is running fine after the technician's clean-out.
+  sources:
+  - url: https://forum.heatinghelp.com/discussion/179828/steam-boiler-short-cycles-30-seconds-or-less
+    site: HeatingHelp
+    kind: forum
+    date: unknown
+    quote: Drained system and cleaned. Running fine now.
+  belief: 0.4
+  belief_why: Single thread, brief report; a second search hit described the same scaled-probe pattern but I did not read
+    it in full.
+  in_find_the_fault: null
+- id: fc-boilers-02
+  family: boilers
+  equipment: boiler/condensing
+  status: solved
+  symptom_class:
+  - no-heat
+  - trip-lockout
+  symptom: Seven-year-old condensing gas boiler in its second season would not stay lit; blower and pumps ran, the gas valve
+    clicked open and shut three times, no flame.
+  checks:
+  - Replaced the igniter; the old one also measured fine.
+  - Checked grounds, shorts, 120 V and 24 V against the manual's charts.
+  - Suspected gas valve or control board (the board had already been replaced).
+  - Inspected inlet and exhaust, both clean.
+  - Opened the condensate drain and found it fully clogged with a brown powder.
+  wrong_guesses:
+  - Igniter replacement.
+  - Gas valve or control board.
+  - A commenter suggested the flue-gas thermal fuse; the poster never reported that as the cause.
+  root_cause: Clogged condensate trap and drain backed condensate into the heat-exchanger recuperator, blocking airflow so
+    the air-pressure switch stayed open. The flashing pressure LED was the clue.
+  fix: Cleaned the trap and drain, primed the trap with water, and reassembled; the boiler then ran for about 15 hours.
+  would_show: The pressure-switch status or LED during the start sequence, and a condensate drain flow check at the first
+    no-flame lockout (inferred).
+  solved_evidence: Poster accepted the explanation and reported the boiler running after the clean-out; a later poster said
+    theirs would not stay lit after a similar clean, so not universal.
+  sources:
+  - url: https://forum.heatinghelp.com/discussion/comment/1671402
+    site: HeatingHelp
+    kind: forum
+    date: unknown
+    quote: Looking closer at the recuperator design I see how backed up drain could prevent the airflow.
+  belief: 0.45
+  belief_why: One thread with confirmation, but the trap rebuilt with rust-like powder returning and a later non-fix report
+    lower confidence; manufacturer manuals list a plugged trap as an ignition-failure cause (seen in search snippets only).
+  in_find_the_fault: null
+- id: fc-boilers-03
+  family: boilers
+  equipment: boiler/condensing
+  status: solved
+  symptom_class:
+  - trip-lockout
+  - no-heat
+  symptom: Modulating condensing boiler serving radiant floor zones and a hot-water tank kept locking out on flame failure
+    for about a year, leaving no heat or hot water until reset.
+  checks:
+  - Cleaned the flame sensor on repeated calls; it was very dirty each time.
+  - Replaced the flame sensor, restarted, ran a combustion test, and called it fixed.
+  - A second technician went on site and inspected the vent termination.
+  wrong_guesses:
+  - Suspected the boiler itself, but dozens of the same model ran fine.
+  - Assumed the vent termination was still as installed by the manufacturer's spec, so it was not checked at first.
+  - Cleaning and replacing the flame sensor only gave temporary relief.
+  root_cause: A roofer had earlier replaced the concentric vent termination with a different arrangement, allowing flue gas
+    to recirculate into the intake under some conditions; that fouled the flame sensor and heat exchanger. Combustion looked
+    fine at high fire and went wrong only as the unit slowed near setpoint.
+  fix: Installed the correct concentric termination kit, cleaned and vacuumed the heat exchanger, replaced the sensor, and
+    ran combustion analysis.
+  would_show: Combustion readings taken at low fire as well as high fire, and a visual check of the vent termination against
+    the manual (inferred).
+  solved_evidence: Columnist reports the system running well since the fix, about six weeks before publication.
+  sources:
+  - url: https://www.phcppros.com/articles/305-the-case-of-the-missing-chimney-cap
+    site: Plumbing & Mechanical (PHCP Pros)
+    kind: trade
+    date: 2014-09-09
+    quote: replaced the roofer's work with the correct termination
+  belief: 0.55
+  belief_why: Trade column by the technician with a clear mechanism; single source, short follow-up period.
+  in_find_the_fault: null
+- id: fc-boilers-04
+  family: boilers
+  equipment: boiler/steam
+  status: solved
+  symptom_class:
+  - pressure
+  - high-energy
+  symptom: One-pipe steam boiler stopped cycling off on its pressure control; the pressure gauge climbed past the old 2-3
+    psi cut-out.
+  checks:
+  - A technician tried clearing the pigtail with compressed CO2; no change.
+  - Owner moved the control's switch by hand and the boiler shut off, so the switch worked.
+  - Commenters advised confirming the control could shut the boiler off and checking the pigtail and control port for blockage.
+  - Removed the control and found no steam or air passing through the pigtail.
+  wrong_guesses:
+  - The pressure gauge was suspected to be the problem.
+  - A bad pressure control was considered but the switch tested fine.
+  - Commenters noted the CO2 blast may have packed the gunk tighter.
+  root_cause: The pigtail and control port were blocked with sediment, so the control could not sense boiler pressure.
+  fix: Cleared the port with a thin flat stainless blade, confirmed steam flowed through the pigtail, and reconnected the
+    control.
+  would_show: A pressure reading rising above the control's cut-out setting without the burner shutting down (inferred); a
+    periodic blow-through test of the pigtail.
+  solved_evidence: Original poster reports the control now works as it should; a separate gauge question remained open.
+  sources:
+  - url: https://forum.heatinghelp.com/discussion/155637/pressuretrol-not-activating-in-a-old-national-radiator-corp-steam-heater
+    site: HeatingHelp
+    kind: forum
+    date: 2015-10
+    quote: So it was obviously blocked.
+  belief: 0.5
+  belief_why: One thread with confirmation; other thread hits in search describe clogged pigtails as a common cause but I
+    did not read them.
+  in_find_the_fault: null
+- id: fc-boilers-05
+  family: boilers
+  equipment: boiler/noncondensing
+  status: solved
+  symptom_class:
+  - short-cycling
+  symptom: Oil-fired boiler with zone valves shut the burner off after under a minute; house would not reach temperature,
+    with 50 to 90 cycles an hour.
+  checks:
+  - Used a meter to find which circuit was opening and narrowed it to the room thermostat.
+  - Replaced the thermostat with another of the same model; no change.
+  - On the service manager's advice, measured the current the zone valve drew with a clamp meter (wire wrapped ten turns).
+  - Compared that current with the thermostat's heat-anticipator setting.
+  wrong_guesses:
+  - Blamed the thermostat itself and swapped it.
+  root_cause: Heat anticipator was set near 0.32 A while the zone valve drew about 0.96 A, so the anticipator overheated and
+    ended each call early.
+  fix: Moved the anticipator setting to about 0.9 A.
+  would_show: Burner run time per cycle and cycles per hour trended against zone calls; measured valve current versus anticipator
+    setting (inferred).
+  solved_evidence: The poster of the anecdote reports the problem went away after the setting change.
+  sources:
+  - url: https://forum.heatinghelp.com/discussion/201529/short-cycling-hydronic-boiler
+    site: HeatingHelp
+    kind: forum
+    date: 2025-06
+    quote: all was good
+  belief: 0.5
+  belief_why: Anecdote with measured numbers inside a thread; a second thread (anticipator reset to default) in search results
+    gives the same pattern.
+  in_find_the_fault: boiler-shortcycle
+- id: fc-boilers-06
+  family: boilers
+  equipment: boiler/condensing
+  status: solved
+  symptom_class:
+  - trip-lockout
+  symptom: Two-year-old condensing boiler locked out on an ignition fault every day or few days; flame signal fell below threshold
+    and it relit only after the flame sensor was cleaned.
+  checks:
+  - Cleaned the heat exchanger, replaced igniter, flame sensor, gaskets, temperature sensors and swirl plate.
+  - Verified vent length, slope and terminations; checked condensate drains.
+  - Combustion within spec at high and low fire; gas pressure and meter confirmed fine.
+  - Added a condensate drain tee in the exhaust; locked out again after about 20 hours.
+  - Manufacturer's technician confirmed venting, exchanger, gas pressure and no flue-gas recirculation.
+  wrong_guesses:
+  - Condensate running back into the combustion chamber.
+  - Insulation touching the sensor (a different brand's fault).
+  - Vent termination recirculation, bad ground or crossed wiring, chemical contamination of combustion air.
+  root_cause: Not stated; manufacturer support had the gas valve adjusted, which moved CO2 toward the low end at low fire
+    and the upper end at high fire (combustion setup, inferred).
+  fix: Gas valve adjustment on manufacturer support's advice.
+  would_show: CO2 and flame-signal readings logged at low and high fire across cold starts (inferred).
+  solved_evidence: Poster reports no lockouts since the adjustment, after several freezing days; short observation, and another
+    owner in the thread still had daily lockouts.
+  sources:
+  - url: https://forum.heatinghelp.com/discussion/comment/1683270/
+    site: HeatingHelp
+    kind: forum
+    date: 2022-02
+    quote: It hasn't locked out since
+  belief: 0.35
+  belief_why: Single thread, short follow-up, cause not identified.
+  in_find_the_fault: null
+- id: fc-boilers-07
+  family: boilers
+  equipment: boiler/condensing
+  status: cause-confirmed
+  symptom_class:
+  - no-heat
+  - trip-lockout
+  symptom: Condensing boiler sparked but would not light, throwing no-flame-on-ignition and gas-valve-relay fault codes, working
+    intermittently.
+  checks:
+  - Tested the rectifier and gas valve coils; both read fine.
+  - Hand-tested the air pressure switch; it worked.
+  - Measured only about 6 V AC at the gas valve connector during ignition, far below 24 V.
+  - Traced the 24 V path through the control board, including the auto-reset high-limit section.
+  - Pressed on the four-wire inlet and outlet temperature sensor housing: boiler fired when pressed and stopped when released.
+  wrong_guesses:
+  - Gas valve and burner were already replaced by a technician; ran briefly then failed again.
+  - A new control board did not help.
+  - Rectifier plug and a gas valve throttle adjustment were suggested, with no result.
+  root_cause: Intermittent connection in the four-wire temperature sensor assembly that carries the auto-reset high-limit
+    circuit in the 24 V feed to the gas valve.
+  fix: Bridged the connector with a temporary harness so the boiler fired; replacement of the sensor assembly was ordered.
+  would_show: A 24 V measurement at the gas valve during ignition, which showed the low reading before any parts were replaced
+    (inferred).
+  solved_evidence: Thread title says solved and the pressed-sensor test reproduced the fault, but the final sensor replacement
+    was not seen as complete on the page I read.
+  sources:
+  - url: https://forum.heatinghelp.com/discussion/200713/lochinvar-wb80-not-lighting-many-new-parts-already-solved/p2
+    site: HeatingHelp
+    kind: forum
+    date: unknown
+    quote: I'll update again. Hopefully I can mark this thread "solved"
+  belief: 0.35
+  belief_why: Fault reproduced by hand, but final confirmation not read; a search hit on a related model blamed poor board-ribbon
+    connections, which only partly corroborates.
+  in_find_the_fault: null
+- id: fc-ahu-01
+  family: ahu
+  equipment: ahu/oa100
+  status: solved
+  symptom_class:
+  - trip-lockout
+  - hunting
+  symptom: A new 100% outdoor-air unit (heat recovery coil, steam heating coil, chilled-water coil, humidifier) tripped its
+    freezestat every time outdoor air fell below about 18 F, and a contractor had to babysit it each cold snap.
+  checks:
+  - Looked at how the freezestat capillary was mounted (bulb touching metal, crossed in an X, tight bends, head inside the
+    unit) and compared it to the installation instructions.
+  - Compared the averaging temperature sensor tied to the bulb (about 44 F at trip) against the trip setpoint (about 38 F).
+  - Suggested checks - trend DAT, OAT and heating valve position, get the sequence of operation, look for air leakage and
+    cold pockets.
+  - Trended the heating valve on 1 to 2 minute intervals and saw it spike open then slam shut just before each trip.
+  - Later, on the first polar-vortex cold snap, watched how long a valve move took to show up at the discharge sensor (5 to
+    10 minutes).
+  wrong_guesses:
+  - Blamed the freezestat installation (mounting, bend radius, head location); several posters judged it was not the cause.
+  - Installer's claim that the facility could not supply enough steam pressure to the coil.
+  - Looked for cold-air stratification or air bypassing the coil.
+  root_cause: The chilled-water coil sat downstream of the steam heating coil with no bypass, so its water volume added a
+    5 to 10 minute lag between a heating-valve move and a change at the discharge sensor. One PID loop (no deadband) served
+    both heating and cooling, so it overdrove the steam valve, saw the air 10 to 15 F too hot, then snapped the valve shut
+    while cold air was still arriving, and the freezestat tripped.
+  fix: Drained the chilled-water coil for the cold season so it no longer acted as a thermal lag; the trips stopped. Follow-up
+    plan was separate tuning for heating and cooling loops with a deadband, proper logic states so PIDs suspend on a freezestat
+    trip, and a face-and-bypass (integral) steam coil.
+  would_show: A fast trend (1 to 2 minute or change-of-value) of heating valve position against discharge and freezestat-side
+    temperature would show the valve overshoot and slam shut before every trip.
+  solved_evidence: Original poster, returning later, reported that after draining the cooling coil the unit no longer tripped.
+  sources:
+  - url: https://www.hvac-talk.com/threads/freeze-stat-tripping-all-the-time.2024381/page-3
+    site: HVAC-Talk
+    kind: forum
+    date: 2016-12
+    quote: drain the cooling coil of water before the next predicted cold snap and amazingly it didn't trip anymore!
+  - url: https://www.achrnews.com/articles/166055-unstable-transitions-in-hvac-operations-humidifier-disable-logic
+    site: ACHR News
+    kind: trade
+    date: unknown
+    quote: Last winter, facility staff notified us of unexplained freezestat trips in certain AHUs.
+  belief: 0.55
+  belief_why: One forum thread with the poster reporting the fix held; trade article describes the same mechanism (slow supply
+    sensor vs fast freezestat) independently.
+  in_find_the_fault: null
+- id: fc-ahu-02
+  family: ahu
+  equipment: ahu/cv
+  status: solved
+  symptom_class:
+  - no-cool
+  - high-energy
+  symptom: An old constant-volume reheat air handler never held space temperature. Chillers had to start in March at about
+    45 F outdoors, extra chilled-water fan coils and a small chiller were added, and the supply air setpoint had to sit near
+    51 F.
+  checks:
+  - Suspected high outdoor-air duct pressure drop in full economizer mode would cut supply airflow, so had a balancer measure
+    supply, return and outdoor airflow at minimum OA and at 100% economizer.
+  - Compared outdoor airflow (18,000 cfm) with supply airflow (22,000 cfm) in economizer mode.
+  - Measured pressure across the return dampers (about 3 in. w.g.) and noted they were 35-year-old pneumatic dampers.
+  - Checked temperature rise across the reheat coils with valves commanded closed.
+  - Calculated and then measured duct temperature gain from the unit to a diffuser.
+  wrong_guesses:
+  - Economizer-mode airflow loss from the long outdoor-air duct (data showed supply flow barely changed).
+  - Leaking reheat valves (no temperature rise across the coils).
+  root_cause: With return dampers commanded fully closed, about 4,000 cfm still leaked through them because of the large pressure
+    difference, so economizer mode mixed in warm return air. A low discharge setpoint was also needed because old, uninsulated
+    duct gained around 9 F between the unit and the diffuser.
+  fix: Added a VFD booster fan in the outdoor-air duct, controlled on duct static just ahead of the unit's OA dampers, so
+    the unit could fully economize; recommended insulating accessible supply duct and replacing dampers (not needed in the
+    end). Chillers could stay off longer and the extra chiller was retired.
+  would_show: Outdoor airflow versus supply airflow in economizer mode (supply minus outdoor should be near zero), and mixed-air
+    temperature against the mix calculated from damper positions (inferred).
+  solved_evidence: Author reports the booster fan let the unit economize fully, chillers ran fewer weeks, the extra chiller
+    was abandoned and the utility sent a rebate check.
+  sources:
+  - url: https://www.achrnews.com/articles/157682-malfuntion-at-the-museum
+    site: ACHR News
+    kind: trade
+    date: unknown
+    quote: even though the return air dampers were commanded fully closed, the fan was drawing 4,000 cfm from the return air
+      plenum.
+  belief: 0.5
+  belief_why: Single trade case study by the investigator, measured data and confirmed outcome, but no second source.
+  in_find_the_fault: null
+- id: fc-ahu-03
+  family: ahu
+  equipment: ahu/vav
+  status: solved
+  symptom_class:
+  - trip-lockout
+  - pressure
+  symptom: A hospital VAV air handler could not stay running in cold weather; it kept tripping its return-air static safety
+    switch.
+  checks:
+  - Construction team reported the repeated return static trips in cold ambient only.
+  - Commissioner asked whether the mixed-air low-limit sequence from the original drawings had been programmed (it had).
+  - Traced the chain - low limit closed the outdoor-air damper, so the supply fan pulled all its air through the return path,
+    return static fell, return fan hit minimum speed, return valves closed, return static tanked.
+  wrong_guesses:
+  - Nothing reported beyond treating it as a return-fan or static switch problem; the freeze-protection logic was the unexpected
+    culprit.
+  root_cause: A mixed-air low limit (outdoor damper closes below 42 F mixed air) had been removed from the design but the
+    controls contractor still had it in the program. In cold weather it shut the outdoor damper, putting the unit in a fully
+    recirculating state where fan control loops fought each other.
+  fix: Removed the mixed-air low-limit sequence from the programming, as the design change had already specified.
+  would_show: Trend of mixed-air temperature, outdoor damper command and return fan speed on a cold day; the damper closing
+    at the low-limit point just before the trip (inferred).
+  solved_evidence: Author states that once the low-limit logic was removed from the program, the issue no longer appeared.
+  sources:
+  - url: https://www.achrnews.com/articles/166992-when-freeze-protection-backfires-inappropriate-mixed-air-low-limits
+    site: ACHR News
+    kind: trade
+    date: unknown
+    quote: Once it was removed from the programming, they did not see the issue anymore.
+  belief: 0.45
+  belief_why: Single trade article by a commissioning engineer, clear cause and fix; no independent second case.
+  in_find_the_fault: null
+- id: fc-ahu-04
+  family: ahu
+  equipment: ahu/vav
+  status: solved
+  symptom_class:
+  - pressure
+  - no-cool
+  symptom: A hospital VAV air handler's supply fan could not reach its duct static setpoint, and later the spaces needing
+    positive pressure were starved of air. The cooling coil also failed to reach supply air setpoint.
+  checks:
+  - Looked at the BAS graphic - return fan at minimum speed while its airflow station read about 1,556 cfm above supply airflow.
+  - Noticed the minimum outdoor-air damper position was 10% and highlighted as an override.
+  - Released the override; the default of 50% set by the balancer came back and static pressure was achieved.
+  - Learned staff had overridden it because the unit could not cool or dehumidify at 50% outdoor air.
+  - Checked the cooling coil entering water temperature.
+  wrong_guesses:
+  - A blamed-on fan problem, since the supply fan simply looked unable to make static (it was being starved of air through
+    nearly shut opposed-blade OA and relief dampers).
+  root_cause: A minimum outdoor-air position override at 10% left the opposed-blade outdoor and relief dampers nearly shut,
+    forcing near-full recirculation that starved the return fan loop. The override existed because the cooling coil was getting
+    50 F water instead of 44 F and could not keep up with the outdoor air load; condensate also backed up in the coil section.
+  fix: Released the override so the damper returned to its balanced 50% minimum, and fixed the chilled-water distribution
+    so the coil received 44 F water.
+  would_show: A highlighted or overridden point in the BAS and the relationship between supply, return and outdoor airflow;
+    coil entering-water temperature trended against design (inferred).
+  solved_evidence: After release the AHU settled, static and VAV airflow requests were met, and with 44 F water it delivered
+    both temperature and airflow.
+  sources:
+  - url: https://www.achrnews.com/articles/166549-the-unintended-death-spiral-lessons-from-an-overridden-minimum-outdoor-air-damper-setting
+    site: ACHR News
+    kind: trade
+    date: unknown
+    quote: As it turned out, the cooling coil was getting 50°F entering water, when it should have been getting 44°F.
+  belief: 0.5
+  belief_why: Detailed trade case study with measured before/after; one source.
+  in_find_the_fault: null
+- id: fc-ahu-05
+  family: ahu
+  equipment: ahu/oa100
+  status: solved
+  symptom_class:
+  - trip-lockout
+  - humidity
+  symptom: Hospital air handlers with preheat coil, economizer and an adiabatic humidifier had unexplained freezestat trips
+    in the dead of winter.
+  checks:
+  - Increased trend frequency on one AHU and waited for the next trip.
+  - Saw the heating valve slam closed and the economizer ramp open just before each trip.
+  - Confirmed the temperature control logic itself was programmed correctly, so looked for a disturbance elsewhere.
+  - Noticed on the live graphic that the humidifier was disabled in winter although it had been running moments earlier, then
+    trended the humidifier and its supply RH setpoint.
+  - Checked humidifier submittals - at full output it could cool the air by more than 20 F.
+  wrong_guesses:
+  - Blaming the heating or economizer control loops, which were programmed correctly.
+  root_cause: Added humidifier disable logic shut the humidifier off whenever return RH rose just above setpoint. The adiabatic
+    humidifier had been chilling the air, so losing it made supply air jump warm, the preheat valve slammed shut and the economizer
+    opened to cold air; the slow downstream supply sensor lagged and the freezestat saw the cold first.
+  fix: Enabled the humidity loops and humidifier on outdoor-air dew point (on below 37 F for 30 minutes, off above 40 F for
+    30 minutes) instead of the return RH toggling.
+  would_show: A fast trend of humidifier demand, supply temperature, heating valve and economizer position; the cyclic humidifier
+    on/off pattern lines up with each freezestat trip.
+  solved_evidence: Article gives the fix as a simple remedy by the commissioning engineer after finding the cyclic pattern;
+    no later relapse is reported.
+  sources:
+  - url: https://www.achrnews.com/articles/166055-unstable-transitions-in-hvac-operations-humidifier-disable-logic
+    site: ACHR News
+    kind: trade
+    date: unknown
+    quote: Last winter, facility staff notified us of unexplained freezestat trips in certain AHUs.
+  belief: 0.45
+  belief_why: Single trade article; mechanism is physically sound and the sequence is well documented.
+  in_find_the_fault: null
+- id: fc-ahu-06
+  family: ahu
+  equipment: ahu/cv
+  status: solved
+  symptom_class:
+  - high-energy
+  - no-cool
+  symptom: A single-stage rooftop unit with a Honeywell-style solid-state economizer logic module had its LED lit all the
+    time, and the compressor ran as soon as Y1 was jumped, even at about 32 F outdoors.
+  checks:
+  - Jumped R to Y1 and watched the compressor start immediately; pulled the outdoor sensor lead and the LED went off but the
+    compressor kept running.
+  - Responders explained the LED only means outdoor air is below the enthalpy setpoint and the fan is running, so it did not
+    by itself prove a fault.
+  - Suggested resistor test rig and cycling the A/B/C/D enthalpy setpoints to prove the sensor and module.
+  - Replaced the logic module and outdoor sensor.
+  - Went through the wiring diagram thoroughly.
+  wrong_guesses:
+  - Bad outdoor air sensor (replaced, no change).
+  - Bad enthalpy logic module (replaced, no change).
+  root_cause: A jumper wire between Y1 and Y2 on the control board forced the compressor circuit on, bypassing the economizer
+    logic. The poster concluded the unit had never free-cooled since installation more than 10 years earlier.
+  fix: Found and removed the Y1 to Y2 jumper path in the wiring (after new module and sensor made no difference).
+  would_show: Checking for stray jumpers and the wiring diagram first, then 24 V at the compressor contactor with the economizer
+    module de-energised (inferred).
+  solved_evidence: Original poster reported finding the jump on the board after the parts swap did not help.
+  sources:
+  - url: https://www.hvac-talk.com/threads/rooftop-economizer-problem.95428/
+    site: HVAC-Talk
+    kind: forum
+    date: 2006-02-14
+    quote: found a jump between Y1 and Y2 in the control board.
+  belief: 0.35
+  belief_why: One older forum thread, poster-reported cause and no confirmation the fix held.
+  in_find_the_fault: null
+- id: fc-ahu-07
+  family: ahu
+  equipment: ahu/vav
+  status: solved-peer
+  symptom_class:
+  - no-cool
+  - low-flow
+  symptom: A chilled-water air handler would not cool - discharge air stuck near 61 to 73 F versus a 55 to 66 F setpoint with
+    the cooling valve commanded fully open, supply fan at full speed and VAV boxes wide open.
+  checks:
+  - Confirmed valve actuators were moving and the coil felt cold.
+  - Posters asked whether valves were physically (not just on screen) open or closed, whether the hot-water valve was leaking
+    by, and whether the coil was air-bound.
+  - Blew down the wye strainer with pressure and temperature gauges across it; no change in pressure or temperature.
+  - Shut off chilled water and took the strainer apart.
+  wrong_guesses:
+  - Blowing down the strainer in service (did not clear the debris).
+  - Possible glycol jelling, an air-bound coil, a leaking reheat valve and open outside-air dampers were all offered in the
+    thread.
+  root_cause: The chilled-water wye strainer was plugged with lint-like debris (a rag left in the piping during construction),
+    choking flow to the coil.
+  fix: Pulled and hand-cleaned the strainer, bled air from the line and restored chilled water; discharge air then dropped
+    quickly and beat setpoint.
+  would_show: Pressure drop across the strainer, and coil water delta-T that is too wide at full valve (inferred).
+  solved_evidence: Poster of the strainer anecdote reports discharge temperature falling past setpoint after cleaning. The
+    original poster never reported back.
+  sources:
+  - url: https://hvac-talk.com/vbb/threads/115268-Air-handler-not-cooling
+    site: HVAC-Talk
+    kind: forum
+    date: 2006-09-09
+    quote: Found lint-like material all over strainer.
+  belief: 0.35
+  belief_why: A single forum reply describing a similar case with its own confirmed fix; the original poster's own unit stayed
+    unresolved in the thread.
+  in_find_the_fault: null
+- id: fc-ahu-08
+  family: ahu
+  equipment: ahu/vav
+  status: solved
+  symptom_class:
+  - trip-lockout
+  - pressure
+  symptom: During functional testing of a new hospital VAV air handler, disabling the economizer made the return fan trip
+    on a VFD alarm while the supply fan ran near full speed.
+  checks:
+  - Set up people at each VFD and the min outdoor-air damper, plus a controls tech watching live BAS values, because network
+    lag hid what was happening.
+  - Re-ran the test and watched the relief damper close, return damper go fully open and the outdoor damper close.
+  - Compared the outdoor, supply and return airflow stations against each other (they did not satisfy conservation of mass).
+  - Saw a separate unit with the same sequence whose min-OA damper went fully open but could not reach its airflow setpoint.
+  wrong_guesses:
+  - Early guess was a VFD hardware fault; the real cause was control interaction through the measurements.
+  root_cause: The three airflow stations disagreed (at least one read far from true), so the min outdoor-air loop kept closing
+    its damper, forcing the supply fan to pull return air and the return fan to slow to minimum; the unit ended up in near-full
+    recirculation with no guardrails in the sequence.
+  fix: Changed the sequence to modulate the min OA damper then the return damper in series, added adjustable low limits on
+    both (for example 75% and 60%), and took the lesser of the min-OA and economizer commands for the return damper.
+  would_show: Cross-checking supply minus return against outdoor airflow, and trending damper positions and fan speeds when
+    switching economizer on and off (inferred).
+  solved_evidence: Article states the proposed sequence changes were accepted and proved viable.
+  sources:
+  - url: https://www.achrnews.com/articles/166717-losing-control-guardrails-against-uncoordinated-airflow-sensors
+    site: ACHR News
+    kind: trade
+    date: unknown
+    quote: In this scenario, at least one sensor must have been reading far from the true value.
+  belief: 0.45
+  belief_why: Trade case study (same author series as fc-ahu-03/04) with a design fix; no independent second source.
+  in_find_the_fault: null
+- id: fc-ahu-09
+  family: ahu
+  equipment: ahu/cv
+  status: cause-confirmed
+  symptom_class:
+  - leak-water
+  - trip-lockout
+  symptom: A school air handler replaced the previous year with a new chilled-water coil in the mixing box froze and burst
+    in January while the heating coil was fine and the freezestat never tripped.
+  checks:
+  - Mapped airflow order - outdoor damper, then chilled-water coil, then heating coil, then the freezestat.
+  - Responders asked how cold it gets and whether a mixed-air low limit and mixing existed.
+  - Suggested a stratification survey on a cold morning (readings across the coil face).
+  wrong_guesses:
+  - Engineer's instruction to slow the outdoor damper opening on start-up (poster doubted it would help).
+  - Relying on the freezestat downstream of the heating coil to protect the cooling coil.
+  root_cause: The chilled-water coil (no glycol) sat upstream of the heating coil, directly behind the outdoor-air damper,
+    so nothing protected it from freezing air; the freezestat was downstream of both coils and the mixed-air sensor only averages.
+  fix: Consensus fixes in the thread - drain the chilled-water coil for winter, add glycol, add preheat or swap coil order,
+    add mixed-air low limits with reset, run pumps and boiler for freeze protection when cold. No single fix was confirmed
+    applied by the original poster.
+  would_show: Mixed-air and coil-face temperature survey on a cold day, plus a freezestat or averaging sensor located at the
+    cooling coil inlet (inferred).
+  solved_evidence: Cause is agreed by many posters (cooling coil ahead of heat without protection); the original poster did
+    not report the final fix, so treat as cause-confirmed only.
+  sources:
+  - url: https://www.hvac-talk.com/threads/ahu-frozen-cooling-coil-bad-design-or-automation-issue.2236754/
+    site: HVAC-Talk
+    kind: forum
+    date: 2022-02-24
+    quote: Cooling coil needs to be drained at the start of the cold season. Standard practice in cold climates.
+  belief: 0.35
+  belief_why: One forum thread with broad agreement on the cause but no reported-back fix.
+  in_find_the_fault: null
+- id: fc-vav-01
+  family: vav
+  equipment: vav/cooling-only
+  status: solved
+  symptom_class:
+  - low-flow
+  - sensor-wrong
+  symptom: New school with cold-air (low-temperature) supply had several rooms short of airflow at test-and-balance. Designer,
+    controls and balancing contractors all blamed undersized fans and static-pressure calcs.
+  checks:
+  - Several meetings arguing the fan and duct design was undersized
+  - Maintenance staff opened the controls software and looked at the inlet-area factor of some VAV terminals
+  wrong_guesses:
+  - Larger supply fan motors were proposed to fix the "low airflow"
+  - Design error in static-pressure calculations
+  root_cause: The inlet diameter had been typed into the controller where the inlet area belongs, so the velocity-based airflow
+    calculation read false and the dampers throttled closed to satisfy a wrong reading.
+  fix: Corrected the inlet-area factor in every affected terminal; the system then ran as designed.
+  would_show: Compare the controller's reported cfm with a flow-hood reading on one box at max flow; a large constant ratio
+    points at a configuration constant, not the fan (inferred).
+  solved_evidence: Author states that once all area factors were entered correctly the system operated as designed.
+  sources:
+  - url: https://www.hpac.com/iaq-amp-ventilation/three-stooges
+    site: HPAC
+    kind: trade
+    date: unknown
+    quote: It turned out that the inlet diameter, not the area, had been input, so the VAV terminals had false readings and
+      were closing
+  - url: https://hvac-talk.com/vbb/threads/1019721-VAV-airflow-duct-turbulence-issue
+    site: HVAC-Talk
+    kind: forum
+    date: 2012-02
+    quote: It was listed in square feet and was supposed to be square meters (K factor).
+  belief: 0.6
+  belief_why: Published trade war story with confirmed fix, plus an independent forum report of the same kind of wrong box-size
+    constant.
+  in_find_the_fault: null
+- id: fc-vav-02
+  family: vav
+  equipment: vav/reheat-hw
+  status: solved
+  symptom_class:
+  - no-heat
+  - high-energy
+  symptom: Office area with pneumatic VAV hot-water reheat boxes ran slightly cool in the mornings before staff arrived; discharge
+    air from a box at full heat was only about 64-65 F.
+  checks:
+  - Facility engineer had just re-set min/max airflows on the volume regulators and they matched the box tags
+  - Discharge temperature at a box measured low
+  - Heating valve commanded to full heat and confirmed fully open
+  - Considered a restricted y-strainer, then checked coil inlet water temperature
+  - Followed the loop back to the mechanical room steam heat exchanger valve
+  wrong_guesses:
+  - Control valve not fully commanded
+  - Restricted y-strainer on the coil
+  - Airflow settings (they were correct)
+  root_cause: The heating-water supply setpoint had been lowered to about 90 F for energy savings (design was about 180 F),
+    so open valves still could not heat the air.
+  fix: Raise the heating-water setpoint (recommended about 140 F as a starting point) and adjust while watching zone temperatures.
+  would_show: Trending coil entering water temperature next to valve position would show a fully open valve with cool water
+    (inferred).
+  solved_evidence: Author reports the cause was found at the exchanger setpoint and gives the corrective setting; no later
+    follow-up on comfort.
+  sources:
+  - url: https://www.nebb.org/blog/war-stories-healthcare-facilities-diagnostics/
+    site: NEBB
+    kind: trade
+    date: 2023-09
+    quote: We saw that the inlet water temperature was only 90 degrees Fahrenheit.
+  belief: 0.4
+  belief_why: Single first-person trade story; clear cause and fix but no independent corroboration read.
+  in_find_the_fault: null
+- id: fc-vav-03
+  family: vav
+  equipment: vav/reheat-elec
+  status: solved
+  symptom_class:
+  - no-heat
+  - trip-lockout
+  symptom: On a large project (hundreds of VAV boxes fed from a common header), electric reheat did not reliably enable on
+    boxes near the header, where the damper ran only 15-20 percent open.
+  checks:
+  - Found the airflow safety switch needs about 0.05 in. w.c. to close, with tolerance up to 0.07
+  - Noticed the switch sensing tube sat after the damper, in line with the damper shaft, on the low-pressure side
+  - Related the unreliable closing to how far the damper was throttled
+  - Contacted manufacturer and design engineer with the data
+  wrong_guesses: []
+  root_cause: The switch's sensing tube location after a mostly closed damper gave too little pressure to close the switch
+    even with enough airflow across the heater.
+  fix: Tee the switch into the box's airflow-measuring flow cross and use its differential pressure; on a few low-inlet-velocity
+    boxes raise minimum airflow until the switch holds. A tube placed directly in the airstream was also shown as a more reliable
+    location.
+  would_show: Measure switch differential at minimum heating cfm with the damper throttled; a reading near or below 0.05 in.
+    w.c. predicts the nuisance lockouts (inferred).
+  solved_evidence: Manufacturer applied the flow-cross tee to all problem boxes and the author calls it a much more reliable
+    method.
+  sources:
+  - url: https://www.achrnews.com/articles/154116-design-review-where-to-locate-flow-safety-switches-for-electric-heating-coils
+    site: ACHR News
+    kind: trade
+    date: 2024-02
+    quote: use the differential pressure to verify airflow for the pressure switch
+  - url: https://www.hvac-talk.com/threads/1699111
+    site: HVAC-Talk
+    kind: forum
+    date: 2015-02
+    quote: I adjusted the minimum cfm higher. 400cfm for the 4kw heater.
+  belief: 0.65
+  belief_why: Trade write-up with a manufacturer-agreed fix, and a forum thread where raising minimum cfm was the tech's response
+    on a similar box (that thread's outcome not confirmed).
+  in_find_the_fault: null
+- id: fc-vav-04
+  family: vav
+  equipment: vav/reheat-hw
+  status: solved-peer
+  symptom_class:
+  - high-energy
+  - hunting
+  symptom: Floating reheat-valve actuators on hot-water VAV boxes kept failing within two or three years; they could no longer
+    drive the valve fully closed, so reheat leaked.
+  checks:
+  - Pulled failed actuators apart and looked at the gear train
+  - Compared the controller's configured drive time with the actuator's stroke time
+  - Another tech found a replacement that ran continuously and traced it to wiring and configuration
+  wrong_guesses:
+  - A replacement actuator that would not close was first thought to lack torque (it would not close in hand either; wiring
+    was at fault)
+  root_cause: Actuators without end-of-stroke cutout keep driving after the valve stops; gears slip at the end of the stroke
+    and the teeth wear. Controller drive time (default 150 s) exceeded the actuator's 125 s stroke, adding wear every cycle.
+  fix: Set the controller drive time to match the actuator; consider actuators with a time-out feature (one shop switched
+    brands). Check wiring so 24 V is not held on open or close.
+  would_show: Actuator end-of-stroke feedback or a hand check showing the valve not fully seated while commanded 0 percent;
+    a long drive time versus stroke time in the controller config (inferred).
+  solved_evidence: Responder reports their shop made the changes and their trials were going well; original poster did not
+    report back.
+  sources:
+  - url: https://hvac-talk.com/vbb/threads/216742-High-failure-rate-of-reheat-valve-actuators
+    site: HVAC-Talk
+    kind: forum
+    date: 2009-02
+    quote: the actuator drives to the end of the valve stroke, then the gears start to slip
+  belief: 0.4
+  belief_why: Detailed mechanism from experienced responder with a second tech's matching experience, but no confirmation
+    from the original poster.
+  in_find_the_fault: htg-valve-open
+- id: fc-vav-05
+  family: vav
+  equipment: vav/reheat-elec
+  status: solved-peer
+  symptom_class:
+  - no-heat
+  symptom: A building with 26 fan-powered electric-heat boxes on one VAV air handler had no heat anywhere at 26 F outdoor
+    temperature; boxes showed heating mode and a call for heat.
+  checks:
+  - Verified heating mode, enough duct static, and nothing locking out heat in the BCU
+  - Replies: breakers, filters, occupied schedule, outdoor-lockout setpoint, series versus parallel fan logic
+  - A reader with the same pattern on one air handler looked for what the boxes had in common
+  wrong_guesses:
+  - Filters, breakers and occupied schedule (all checked or suggested without finding it)
+  root_cause: From the matching case shared in the thread, the air handler supply-air temperature sensor had a poor connection
+    and falsely read about 89-90 F for minutes at a time, so box controllers disabled reheat. The original poster's own cause
+    was never reported.
+  fix: Repair the supply-air sensor connection; the reheats then came on and the spaces reached setpoint.
+  would_show: Trend air handler supply-air temperature; spikes to near space temperature while the cooling valve is 100 percent
+    open flag a bad sensor (inferred).
+  solved_evidence: The contributor with the matching building reports the repair fixed it; the original poster did not follow
+    up.
+  sources:
+  - url: https://www.hvac-talk.com/threads/trane-fan-powered-vav-box-with-electric-heat-not-heating.1660761/
+    site: HVAC-Talk
+    kind: forum
+    date: 2014-11
+    quote: When I repaired the sensor connection, the VAV reheats all came on and warmed the spaces to setpoint.
+  belief: 0.35
+  belief_why: One thread; fix is from a similar building, not the original poster.
+  in_find_the_fault: null
+- id: fc-vav-06
+  family: vav
+  equipment: vav/fan-powered-series
+  status: solved
+  symptom_class:
+  - no-cool
+  - high-energy
+  symptom: Series fan-powered box delivered 70 F supply air while the rooftop unit supplied 56 F primary air; the fan was
+    pulling too much warm plenum air and mixing it in.
+  checks:
+  - Put the box at max cooling cfm
+  - Held a piece of cardboard or copy paper over the secondary-air (plenum) inlet to see if it pulls in or pushes out
+  - Turned down the box fan-speed controller until the box was neutral
+  - If speed could not go lower and the box still pulled in, raised primary max cfm
+  wrong_guesses: []
+  root_cause: Fan speed set too high relative to primary flow, so the secondary-air path dominated and the box was not pressure-neutral.
+  fix: Set fan speed so the plenum inlet is neutral at max cooling cfm; for electric heat keep fan airflow near 60-70 cfm
+    per kW with the primary damper closed, then trim primary minimum to reach the desired discharge temperature.
+  would_show: Mixed discharge air temperature much warmer than primary air in cooling, plus the paper test at the secondary
+    inlet (inferred).
+  solved_evidence: Original poster says the paper method worked, but found it sensitive; an experienced balancer gave the
+    setting rules.
+  sources:
+  - url: https://www.hvac-talk.com/threads/series-fan-powered-vav-box-secondary-airflow-adjustment.2047411/
+    site: HVAC-Talk
+    kind: forum
+    date: 2017-02
+    quote: The fan airflow of 70 CFM per KW with the primary damper closed is the minimum airflow required for electric heat.
+  - url: https://www.hvac-talk.com/threads/series-fan-powered-vav-box-secondary-airflow-adjustment.2047411/
+    site: HVAC-Talk
+    kind: forum
+    date: 2017-02
+    quote: I used this method and found it to be successful
+  belief: 0.4
+  belief_why: One thread with consistent method from a balancer and the poster's own success report.
+  in_find_the_fault: null
+- id: fc-vav-07
+  family: vav
+  equipment: vav/cooling-only
+  status: solved-peer
+  symptom_class:
+  - hunting
+  - low-flow
+  symptom: One new VAV with a stand-alone controller had airflow swinging between 0 and 200 cfm with very little damper movement,
+    with minimum set low (15 percent, 75 cfm).
+  checks:
+  - Raised the cfm setpoint to reduce swings
+  - Asked inlet size and min/max cfm; suspected oversized box
+  - Put all other VAV dampers, the AHU fan VFD and its dampers in manual so nothing else moves, then set a low typical setpoint
+  - Checked straight duct length ahead of the flow pickup and first-on-trunk position
+  - Checked pickup tubing and high/low connections; suggested filter and PID loop tuning
+  wrong_guesses:
+  - Oversized box
+  - Damper-percent to cfm linearity (one reply miscalculated and retracted)
+  root_cause: Turbulent flow at the pickup from very short or twisted inlet ductwork gives a noisy signal; a reader also had
+    the same symptom when a replacement controller held the inlet area in the wrong units (square feet instead of square meters).
+  fix: Isolate by freezing the rest of the system; allow roughly two duct diameters of straight inlet (some say up to five);
+    filter the airflow input and widen the loop (cooling proportional band 10 degrees, integration 300); verify the box size
+    and units.
+  would_show: With every other actuator held in manual, a still-fluctuating signal confirms the inlet ductwork; a steady wrong
+    constant ratio to a hood points at box-size or K-factor entry (inferred).
+  solved_evidence: Replies give cause and fix; the poster did not confirm. One participant confirms the unit mix-up cured
+    an identical symptom on their box.
+  sources:
+  - url: https://hvac-talk.com/vbb/threads/1019721-VAV-airflow-duct-turbulence-issue
+    site: HVAC-Talk
+    kind: forum
+    date: 2012-02
+    quote: you should have something like 2 diameters length of straight duct leading into the box
+  - url: https://hvac-talk.com/vbb/threads/1019721-VAV-airflow-duct-turbulence-issue
+    site: HVAC-Talk
+    kind: forum
+    date: 2012-02
+    quote: Usually have problems on VAV boxes with less that 5 duct diameters between the trunk and the VAV flow pickups.
+  belief: 0.35
+  belief_why: One thread with several consistent responders; outcome for the poster unreported.
+  in_find_the_fault: null
+- id: fc-heatpump-01
+  family: heatpump
+  equipment: heatpump/ground
+  status: solved
+  symptom_class:
+  - trip-lockout
+  - low-flow
+  symptom: 'Ten-year-old ground-source unit (3 short vertical loops) kept locking out the compressor on low entering water
+    temperature in winter and fell back to electric strips; the leaving-water pipe frosted and bills spiked.
+
+    '
+  checks:
+  - Refrigerant charge checked and topped up twice by two different companies (leaks at Schrader cores tightened).
+  - Water temperature split across the unit measured (about 42 in / 26 out) and judged to mean low flow.
+  - Loop pressure found low and topped off; circulator found barely moving water.
+  - Circulator replaced and a small expansion tank added; entering/leaving water read 45/39 and supply air 20 F over return.
+  - Unit still tripped within about 30 min; switching to cooling for a while thawed the exchanger, then heat tripped again.
+  - Owner took a loop fluid sample and left it in 25 F air overnight; it turned to slush.
+  - Loop flushed (fluid came out brown) and refilled with about 25 percent methanol.
+  wrong_guesses:
+  - Low refrigerant charge (added charge, no lasting change).
+  - Undersized circulator / need for a new flow controller (quoted, then circulator swapped, still tripped).
+  - Lowering the thermostat setpoint to keep the compressor from locking out.
+  - A shop test had told the owner the fluid was good to about 15 F; the owner's overnight sample disproved that.
+  root_cause: 'Antifreeze concentration far too low (and the old fluid was dirty); the loop water went to slush in the coaxial
+    heat exchanger near 28 F, the unit saw low flow and locked out.
+
+    '
+  fix: Flush the loop and refill with about 25 percent methanol solution.
+  would_show: '(inferred) Entering water temperature trending down to the low 30s on cold nights with flow switch/low-temp
+    trips, plus a freeze-point test of the loop fluid at commissioning and each autumn.
+
+    '
+  solved_evidence: 'Owner reported the loop flush and 25 percent mix and said he could heat the house to 70 again; he still
+    described himself as cautiously optimistic and another poster called it a nice fix.
+
+    '
+  sources:
+  - url: https://www.hvac-talk.com/threads/1489871
+    site: HVAC-Talk
+    kind: forum
+    date: 2014-02
+    quote: its becomes slushy in the coaxial coil at around 28 degrees, causing the system to lock out do to low flow
+  - url: https://www.achrnews.com/articles/135799-geothermal-service-is-simple-and-straightforward
+    site: ACHR News
+    kind: trade
+    date: unknown
+    quote: If the water flow is too low, it can trip the high- or low-pressure freezestat switches.
+  belief: 0.5
+  belief_why: One detailed thread with a reported fix, plus a trade article that matches the low-flow trip mechanism.
+  in_find_the_fault: null
+- id: fc-heatpump-02
+  family: heatpump
+  equipment: heatpump/ground
+  status: solved
+  symptom_class:
+  - trip-lockout
+  - no-heat
+  symptom: 'New ground-source unit with a shallow horizontal loop locked out on low pressure on the coldest mornings (loop
+    fluid around 30 F), handed the house to the strips, and stayed locked out after the weather warmed until power was cycled.
+
+    '
+  checks:
+  - Owner asked how the lockout board resets; thermostat off for 10 minutes did not clear it.
+  - Confirmed it was loop-temperature related, not outdoor-air related (ground field ran roughly 52 to 25 F).
+  - One of two loop pumps was shut off to cut flow and raise the water temperature drop.
+  - Low-pressure cutoff switch rating read and compared with the loop conditions.
+  - Lockout board behavior worked out empirically from the LED (flashing in the switch band, solid after trip).
+  wrong_guesses:
+  - Resetting by turning the call off at the thermostat for ten minutes (did not clear the latched fault).
+  - Running one loop pump instead of two (gained only about 3 degrees).
+  root_cause: 'A low-pressure cutoff switch rated 70/100 psi was too high for a cold northern loop; refrigerant pressure in
+    heat fell below it on cold loop days and latched the board.
+
+    '
+  fix: 'Swapped to a 25/80 psi low cutoff switch; added a second heat strip block to cover single-digit nights. Board still
+    needs a power reset after a true trip.
+
+    '
+  would_show: '(inferred) Suction pressure and loop entering water temperature logged against the switch cutoff on a cold
+    morning; the LED flashing band showing the unit running near the trip point.
+
+    '
+  solved_evidence: 'Poster reported it locked out only once since the switch swap and that things were much better, and called
+    it a working system two months on.
+
+    '
+  sources:
+  - url: https://hvac-talk.com/vbb/threads/1696861-Geocool-geothermal-5-ton-question
+    site: HVAC-Talk
+    kind: forum
+    date: 2015-03
+    quote: it locked out once since we swapped the low pressure cutoff switch. Much better now.
+  belief: 0.35
+  belief_why: Single thread, owner-reported outcome; mechanism (switch set point vs. cold loop) is plausible and consistent
+    with the poster's own findings.
+  in_find_the_fault: null
+- id: fc-heatpump-03
+  family: heatpump
+  equipment: heatpump/ground
+  status: solved
+  symptom_class:
+  - trip-lockout
+  - low-flow
+  symptom: 'A house with four ground-source water-to-air units on shared loop pumps never held setpoint; units randomly faulted
+    on low flow and pressure codes and some calls for heat or cool did nothing.
+
+    '
+  checks:
+  - Sizing, loop field and ductwork reviewed and found adequate.
+  - Control wiring tested; reversing-valve control voltage fluctuated (24 V, 0 V, 12 V) because wire staples had crushed conductors.
+  - Temporary thermostat wires run to prove the wiring theory; modes then held.
+  - Each unit checked for water and air flow, then charge; three of four were low and leaks were found at connections and
+    one coil.
+  - Pressure switches replaced; two units also needed control boards; one unit's expansion valve replaced.
+  - Faults still tied to flow switches although the circulators could supply enough flow for all units together.
+  - Start-up of different unit combinations observed; flow switches temporarily jumped to test.
+  wrong_guesses:
+  - Replace the whole system (homeowner's wish); sizing and design were actually fine.
+  - Refrigerant charge and pressure switches alone (fixed some pressure codes, not the flow faults).
+  root_cause: 'Layered causes: damaged thermostat conductors, factory-sealed circuits that leaked or had bad switches and
+    boards, and a timing interaction in which the pressure-sensing circulator ramped up only after a slow-opening motorized
+    valve dropped system pressure, so the unit''s flow switch saw low flow at startup and faulted.
+
+    '
+  fix: 'Used spare conductors for control wiring, repaired leaks and recharged, replaced switches/boards/TXV, and added a
+    time delay on each unit''s flow switch to give the loop a grace period to ramp up.
+
+    '
+  would_show: '(inferred) A trend of flow-switch state and circulator speed against valve end-switch at unit start; faults
+    that appear only with certain combinations of units starting.
+
+    '
+  solved_evidence: Author says the F-codes and intermittent operation were resolved and the homeowner was happy.
+  sources:
+  - url: https://contractormag.com/hydronics/article/55249283/geothermal-rescue-owner-plagued-by-intermittent-inconsistent-operation
+    site: Contracting Business
+    kind: trade
+    date: unknown
+    quote: we installed time delays on the flow switches at each heat pump.
+  - url: https://www.achrnews.com/articles/135799-geothermal-service-is-simple-and-straightforward
+    site: ACHR News
+    kind: trade
+    date: unknown
+    quote: If the water flow is too low, it can trip the high- or low-pressure freezestat switches.
+  belief: 0.55
+  belief_why: Detailed first-hand trade write-up with the fix reported; the flow-switch mechanism is corroborated generally
+    by a manufacturer quote in a trade article.
+  in_find_the_fault: null
+- id: fc-heatpump-04
+  family: heatpump
+  equipment: heatpump/ground
+  status: cause-confirmed
+  symptom_class:
+  - no-cool
+  - low-flow
+  symptom: 'Open-loop (well water) ground-source unit blasted cold air for five to ten minutes after start, then drifted to
+    only mildly cool; the water coil had not been flushed in about a decade.
+
+    '
+  checks:
+  - Leaks fixed and both stages brought to proper pressure; thermostat confirmed working; backup heat disabled so it could
+    not run by accident.
+  - Other variables eliminated except the water-side heat exchanger.
+  - Owner piped hoses, bucket and pump to the unit and back-flushed a sample.
+  - First flush water came out red and full of iron and rust.
+  - Others advised acid-based descaling (oxalic or citric) with copper-safe products, with repeated plain-water flushes before
+    and after.
+  wrong_guesses: []
+  root_cause: 'Iron/rust and mineral fouling of the water-side heat exchanger and valves from untreated well water, which
+    cut flow and heat rejection after the first minutes of operation.
+
+    '
+  fix: 'Back-flush, then circulate a descaling solution (oxalic/citric type) and back-flush with plain water again; service
+    the flow-control valves if debris lodges. Repeat on a schedule suited to the water.
+
+    '
+  would_show: '(inferred) Water-side pressure drop and entering/leaving water delta-T creeping out of range, with capacity
+    falling after a few minutes of run time.
+
+    '
+  solved_evidence: 'Cause confirmed by the red iron-laden flush water; the outcome of the cleaning was not reported in the
+    part read, so this is a cause-confirmed case, not a closed one.
+
+    '
+  sources:
+  - url: https://boards.straightdope.com/t/getting-closer-to-restoring-full-geothermal-cooling-but-need-help-cleaning-heat-exchanger/585323
+    site: Straight Dope Message Board
+    kind: forum
+    date: unknown
+    quote: A mere test revealed the most vile, red, iron/rust riddled water I’ve seen in a long time.
+  belief: 0.25
+  belief_why: One thread, cause confirmed by a flush sample but no reported result; keep as a teaching pattern, not as proof.
+  in_find_the_fault: null
+- id: fc-heatpump-05
+  family: heatpump
+  equipment: heatpump/vrf
+  status: solved
+  symptom_class:
+  - trip-lockout
+  symptom: 'A multi-zone heat pump (one outdoor unit, two branch boxes, five indoor units) shut the whole system down about
+    once a month with a low-discharge-superheat code while cooling otherwise worked well; only a full power cycle cleared
+    it.
+
+    '
+  checks:
+  - Line lengths and diameters, control wire gauge and type re-checked against the manufacturer's design software.
+  - Refrigerant recovered and charge confirmed correct.
+  - Main outdoor board replaced (fault returned a month later).
+  - Pressure sensors replaced (fault returned a month later).
+  - Second-level support suggested a supply-voltage dip corrupting sensor readings; a one-second data logger was put on the
+    outdoor unit supply.
+  - Logger caught the supply dropping from 245 V to 35 V for half a second when the fault recurred.
+  wrong_guesses:
+  - Wiring or piping design error (all verified fine).
+  - Faulty main PCB (replaced, no change).
+  - Faulty pressure sensors (replaced, no change).
+  root_cause: 'Brief supply-voltage sag collapsed the board''s 5 V sensor supply, so the controller read catastrophically
+    low pressure at that instant and latched the fault.
+
+    '
+  fix: 'Fed the sensor circuit from a separate regulated 5 VDC supply backed by a small UPS (manufacturer would only advise
+    relocating the unit; installer took on the warranty risk).
+
+    '
+  would_show: '(inferred) A fast supply-voltage log on the outdoor unit and sensor-supply voltage trace at the moment of the
+    fault, instead of waiting on monthly recurrences and swapping parts.
+
+    '
+  solved_evidence: Author reports the fault code never came back and the homeowner was finally satisfied.
+  sources:
+  - url: https://contractormag.com/home/article/55259950/heat-pump-rescue-struggle-with-a-crippling-error-code
+    site: Contracting Business
+    kind: trade
+    date: unknown
+    quote: confirmed from the data logger that power had indeed dropped from 245 volts to 35 volts for half a second!
+  belief: 0.5
+  belief_why: One detailed first-hand trade account with a logged measurement and a held fix; no second independent source.
+    Closest genome match is multi-zone/VRF-type.
+  in_find_the_fault: null
+- id: fc-heatpump-06
+  family: heatpump
+  equipment: heatpump/water-loop
+  status: cause-confirmed
+  symptom_class:
+  - trip-lockout
+  - no-heat
+  symptom: 'Water-source heat pumps on a cooling-tower loop kept shutting off in winter and the spaces stayed cold; in a second
+    case a unit froze up and tripped with entering water near 50 F.
+
+    '
+  checks:
+  - Loop water temperature found far below what water-source heat pumps want (second case: 50 F in, 42 F out; suction near
+      30 psig, head about 210).
+  - Water-side delta-T checked; a small delta-T in heating pointed away from low flow and toward cold supply water.
+  - Basin heater run with tower water routed through the basin.
+  - Asked whether the loop had a boiler or other heat source, and whether the unit had a strainer and balancing valve.
+  wrong_guesses:
+  - Adding flow or cleaning strainers (second case: delta-T showed flow was adequate).
+  - Basin heater (it only protects the basin; it kept units on but did not heat the loop enough).
+  - Relying on an internal heat load (an empty building) to keep the loop warm.
+  root_cause: 'Heat pumps in heating mode keep pulling heat out of the loop, and with no boiler or other heat input (or an
+    internal load that is absent) the loop temperature falls below the units'' low-temperature limits.
+
+    '
+  fix: 'Add a boiler (or equivalent heat input) to hold the loop near 65 to 70 F; in the first case the owner decided to install
+    a permanent boiler.
+
+    '
+  would_show: '(inferred) A loop supply-temperature trend against the heat pumps'' minimum entering water temperature, and
+    boiler/tower enable setpoints that never engaged.
+
+    '
+  solved_evidence: 'First poster said a boiler is the fix they will install; the second thread reached a consensus on cold
+    loop water but the poster never confirmed the result.
+
+    '
+  sources:
+  - url: https://hvac-talk.com/vbb/threads/1711321-Water-source-heat-pump-loop-is-too-cold-and-units-shut-down
+    site: HVAC-Talk
+    kind: forum
+    date: 2015-02
+    quote: Most WSHP systems do have a way of adding heat back to the loop, like a boiler.
+  - url: https://hvac-talk.com/vbb/threads/189154-Climate-Master-water-source-hp-freezing-up
+    site: HVAC-Talk
+    kind: forum
+    date: 2008-12
+    quote: There should be a boiler on the loop to maintain at least 65-68 f going into the H.P.
+  belief: 0.4
+  belief_why: Two independent threads agree on the mechanism; neither reports a measured post-fix result.
+  in_find_the_fault: null
+- id: fc-heatpump-07
+  family: heatpump
+  equipment: heatpump/air
+  status: solved
+  symptom_class:
+  - short-cycling
+  - no-heat
+  symptom: 'Three-year-old single-stage heat pump heated fine above about 23 F but below that kicked on for under a minute,
+    paused for the three-minute anti-short-cycle delay, and repeated, never keeping up.
+
+    '
+  checks:
+  - Outdoor coil cleanliness and charge raised as first suspects (coil had been cleaned).
+  - Owner logged temperatures; heat-pump-only run ran two hours with no issue and gave about 80 F supply at 20 F outside.
+  - Heat pump plus auxiliary heat test ran ten minutes fine.
+  - Wired outdoor sensor resistance read about 33 to 36 kohm but jittered while the unit blew cold air across it.
+  - Transformer voltage under load measured about 26.5 V.
+  - Thermostat's compressor-lockout setting (15 F, set by the installer) examined.
+  wrong_guesses:
+  - Defective thermostat (new one suggested).
+  - Low charge tripping the low-pressure switch.
+  - Outdoor low-temperature protection with no hysteresis inside the unit.
+  root_cause: 'The thermostat''s compressor lockout at 15 F was fed by an outdoor sensor whose reading bounced when the compressor
+    ran; it momentarily crossed the lockout value and the thermostat dropped the compressor call at once.
+
+    '
+  fix: Disabled the thermostat's compressor lockout (a better fix is a sensor in a stable spot and a lockout set far lower
+    with delay).
+  would_show: '(inferred) Logging the thermostat''s displayed outdoor temperature at one-second resolution next to compressor
+    on/off; the thermostat edge crossing the lockout while the true air temperature was well above it.
+
+    '
+  solved_evidence: 'Owner reports the system ran continuously after the lockout was disabled; he notes he would be more certain
+    after a colder spell.
+
+    '
+  sources:
+  - url: https://www.diychatroom.com/threads/heat-pump-short-cycling-at-low-outdoor-temperatures.708006/
+    site: DIY Chatroom
+    kind: forum
+    date: 2021-02
+    quote: Once I disabled compressor lockout, the system worked fine, continuously.
+  belief: 0.4
+  belief_why: One thread with a measured root-cause theory and an owner-reported resolution that was not yet tested at lower
+    temperatures.
+  in_find_the_fault: null
+- id: fc-heatpump-08
+  family: heatpump
+  equipment: heatpump/air
+  status: solved-peer
+  symptom_class:
+  - no-heat
+  - trip-lockout
+  symptom: 'Heat pump compressor started, then quit shortly after while the fans kept running; gauges showed no change in
+    pressure when the compressor started; one tech blamed the compressor and another the reversing valve.
+
+    '
+  checks:
+  - Tech A: no temperature difference across the reversing valve and a clicking solenoid, valve not shifting.
+  - Tech B: gauges showed no pressure change when the compressor ran, so called the compressor bad.
+  - Tech C: judged the compressor dead by sound and amp draw and noted kinked duct.
+  - Another poster's later job: after replacing a dead scroll compressor the pressures still did not change, so the valve
+      was checked.
+  - Temperature difference across the reversing valve in heat and cool compared (more than a degree or two points to bypass).
+  wrong_guesses:
+  - Assuming a lack of pressure change always means a failed compressor.
+  - Assuming a stuck valve always shows a pressure split on gauges (a poster notes it can short-loop with no visible split).
+  root_cause: 'In the confirmed field example, a reversing valve stuck so refrigerant looped from the compressor discharge
+    straight back to suction; the compressor overheated and failed, and a new compressor alone could not hold pressure.
+
+    '
+  fix: Replace the stuck reversing valve (and the failed compressor), then recheck pressures and temperatures across the valve.
+  would_show: '(inferred) Suction and discharge line temperature split and pressures right at start-up, plus amp draw; a flat
+    split with a running compressor points at valve bypass or a dead compressor, so check both.
+
+    '
+  solved_evidence: 'A second poster reports their own job, with a replaced valve and problem solved; the original poster''s
+    final outcome was a compressor diagnosis only.
+
+    '
+  sources:
+  - url: https://hvac-talk.com/vbb/threads/159608-Heat-pump-failure-Compressor-or-Reversing-Valve
+    site: HVAC-Talk
+    kind: forum
+    date: 2008-04
+    quote: I replaced the valve and problem now solved.
+  belief: 0.3
+  belief_why: Forum anecdotes only; the solved report is a separate poster's job and the original thread's fault is ambiguous.
+  in_find_the_fault: null
+- id: fc-heatpump-09
+  family: heatpump
+  equipment: heatpump/air
+  status: cause-confirmed
+  symptom_class:
+  - short-cycling
+  - no-cool
+  symptom: 'A residential heat pump in cooling mode ran five or six minutes, dropped out the compressor and condenser fan
+    contactor, waited three minutes, and repeated; the board showed no fault code.
+
+    '
+  checks:
+  - Watched gauges; high- and low-pressure safeties were not the cause.
+  - Bypassed thermostat and indoor unit with a test transformer; the outdoor unit ran continuously (board and sensors fine).
+  - Meter set to min-max across Y and common caught a two-half-cycle (about 1/30 s) loss of the call.
+  - Traced toward the indoor unit and found the evaporator freeze stat opening for a split second at its 55 F point.
+  - Bypassing the freeze stat let the unit run as long as desired.
+  wrong_guesses:
+  - Faulty outdoor circuit board (an LED and an ordinary voltmeter never showed an interruption).
+  - Suspect defrost/pipe sensor or discharge sensor (bench testing found them fine).
+  root_cause: 'The indoor freeze-stat contact glitched open for about 1/30 second at 55 F; that was long enough to cancel
+    the cooling call and restart the compressor''s three-minute time delay.
+
+    '
+  fix: Replace the freeze stat (replacement part on order when the thread ended).
+  would_show: '(inferred) A min-max recording meter on the Y signal at the outdoor unit; the fault was invisible to the LED
+    and a normal meter because the control board''s capacitors masked the interruption.
+
+    '
+  solved_evidence: 'Poster reports the problem found and the repair pending the part, with bypass confirmation that the unit
+    then runs normally.
+
+    '
+  sources:
+  - url: https://www.diychatroom.com/threads/heat-pump-diagnosis-defrost-board-replacement-question.658831/
+    site: DIY Chatroom
+    kind: forum
+    date: 2019-05
+    quote: Investigating toward the indoor unit quickly showed the Freeze Stat on the indoor unit was the bad guy.
+  belief: 0.45
+  belief_why: One thread with a measured cause and a bypass test; the part swap itself was pending.
+  in_find_the_fault: null
+- id: fc-heatpump-10
+  family: heatpump
+  equipment: heatpump/air
+  status: solved
+  symptom_class:
+  - no-heat
+  - high-energy
+  symptom: 'A ductless heat pump outdoor unit serving a living area iced over with about three inches of ice and snow in winter;
+    it ran in AC mode to melt it, then froze again the next morning.
+
+    '
+  checks:
+  - Confirmed the unit has defrost and that it runs a full defrost; AC mode melted the whole coil.
+  - Others suggested charge or a leak, defrost board or sensor failure, and backup heat.
+  - Poster looked for a local moisture source, then noticed a warm, wet blast from a boiler power-vent on the same wall about
+    10 ft away.
+  - Ice returned only after the boiler had run, which was more often once colder weather called for heat in the unheated zones.
+  - Compared with a second identical unit on another wall that did not ice and kept up at very low temperatures.
+  wrong_guesses:
+  - Low refrigerant charge or a leak (not ruled out, but the pattern did not fit).
+  - Defrost board or sensor failure (defrost cleared the ice normally).
+  - Putting a roof over the unit.
+  root_cause: 'Warm, moisture-laden combustion exhaust from a nearby power-vented boiler was pulled through the outdoor coil
+    and froze on it in sub-freezing weather.
+
+    '
+  fix: 'Redirected the exhaust away from the unit, added smart controls so boiler and heat pump do not run together, and planned
+    to relocate the condenser; no icing was reported at 10 to 15 F afterwards.
+
+    '
+  would_show: '(inferred) Correlating icing events with the boiler''s run times, and checking what is blowing across the condenser
+    (exhaust, dryer vent) before touching refrigerant.
+
+    '
+  solved_evidence: 'Poster reports no icing after the change and normal performance at very low temperatures; no technician
+    confirmed it.
+
+    '
+  sources:
+  - url: https://forum.heatinghelp.com/discussion/195386/well-that-isnt-going-to-work-outdoor-unit-iced-over
+    site: HeatingHelp
+    kind: forum
+    date: 2024-01
+    quote: it's dumping a lot of (warm) air and a lot of moisture out right next to it.
+  belief: 0.4
+  belief_why: One thread, owner-diagnosed with a reported lasting result; the mechanism is physically sound.
+  in_find_the_fault: null
+- id: fc-chiller-01
+  family: chiller
+  equipment: chiller/centrifugal
+  status: solved
+  symptom_class:
+  - no-cool
+  - hunting
+  symptom: Old centrifugal runs at full load for 15 to 30 minutes after every start, then the guide vanes slowly close to
+    0 percent and stay there. The chiller does not trip, it just loses its load.
+  checks:
+  - Vane-close oil pressure switch tested, looked fine
+  - Current transformer signal at the control terminals checked
+  - Modulator control box and vane motor replaced
+  - Leaving chilled water sensor checked against spec
+  - Oil sump found black right after an oil service; oil sent for analysis
+  - Possible interference from the plant's external load control considered
+  wrong_guesses:
+  - New modulator box and new vane motor
+  - Suspected bad leaving-water sensor or controller setpoint dead spot (both ruled out)
+  root_cause: Low oil pressure (foaming oil) was making the oil differential switch drive the vanes closed. The black oil
+    after a fresh service hinted at an oil problem.
+  fix: Restore proper oil pressure and oil condition; the vanes then stayed open and the chiller held load.
+  would_show: Trend oil differential pressure and vane position together at start-up; a falling oil dP followed by vane closing
+    (inferred).
+  solved_evidence: Original poster reports back that it was the oil pressure that caused the vanes to close.
+  sources:
+  - url: https://www.hvac-talk.com/threads/442652
+    site: HVAC-Talk
+    kind: forum
+    date: 2010-03
+    quote: If the chiller has low oil pressure (foaming oil) it will drive the vanes closed.
+  belief: 0.45
+  belief_why: Single forum thread; poster confirms outcome but not how oil pressure was restored.
+  in_find_the_fault: null
+- id: fc-chiller-02
+  family: chiller
+  equipment: chiller/screw
+  status: solved
+  symptom_class:
+  - trip-lockout
+  - high-energy
+  symptom: One circuit of an air-cooled screw chiller alarms on high discharge temperature after 20 to 30 minutes of running.
+    The other circuit is fine. Discharge pressure is normal but discharge superheat is very high.
+  checks:
+  - Motor cooling setpoint and solenoid operation
+  - Economizer float valve replaced, charge weighed in
+  - Economizer bubbler tube and liquid level sensor checked
+  - Liquid line strainer cleaned
+  - Discharge temperature sensor verified
+  - Condenser fans, compressor amps, oil separator heater
+  - Control software version confirmed current
+  - Evaporator water flow checked against the flow chart (in range)
+  - Factory engineer finally tested pump-down behavior
+  wrong_guesses:
+  - Replaced economizer float valve
+  - Low evaporator flow (another poster's experience, but flow was in range here)
+  - Suspected sensor or software glitch
+  root_cause: Leaking internal relief valve inside the compressor, so hot gas recirculated and discharge temperature climbed
+    as the compressor loaded.
+  fix: Compressor replacement (no field repair kit existed).
+  would_show: After pump-down the compressor took about 8 minutes to cut off and suction pressure stayed up even with the
+    liquid valve closed; a pump-down timing test shows it (from the thread).
+  solved_evidence: Original poster reports the factory engineer's conclusion and the pump-down test that confirmed it.
+  sources:
+  - url: https://hvac-talk.com/vbb/threads/92510-carrier-30gxn-chiller
+    site: HVAC-Talk
+    kind: forum
+    date: 2006-01
+    quote: Suction pressure once again took forever to drop.
+  belief: 0.5
+  belief_why: Single thread, but the confirming test is described in detail.
+  in_find_the_fault: null
+- id: fc-chiller-03
+  family: chiller
+  equipment: chiller/centrifugal
+  status: solved
+  symptom_class:
+  - trip-lockout
+  - pressure
+  symptom: Low-pressure (R-11) centrifugal with a self-contained purge unit starts purging constantly until the purge faults
+    out on its pump-out timer. Approach and delta T look normal.
+  checks:
+  - Service company changed purge filter core and cleaned screens
+  - Drained refrigerant from the purge vent line
+  - Replaced a purge valve
+  - Owner learned purge operation (refrigeration coil, suction temp 18 F pump-out on / 22 F off)
+  - Examined purge suction-temperature control bulb and capillary
+  wrong_guesses:
+  - Purge filter and screens
+  - A bad purge valve
+  - Large air leak in the chiller (advice to pressurize the barrel before checking the purge)
+  root_cause: The purge's temperature-sensing capillary rubbed against the purge canister and developed a pinhole, so the
+    control misread the purge as full of air and kept calling for pump-out.
+  fix: Replaced the sensing bulb and capillary assembly.
+  would_show: Purge pump-out run-minutes per day, and checking whether purge suction temperature really sits at the pump-out
+    threshold with the chiller in normal condition (inferred).
+  solved_evidence: Original poster reports the pinhole found, part changed and "all is well".
+  sources:
+  - url: https://hvac-talk.com/vbb/threads/87260-chiller-purging
+    site: HVAC-Talk
+    kind: forum
+    date: 2005-10
+    quote: this tube rubbed against the canister and got a pin hole in it
+  belief: 0.45
+  belief_why: Single thread; another responder also traced a purge problem to bad sensors, which supports sensor-side causes.
+  in_find_the_fault: null
+- id: fc-chiller-04
+  family: chiller
+  equipment: chiller/aircooled
+  status: solved
+  symptom_class:
+  - trip-lockout
+  - sensor-wrong
+  symptom: Old air-cooled scroll chiller will not start; it goes through its start checks and locks out on low water temperature
+    and no flow, even though the water is about 112 F and flow is proven.
+  checks:
+  - Leaving water sensor replaced and bench-tested
+  - Flow verified and flow switch jumped
+  - Controller grounding and sensor input resistance discussed
+  - Controller swapped for another
+  - Output relay board replaced
+  - Diagnostic indicator lights re-read against the manual
+  wrong_guesses:
+  - Bad leaving-water sensor
+  - Bad controller (swapped, same fault)
+  - Bad relay board
+  - Misreading the diagnostic lights (lights on versus lights off)
+  root_cause: The compressor oil protection sensor module had failed, and the controller was reporting the wrong lockout message.
+    The technician had also read the diagnostic lights backwards.
+  fix: Replaced the oil protection sensor module; unit ran normally with good oil, suction and discharge pressure.
+  would_show: Reading the diagnostic LED code correctly first would have pointed at the oil sensor circuit instead of water
+    temperature (inferred).
+  solved_evidence: Original poster reports the failed oil sensor, replacement, and normal operation.
+  sources:
+  - url: https://www.hvac-talk.com/threads/177556
+    site: HVAC-Talk
+    kind: forum
+    date: 2008-07
+    quote: it ended up being the guard pak oil sensor failed, replaced and everything runs good
+  belief: 0.4
+  belief_why: Single thread with clear reported fix; the chiller is an old model.
+  in_find_the_fault: null
+- id: fc-chiller-05
+  family: chiller
+  equipment: chiller/screw
+  status: solved
+  symptom_class:
+  - trip-lockout
+  - noise
+  symptom: Water-cooled screw chiller drops out on starter transition faults. The starter contactors chatter, then it trips
+    on a contactor interrupt failure. New contactors and a new starter module did not help.
+  checks:
+  - Contactors and auxiliary switches checked
+  - Shading rings in contactor coils checked
+  - Connections at the auxiliary contact terminal board
+  - Contactors swapped from a backup machine
+  - Starter module replaced
+  - Coil voltage measured during chatter (did not drop)
+  - Manufacturer service visit; charge and discharge superheat looked at
+  wrong_guesses:
+  - Auxiliary switches and contactor shading rings (several responders)
+  - Replacing the control board and starter module
+  root_cause: The machine was very low on refrigerant (high discharge superheat); the manufacturer's service tech said the
+    low charge caused the starter symptoms. A leaking tube was found afterward.
+  fix: Added about 480 lb of refrigerant, then repaired the leaking tube.
+  would_show: High discharge superheat and a low-charge alarm in the log; refrigerant level and superheat trend (the poster
+    noted a level-1 refrigerant alarm was present).
+  solved_evidence: Original poster reports the charge addition made the chatter stop, and a leaking tube was then found.
+  sources:
+  - url: https://www.hvac-talk.com/threads/63479
+    site: HVAC-Talk
+    kind: forum
+    date: 2004-11
+    quote: the problem was the machine was very low on charge, they added 480 lbs.
+  belief: 0.35
+  belief_why: Single thread, the causal explanation (harmonics) is second-hand, but the fix did stop the fault.
+  in_find_the_fault: ch-lowcharge
+- id: fc-chiller-06
+  family: chiller
+  equipment: chiller/centrifugal
+  status: solved
+  symptom_class:
+  - no-cool
+  - high-energy
+  symptom: Standby centrifugal shows "Run capacity limited" and will not load past about a third of full amps. High discharge
+    temperature, very high superheat reading, and only 1 degree F chilled water drop.
+  checks:
+  - Screen readings posted and questioned (discharge sensor, superheat)
+  - Both chiller faults and limits messages compared
+  - Charge recovered and weighed (a hair over nameplate)
+  - Chilled water flow found to vary
+  - Surge and lift-limit parameters (P1, P2, T1, T2) reviewed
+  wrong_guesses:
+  - Low refrigerant charge
+  - Bad discharge temperature sensor
+  - Condenser or waterbox problems
+  root_cause: Surge protection (lift limit) was holding the chiller back because entering condenser water was about 85 F.
+    The low-load surge map settings left at install kept the chiller from loading.
+  fix: Changed lift limit setting P1 from 45 to 60. Responders also advised running condenser water as low as practical (65
+    to 75 F) to cut head pressure and avoid surge limiting.
+  would_show: A condenser water temperature trend against the chiller's lift limit; the "run capacity limited" secondary message
+    names the limiting function (inferred).
+  solved_evidence: Original poster reports the chiller ran flawlessly after changes to the surge parameters.
+  sources:
+  - url: https://www.hvac-talk.com/threads/carrier-19xr.881512/
+    site: HVAC-Talk
+    kind: forum
+    date: 2012-01
+    quote: ran flawlessly after changes to p's & t's.
+  belief: 0.45
+  belief_why: Single thread; the fix is clear, but the poster also credited chilled water flow so the cause is partly unclear.
+  in_find_the_fault: null
+- id: fc-chiller-07
+  family: chiller
+  equipment: chiller/centrifugal
+  status: solved
+  symptom_class:
+  - trip-lockout
+  - sensor-wrong
+  symptom: Large VFD-driven centrifugal locks out on "high condenser pressure" in the start sequence, right after the oil
+    pump proves, while the displayed condenser pressure is only about 60 psi against a 125 psi limit.
+  checks:
+  - Controller reboot and reset, no faults before start
+  - Transducer reading compared to analog gauge, both normal
+  - Trip code definition read in the manual (high-pressure switch wiring and accuracy)
+  - High pressure relay and emergency stop circuit traced
+  - Start command and run-enable circuit to the VFD compared against the two sister chillers
+  wrong_guesses:
+  - Pressure transducer or control module misreading
+  - Real high head pressure (condenser water and tubes)
+  root_cause: A run-enable jumper was left on the drive by a drive technician the previous fall. The starter module saw the
+    drive already on before it commanded start, so it locked out through the high-pressure switch circuit.
+  fix: Removed the jumper so the drive stayed in standby until commanded; the chiller started normally and ran all day.
+  would_show: Comparing the drive's idle-state inputs against a sister chiller (the original poster found the difference this
+    way).
+  solved_evidence: Original poster reports "Problem solved", names the cause, and says the chiller ran online all day without
+    fault.
+  sources:
+  - url: https://hvac-talk.com/vbb/threads/1752661-Carrier-19XR-High-Condenser-Pressure
+    site: HVAC-Talk
+    kind: forum
+    date: 2015-05
+    quote: he must have jumped out the run enable signal which normally comes from the VSR relay after all prestarts are made
+  belief: 0.5
+  belief_why: Single thread with a detailed, confirmed root cause and fix that held through the day.
+  in_find_the_fault: null
+- id: fc-chiller-08
+  family: chiller
+  equipment: chiller/centrifugal
+  status: solved
+  symptom_class:
+  - trip-lockout
+  - pressure
+  symptom: Falling-film centrifugal shuts down on "evaporator low pressure" about 2 minutes after start, after a brief surge.
+    No refrigerant leak found, expansion valve moving.
+  checks:
+  - Evaporator pressure transducer reading verified
+  - Leak detector checked
+  - Water pressure drops measured with one gauge
+  - Variable flow actuator, vane drive, level sensor
+  - Condenser level control valve put in manual and chiller ran at 30 percent valve command
+  - Sister chiller at the same load compared
+  wrong_guesses:
+  - Low charge or leak (none found)
+  - Transducer fault (it read correctly)
+  - Water flow or dirty tubes (flow was enough)
+  root_cause: The condenser refrigerant level sensor read only about 10 percent while the actual level was near 50 percent.
+    The control valve starved the condenser of level, which caused the surge and low-evaporator-pressure shutdown.
+  fix: Recalibrated the sensor output span (high end set to 99 percent); chiller ran normally afterwards and was kept under
+    observation.
+  would_show: Comparing the level sensor reading against the sight glass and against a sister chiller at the same load (the
+    poster did this).
+  solved_evidence: Original poster reports the chiller worked properly after recalibration.
+  sources:
+  - url: https://www.hvac-talk.com/threads/ymc2-york-chiller-evaporator-low-pressure-fault.2216657/
+    site: HVAC-Talk
+    kind: forum
+    date: 2020-04
+    quote: I've only adjusted voltage output for high end of span (Mode 1) to "99%" at the display.
+  belief: 0.45
+  belief_why: Single thread; the poster says "under observation" so long-term hold is not shown.
+  in_find_the_fault: null
+- id: fc-chiller-09
+  family: chiller
+  equipment: chiller/centrifugal
+  status: solved
+  symptom_class:
+  - trip-lockout
+  - low-flow
+  symptom: Flooded centrifugal trips twice in two weeks on low evaporator pressure. Chilled water temperature drop across
+    the evaporator looks off, the condenser temperature rise is small, and refrigerant level in the condenser sight glass
+    swings from clear to half to full.
+  checks:
+  - Read the screen values at the time of the fault
+  - Checked the variable orifice moves
+  - Looked at the design data for flow and pressure drops
+  - Reviewed chilled water pump control and flow meter
+  - Checked tower setpoint
+  wrong_guesses:
+  - Short of charge or too much refrigerant stacked in the condenser
+  - Dirty evaporator tubes (responders)
+  - A responder first thought flow was too low, the opposite of the finding
+  root_cause: Chilled water flow was too high (about 2,100 gpm) because the chilled water pump command had been overridden
+    after a second pump was installed; water was not staying in the evaporator long enough. The tower was also controlling
+    to a 50 F water setpoint.
+  fix: Lowered the pump speed and chilled water loop differential pressure and raised the condenser water setpoint to about
+    75 F; evaporator pressure and condenser level recovered.
+  would_show: Chilled water flow from the control system compared to design flow, and condenser water temperature against
+    design (inferred).
+  solved_evidence: Original poster reports evaporator pressure rose when flow was lowered, and the faults stopped; responders
+    disputed the explanation but not the result.
+  sources:
+  - url: https://hvac-talk.com/vbb/threads/1615471-York-Yt-Low-Pressure-Fault
+    site: HVAC-Talk
+    kind: forum
+    date: 2014-08
+    quote: I found the issue based of the flow meter indications on the control system.
+  belief: 0.35
+  belief_why: Single thread, experts disagree with the posted physics; the result is reported but the explanation is shaky.
+  in_find_the_fault: null
+- id: fc-chiller-10
+  family: chiller
+  equipment: chiller/centrifugal
+  status: solved
+  symptom_class:
+  - trip-lockout
+  - pressure
+  symptom: Centrifugal begins tripping on excessive surge at high load (above about 85 percent) after weeks of progressively
+    worse behavior. The evaporator approach grows as load rises, and the hot gas bypass opens in 20 second bursts.
+  checks:
+  - Condenser tubes rodded out (no change)
+  - Evaporator and condenser approach at several loads
+  - Condenser strainer, tower nozzles, pressure drop across bundle
+  - Pressure transducers checked against gauges (advised)
+  - Surge parameters compared to the sister chiller (advised)
+  - Refrigerant charge and leak check (later)
+  wrong_guesses:
+  - Condenser fouling (cleaned, no change)
+  - Condenser water temperature (sister chiller on same water was fine)
+  root_cause: The unit was short of refrigerant from an unfound leak (the hot gas bypass opened nearly at full load, a hint
+    a responder spotted). Condenser water was also above design in hot weather.
+  fix: Added about 60 lb of refrigerant, which brought the evaporator approach down and allowed 100 percent load with no surge.
+    The leak was still unfound later.
+  would_show: Condenser liquid level in the sight glass and evaporator approach at load (inferred).
+  solved_evidence: Original poster reports a later update that adding charge let the chiller run at 100 percent without surging.
+  sources:
+  - url: https://hvac-talk.com/vbb/threads/345372-Chiller-surging-need-your-expertise
+    site: HVAC-Talk
+    kind: forum
+    date: 2011-08
+    quote: I tried adding 60lbs of refrigerant 2 years ago which brought my Evap approach closer to evap temp.
+  belief: 0.3
+  belief_why: Single thread, partial confirmation; the leak was never found.
+  in_find_the_fault: ch-lowcharge
+- id: fc-chiller-11
+  family: chiller
+  equipment: chiller/centrifugal
+  status: solved-peer
+  symptom_class:
+  - trip-lockout
+  - high-energy
+  symptom: 'Hot-weather surge: a Carrier centrifugal surges about every 10 minutes once the heat arrives. Condenser water
+    is above the design entering temperature.'
+  checks:
+  - Condenser screens cleaned (head pressure fell 5 psi)
+  - Surge continued
+  - Leaving chilled water setpoint raised
+  wrong_guesses:
+  - Cleaning the screens alone did not stop the surge
+  root_cause: 'Lift too high for the compressor: condenser water temperature above 85 F with chilled water still at design.'
+  fix: Raised the leaving chilled water setpoint by the same amount the condenser water had risen, which stopped the surging
+    in over-100 F weather.
+  would_show: Condenser water temperature trend against design; lift (condenser minus evaporator pressure) at the time of
+    each surge (inferred).
+  solved_evidence: A poster with the same chiller reports no surge in the heat after raising the chilled water setpoint.
+  sources:
+  - url: https://www.hvac-talk.com/threads/110356
+    site: HVAC-Talk
+    kind: forum
+    date: 2006-07
+    quote: It was over 100 today and not one surge.
+  belief: 0.4
+  belief_why: Forum advice with a same-chiller confirmation, matching the 19XR lift-limit case (fc-chiller-06) in a second
+    thread.
+  in_find_the_fault: null
+- id: fc-hydronics-01
+  family: hydronics
+  equipment: hydronics/pump
+  status: solved
+  symptom_class:
+  - high-energy
+  - low-flow
+  symptom: Small variable-flow chilled water plant tripped its chiller on low flow several times a week. Staff ran both pumps
+    to stop the trips. A pump in VFD bypass overloaded and the motor tripped hot. Space humidity stayed high.
+  checks:
+  - Reviewed balance reports, BAS trends and site measurements
+  - Found the chiller minimum-flow DP switch set to full design flow, not the manufacturer minimum
+  - Found pump control holding 18 psi across the most remote coil valve where design said 5 psi
+  - Found the bypass-valve flowmeter uncalibrated, calling the bypass 100% open
+  - Measured chiller delta-T of only 3 F
+  wrong_guesses:
+  - Running the redundant second pump as a workaround (it hid the setpoint and flowmeter faults, and cost energy)
+  root_cause: Three stacked setup errors. The flow-switch limit was too high. The pump differential-pressure setpoint was
+    far above design. The bypass flowmeter was out of calibration, so the bypass sat wide open and mixed supply into return.
+    The result was overflow and very low delta-T.
+  fix: Reset the DP switch to the chiller minimum flow. Reset pump DP control to the 5 psi design value. Calibrated the flowmeter
+    so the bypass held minimum chiller flow. One pump then ran the plant, and the VFD no longer needed bypass.
+  would_show: Trend of coil valve positions (all mostly closed) with pump speed high and loop delta-T under 5 F. A DP setpoint
+    well above the design value is visible on the BAS (inferred).
+  solved_evidence: The article reports the changes were made in sequence, performance was observed for two days, and the plant
+    ran on one pump with the trips gone.
+  sources:
+  - url: https://www.csemag.com/commissioning-solves-operational-issues-saves-energy/
+    site: Consulting-Specifying Engineer
+    kind: trade
+    date: unknown
+    quote: Chilled water pumps were controlled to maintain 18 psi across the most remote AHU coil pressure-independent valve,
+      as opposed to 5 psi required by design.
+  belief: 0.6
+  belief_why: One detailed commissioning write-up by the engineers who did the work. Matches general low delta-T guidance
+    (PNNL retuning guide, Danfoss) but not independently re-reported.
+  in_find_the_fault: null
+- id: fc-hydronics-02
+  family: hydronics
+  equipment: hydronics/pump
+  status: solved
+  symptom_class:
+  - low-flow
+  - high-energy
+  symptom: New hotel chilled water system. The pump flow and amps looked right, but many fan-coil flow-limiting valves showed
+    too little pressure drop, and several units were starved while others got too much water.
+  checks:
+  - Pump motor amps matched nameplate
+  - Ruled out an electrical cause and a leak (no puddles, makeup meter quiet)
+  - Re-verified pump rotation
+  - Cross-checked the gauge with a second meter and the pump-curve flow with an ultrasonic meter
+  - Built a pressure profile across mains, risers and each coil valve to find where flow went
+  - Opened the automatic flow-limiting valves
+  wrong_guesses:
+  - Backwards pump rotation (checked, not the cause)
+  - Faulty pressure meter (a second calibrated meter agreed)
+  - Inaccurate pump curve data (ultrasonic flow agreed)
+  root_cause: A batch of automatic flow-limiting valves had the flow-direction sticker on backwards, so they were installed
+    reversed. In other valves the internal rubber diaphragm was installed backwards or left out after soldering, so they ran
+    wide open.
+  fix: Reversed the mis-labeled valves, and reinstalled the diaphragms. Soldering was done with a wet rag on the valve body
+    as the manual says. The pressure drop then reached the 2.0 psi minimum and the system balanced.
+  would_show: Measuring pressure drop across each flow-limiting valve at commissioning would have flagged low-dP units while
+    the loop flow was normal (inferred).
+  solved_evidence: The article says once the valves were fixed, the system was balanced and temperature control was stable.
+  sources:
+  - url: https://www.csemag.com/articles/case-study-testing-adjusting-and-balancing-solves-issues-in-chilled-water-systems
+    site: Consulting-Specifying Engineer
+    kind: trade
+    date: unknown
+    quote: A pump spinning backward may still show waterflow and positive pressure.
+  - url: https://www.csemag.com/articles/case-study-testing-adjusting-and-balancing-solves-issues-in-chilled-water-systems
+    site: Consulting-Specifying Engineer
+    kind: trade
+    date: unknown
+    quote: the manufacturer placed the flow direction sticker in the wrong direction on a batch of FLVs
+  belief: 0.55
+  belief_why: Single detailed commissioning write-up with a visible elimination order; no second source.
+  in_find_the_fault: null
+- id: fc-hydronics-03
+  family: hydronics
+  equipment: hydronics/pump
+  status: solved
+  symptom_class:
+  - pressure
+  - noise
+  - leak-water
+  symptom: Gurgling and air noise in the pipes at the start of each heating cycle. The relief valve dribbled water every cycle.
+    The boiler gauge fell to zero when the water cooled.
+  checks:
+  - Looked for a leak at all visible piping (dry)
+  - Checked the relief valve discharge pipe and found a pail with water in it
+  - Tapped the expansion tank (dull thud, not a hollow ping)
+  - Rocked the tank, then pressed the air-valve stem (water came out)
+  wrong_guesses:
+  - A hidden leak in the piping (the first worry, nothing found)
+  root_cause: The expansion tank diaphragm failed and the tank filled with water. Pressure then shot up on each heat cycle
+    and the relief valve vented. On cooldown, pressure dropped below atmosphere and the float vent or air separator pulled
+    air in.
+  fix: Isolated and replaced the tank, then set its air charge. The loop refilled, air was purged, and the system ran quiet.
+  would_show: Gauge pressure swinging from near 0 cold to relief-valve pressure hot, plus a tank that sounds dull when tapped
+    (from the article).
+  solved_evidence: The author reports the replacement tank restored normal quiet operation.
+  sources:
+  - url: https://www.pmmag.com/articles/107442-diagnosing-pressure-and-air-issues-in-closed-loop-systems
+    site: Plumbing & Mechanical (PM Engineer family)
+    kind: trade
+    date: 2026-05
+    quote: When the diaphragm in an expansion tank fails, the tank will eventually fill with water.
+  belief: 0.55
+  belief_why: One expert first-hand account, mechanism is textbook. Forum threads on similar noises exist but several did
+    not resolve with a tank swap, so a tank is not always the answer.
+  in_find_the_fault: null
+- id: fc-hydronics-04
+  family: hydronics
+  equipment: hydronics/primary-secondary
+  status: cause-confirmed
+  symptom_class:
+  - humidity
+  - high-energy
+  symptom: Campus chilled water return looked on target, so the plant seemed fine, but building coils got 48 F water instead
+    of 42 F, and spaces ran humid.
+  checks:
+  - Compared plant return temperature with the design value (looked right)
+  - Compared flows (building loops pulling 2.4 gpm/ton at 10 F delta-T vs the plant making 1.5 gpm/ton at 16 F)
+  - Traced the cross-over bridge (common pipe)
+  wrong_guesses:
+  - Treating on-target plant return as proof that coils were fine
+  root_cause: Plant and building delta-T did not match. The plant staged chillers down on a cold return, which cut secondary
+    flow. Building pumps then pulled the shortfall backward through the common pipe as warm return water, raising coil supply
+    temperature.
+  fix: The article's fix is to choose the building coil delta-T to match the system delta-T, and to watch coil entering-water
+    temperature, not only plant return.
+  would_show: Coil entering-water temperature at the building rising above plant supply, and a temperature sensor in the common
+    pipe showing flow reversed (inferred).
+  solved_evidence: The article presents the mechanism and the corrective design change. It reports no after-measurements.
+  sources:
+  - url: https://www.hpac.com/facility-management/controlling-temps-primary-secondary-tertiary-loops
+    site: HPAC
+    kind: trade
+    date: 2018
+    quote: The supply water temperature to the air units increases from 42°F to 48°F and the return water temperature is 58°F.
+  - url: https://pmmag.com/articles/89941-backward-thinking
+    site: Plumbing & Mechanical
+    kind: trade
+    date: 2006-06
+    quote: Notice that flow between the closely spaced tees has indeed reversed.
+  belief: 0.5
+  belief_why: Two trade articles agree on the mechanism; neither is a field case with measured before and after.
+  in_find_the_fault: null
+- id: fc-hydronics-05
+  family: hydronics
+  equipment: hydronics/primary-secondary
+  status: cause-confirmed
+  symptom_class:
+  - no-cool
+  - sensor-wrong
+  symptom: A free-cooling loop was piped with the secondary tied into the primary the opposite way from the engineer's controls
+    drawing. The owner argued it should work either way.
+  checks:
+  - Compared the installed sketch with the controls diagram
+  - Others worked the mixing math for both tee orders
+  - Followed the rule that what enters a tee must leave a tee
+  wrong_guesses:
+  - That the common pipe direction did not matter ("same, if not better")
+  - That the mixed temperature would show up at the secondary inlet
+  root_cause: With the tees reversed, primary return water mixed into the secondary supply, so the secondary saw colder (or
+    cooler-than-design) supply and could not reach design temperature. The mix point sat at a different tee than the owner
+    assumed.
+  fix: Repipe the main to match the controls diagram. The owner said he would drain the main and redo it.
+  would_show: Secondary supply temperature well off primary supply while flows are normal, found by a temperature check at
+    each tee (inferred).
+  solved_evidence: The thread agreed the picture matching the controls diagram was correct and the owner accepted the repipe.
+    No post-repair report.
+  sources:
+  - url: https://forum.heatinghelp.com/discussion/146771/primary-secondary-basics
+    site: HeatingHelp
+    kind: forum
+    date: unknown
+    quote: What enters a tee must leave a tee
+  - url: https://pmmag.com/articles/89941-backward-thinking
+    site: Plumbing & Mechanical
+    kind: trade
+    date: 2006-06
+    quote: This mixing point lowers the water temperature supplied to the secondary circuit.
+  belief: 0.5
+  belief_why: Forum thread summarized through a fetch tool (the page itself blocked direct reading), corroborated by a trade
+    article on the mixing physics. The repair outcome was not reported.
+  in_find_the_fault: null
+- id: fc-hydronics-06
+  family: hydronics
+  equipment: hydronics/pump
+  status: solved
+  symptom_class:
+  - no-heat
+  symptom: One hot-water zone feeding a basement coil went cold while every other zone stayed hot. The owner expected an air
+    lock.
+  checks:
+  - Thermostat tested fine
+  - Zone valve actuator opened on a call (also run by hand)
+  - Isolated the zone and tried to purge it (no water came out)
+  - Took the zone valve apart (internals fine)
+  - Compared pressure with the gauge and fill valve
+  wrong_guesses:
+  - Air lock in the zone
+  - Direct-return piping layout
+  - A ball come loose inside the zone valve
+  root_cause: The coil froze and burst. Its loop was only heated by a schedule-driven thermostat, while a fan ran nearly nonstop,
+    so the coil got cold when the loop was idle.
+  fix: Replaced the coil. Added a thermostat at the coil outlet so that loop runs when the air is cold, regardless of the
+    house schedule.
+  would_show: Water on the floor near the coil, and no flow when the zone was isolated and purged (the purge gave nothing)
+    (inferred).
+  solved_evidence: The original poster reports the new coil was installed and the heat came on.
+  sources:
+  - url: https://forum.heatinghelp.com/discussion/195619/help-me-understand-my-hydronic-heating-system-air-lock
+    site: HeatingHelp
+    kind: forum
+    date: 2024-01
+    quote: New coil installed, heat is on.
+  belief: 0.4
+  belief_why: One forum thread (read through a fetch tool, quote not independently re-checked), outcome reported by the poster.
+  in_find_the_fault: null
+- id: fc-hydronics-07
+  family: hydronics
+  equipment: hydronics/pump
+  status: solved-peer
+  symptom_class:
+  - low-flow
+  symptom: A new three-phase pump moved far less water than expected. The installer reversed two leads and the flow came back.
+  checks:
+  - Noted low flow right after install
+  - Swapped two of the three motor leads (reversing rotation)
+  wrong_guesses:
+  - Assuming a reversed pump moves no water at all (it often moves a little, so it is easy to miss)
+  root_cause: Wrong phase order made the motor, and so the pump, turn backwards.
+  fix: Swap any two phase leads and confirm rotation and flow. A phase-rotation meter confirms before start.
+  would_show: Flow well below the pump curve at normal amps, plus an arrow or fan check on the shaft direction. Lower current
+    than nameplate may also appear (inferred).
+  solved_evidence: A poster says the installer fixed it by reversing leads. The thread author was inferring this second-hand.
+    Others agree it is the standard fix.
+  sources:
+  - url: https://www.tractorbynet.com/forums/threads/question-on-3-phase-well-pump.255389/
+    site: TractorByNet
+    kind: forum
+    date: unknown
+    quote: a 3 phase submersible pump will often flow much less GPM when running in reverse
+  - url: https://www.csemag.com/articles/case-study-testing-adjusting-and-balancing-solves-issues-in-chilled-water-systems
+    site: Consulting-Specifying Engineer
+    kind: trade
+    date: unknown
+    quote: A pump spinning backward may still show waterflow and positive pressure.
+  belief: 0.4
+  belief_why: A well pump thread, not an HVAC loop, and the fix was second-hand. Trade article supports that reversed pumps
+    still show some flow.
+  in_find_the_fault: pump-reverse
+- id: fc-controls-01
+  family: controls
+  equipment: controls/network
+  status: solved
+  symptom_class:
+  - comms-loss
+  symptom: Two BACnet MS/TP trunks on one supervisory controller (a set of unit controllers on one, rooftop units on the other)
+    dropped together at random. Rebooting the supervisor, or disabling and re-enabling the comm port, brought them back for
+    a while.
+  checks:
+  - Noticed both trunks fail at the same moment, so not a single bad device on one trunk
+  - Found that a reboot or a port disable/enable recovered the network, pointing at the supervisor software and not the wiring
+  - Updated the station software one point release (no change expected)
+  - A reply suggested a packet capture; another found the vendor's report of the same fault after a major software release
+  wrong_guesses:
+  - Software point-release update (poster did not expect it to help)
+  - Switching back to the legacy MS/TP processing mode (one reporter said the fault still occurred)
+  root_cause: A new software release changed how MS/TP token passing is handled (offloaded to a coprocessor); the vendor acknowledged
+    a defect where the transport queue fills and shuts down BACnet traffic when a bus is shorted or polarity-swapped.
+  fix: Ask the vendor for the patched module, or drop back to the previous software release (two sites reported no further
+    drops after reverting). A temporary workaround was logic that toggles the comm port disable/enable when a controller goes
+    offline.
+  would_show: A comm-status trend on a controller on each trunk showing both trunks going down at the same timestamp; a packet
+    capture at the time of the drop (inferred)
+  solved_evidence: Another contractor reports reverting to the earlier release at two sites and seeing no issue since; vendor
+    support quoted acknowledging the defect and offering a patch.
+  sources:
+  - url: https://hvac-talk.com/vbb/threads/2255801-BACnet-MS-TP-trunk-network-drop-on-N4-v14-12-2
+    site: HVAC-Talk
+    kind: forum
+    date: 2023-07-12
+    quote: The BACnet MSTP token passing code was updated in 4.12 version to utilize the coprocessor by default.
+  belief: 0.5
+  belief_why: One forum thread, but it quotes vendor support and several independent reporters; fix is a revert, not a root-cause
+    repair.
+  in_find_the_fault: null
+- id: fc-controls-02
+  family: controls
+  equipment: controls/network
+  status: solved-peer
+  symptom_class:
+  - comms-loss
+  symptom: A whole MS/TP network (pumps, chillers, boilers) went offline at a new building. Weeks of normal running had come
+    first. Other sites with the same make of cooling-unit controller had units that stopped talking until power was cycled.
+  checks:
+  - Unplugged devices one at a time until the network came back; the chiller's third-party controller was the culprit
+  - Power-cycled the chiller and reconnected; communication returned
+  - Other posters said the same unit class needed a power cycle every few weeks
+  - A reply suggested checking point update (COV) settings and capturing traffic
+  wrong_guesses:
+  - Vendor blamed the integrator's keep-alive writes and point list at other sites
+  - Moving all other devices off the network except one or two chillers (a workaround that kept it stable)
+  root_cause: The chiller's BACnet communication card locked up at random and took the shared MS/TP network down with it.
+    Another poster on a similar fleet traced network overload to the unit sending change-of-value updates with a threshold
+    of zero.
+  fix: Replace the BACnet add-on card (the main controller board stays) and restore its configuration; or isolate the chiller
+    on its own network; or correct the COV settings if traffic is the cause.
+  would_show: A traffic capture showing a flood of change-of-value messages from one device; comm-status alarms timed with
+    the chiller (inferred)
+  solved_evidence: One poster with three chillers replaced the add-on cards and reports no issues since; the thread does not
+    confirm a fix for the original poster.
+  sources:
+  - url: https://hvac-talk.com/vbb/threads/2206384-Carel-pCO-Bacnet-Dropping-Comms
+    site: HVAC-Talk
+    kind: forum
+    date: 2019-04
+    quote: Replaced the card and have had no issues since
+  belief: 0.35
+  belief_why: One thread, fix confirmed by a different poster than the original reporter; the COV explanation is a second
+    poster's separate case.
+  in_find_the_fault: null
+- id: fc-controls-03
+  family: controls
+  equipment: controls/network
+  status: solved-peer
+  symptom_class:
+  - comms-loss
+  symptom: An MS/TP network with unit controllers, drives and a chiller dropped out for about a minute, reconnected for a
+    long stretch, then dropped again. Disconnecting the chiller kept the network solid.
+  checks:
+  - Disconnected the chiller from the bus; network stayed up
+  - Considered ferrite beads, which the chiller supplier included for end-of-line devices
+  - A reply asked whether the trunk was truly daisy-chained with no T-taps and where the 120 ohm end resistors sat
+  - A reply suggested checking the COV settings on the third-party device points
+  - Another reply described a similar chiller whose bus dropped only when the chiller cycled on
+  wrong_guesses:
+  - Ferrite beads as the fix (replies said they block common-mode noise, not the differential signal)
+  root_cause: In the similar case described in the thread, the bus cable shared a groove with large 480 V conduits to the
+    chiller, so the load inducing noise each time the chiller started knocked comms out.
+  fix: Pull a shielded communication cable out to the chiller and back, ground the drain wire to a good earth ground, and
+    keep it away from power conduit.
+  would_show: Comm loss timed exactly with the chiller's start trend; an oscilloscope noise probe on the bus at start (inferred)
+  solved_evidence: A reply states the problem went away after the shielded cable was pulled and grounded; the original poster
+    did not report back.
+  sources:
+  - url: https://www.hvac-talk.com/threads/1381561
+    site: HVAC-Talk
+    kind: forum
+    date: 2013-08
+    quote: Whenever the chiller would cycle on, my comm would go away, and then return when the chiller shut down.
+  belief: 0.35
+  belief_why: Single thread; the confirmed fix is from a reply describing a comparable case, not from the original poster.
+  in_find_the_fault: null
+- id: fc-controls-04
+  family: controls
+  equipment: controls/network
+  status: solved
+  symptom_class:
+  - comms-loss
+  symptom: After lowering the Max Masters setting to 9 on the supervisory controller to speed up a small MS/TP trunk (8 devices
+    with addresses 101 to 107), the entire trunk went down.
+  checks:
+  - Changed Max Masters from 127 to 9 on the supervisor; the whole trunk dropped
+  - Changed it back to 127; the trunk returned
+  - Replies pointed out that the device addresses, not the device count, set the right value
+  wrong_guesses:
+  - Assuming Max Masters should equal the number of devices on the trunk
+  root_cause: Max Masters was set below the highest device address (107), so the token holder never polled for devices above
+    address 9 and no one joined the token ring.
+  fix: Set Max Masters to at least the highest MAC address (or keep 127); to gain speed, renumber devices to low sequential
+    addresses and set Max Masters on the top two or three devices.
+  would_show: A device list showing every address above the Max Masters value as offline; a protocol capture of the token
+    loop skipping the high addresses (inferred)
+  solved_evidence: The original poster replied that the reply set them straight and the Max Masters value should follow addresses,
+    not device count.
+  sources:
+  - url: https://www.hvac-talk.com/threads/bacnet-ms-tp-max-master.1262721/?id=1262721
+    site: HVAC-Talk
+    kind: forum
+    date: 2013-02-16
+    quote: The Max Master should be set to the highest local address, in your case 107.
+  - url: https://hvac-talk.com/vbb/threads/2236791-BACnet-MSTP-Issue
+    site: HVAC-Talk
+    kind: forum
+    date: 2022-02-26
+    quote: Always set every controller's max master setting to 127 so a failed controller does not drop out all of the controllers
+      past it.
+  belief: 0.55
+  belief_why: Original poster accepted the cause, and a second thread gives the same rule independently.
+  in_find_the_fault: null
+- id: fc-controls-05
+  family: controls
+  equipment: controls/network
+  status: solved
+  symptom_class:
+  - comms-loss
+  symptom: An MS/TP trunk of about 26 underfloor unit controllers behind a router dropped in and out constantly; a test with
+    a single device on brand-new wire was still not stable. Four other segments in the building with 100+ devices were fine.
+  checks:
+  - Checked the shield was grounded at one point only and the 3-wire wiring was correct
+  - Measured bus voltage with a multimeter (about 0.2 V DC between A and B)
+  - Swapped routers, a network switch and the front-end; tested with several discovery tools
+  - Posted packet captures; one reply found a device that polled for masters from the wrong address, cutting off devices for
+    about seven seconds, and floods of "who is router" broadcasts from the IP side
+  - Others noted a possibly-overloaded router and Max Info Frames at 100
+  wrong_guesses:
+  - Wiring and grounding faults (tested clean)
+  - Router, switch and front-end swaps (no change)
+  - Repeater and termination re-arrangements
+  root_cause: 'Not a single defect: the router''s Max Info Frames setting of 100 was too high for the trunk, and a repeater
+    on the trunk made things worse.'
+  fix: Lower Max Info Frames on the MS/TP router from 100 to 20 and remove the repeater.
+  would_show: A packet capture showing node timing gaps and bursts of router discovery broadcasts; a router statistics page
+    showing retries (inferred)
+  solved_evidence: The original poster reports the network stayed stable remotely and says changing Max Info Frames from 100
+    to 20 worked.
+  sources:
+  - url: https://www.hvac-talk.com/threads/mstp-diagnostic-packet-captures-analysis.2283359/
+    site: HVAC-Talk
+    kind: forum
+    date: 2025-03
+    quote: All in all it seems that changing the Max Info Frames on the MSTP router from 100 to 20 worked.
+  belief: 0.45
+  belief_why: One long thread with strong expert analysis and the poster's own confirmation, but the poster admits the mechanism
+    is unclear.
+  in_find_the_fault: null
+- id: fc-controls-06
+  family: controls
+  equipment: controls/actuator
+  status: solved
+  symptom_class:
+  - no-cool
+  symptom: A programmable controller output was stuck in a network override. Releasing it from the front end did not work,
+    and even after deleting the program and points the controller still reported a network override.
+  checks:
+  - Toggled the controller's manual switch and the programming tool overrides; both worked
+  - Added the point to the supervisor; it showed as overridden and would not release
+  - Deleted and reloaded the program and points; still showed network override
+  - Read the vendor tool's help file for the override state
+  wrong_guesses:
+  - Reloading the program and points
+  - Releasing the override from the supervisor's normal release action
+  root_cause: The output's network-override input was holding a last written value that the normal release did not clear.
+  fix: Write the network-variable state value of -1 to release the override.
+  would_show: The point's priority or override slot showing a network-level command long after the operator released it (inferred)
+  solved_evidence: The original poster posted "Solved!" and gave the exact write that cleared it; a later poster on the same
+    product reported a related stuck override.
+  sources:
+  - url: https://hvac-talk.com/vbb/threads/1955491-Distech-LON-Output-Stuck-in-Override
+    site: HVAC-Talk
+    kind: forum
+    date: 2016-07-20
+    quote: Solved! I found a statement in the help file for the GFX that said to write the nvi state value to -1.
+  belief: 0.4
+  belief_why: Single thread with the poster's own confirmation; vendor-specific and not independently corroborated.
+  in_find_the_fault: override
+- id: fc-controls-07
+  family: controls
+  equipment: controls/actuator
+  status: solved
+  symptom_class:
+  - no-cool
+  - high-energy
+  symptom: Compressor start commands on packaged heat pumps kept turning on at random, sometimes several times a day, even
+    though the unit program asked for no compressor. Releasing the override cleared it, sometimes for only a few minutes.
+  checks:
+  - Unplugging a unit controller from the trunk made the unit behave; reconnecting brought the override back
+  - A reply suggested unplugging the other vendor's gateway and the supervisor to see which stopped it
+  - Replies suggested someone had used a "set" command on the output and the supervisor was rewriting it
+  - Replies suggested checking the tuning policy (min/max write times) on the output points
+  - Looked at the priority levels on the point property sheet
+  wrong_guesses:
+  - Fault in the field controller logic (logic asked for no compressor)
+  root_cause: Replies diagnose a command written by the supervisor, either through a set or fallback action on the output
+    or through write-time settings that keep rewriting the value; the output showed an operator override at priority 8 coming
+    from the supervisor and not from the field controller.
+  fix: Null the fallback command, then remove the set and set-fallback actions from the output's action menu so nobody can
+    write it; check tuning policy write times are zero for command points.
+  would_show: The priority array showing a value at priority 8 or the fallback slot while program logic shows no request (inferred)
+  solved_evidence: The original poster later reports no further overrides but did not state the final fix, so the root cause
+    is likely rather than confirmed.
+  sources:
+  - url: https://www.hvac-talk.com/threads/jci-fecs-is-getting-random-overrides.2205299/
+    site: HVAC-Talk
+    kind: forum
+    date: 2019-03-20
+    quote: You need to null the fallback command, then you need to remove the set or set fallback slot from the action menu
+  belief: 0.3
+  belief_why: Single thread; diagnosis by replies, and the poster only says the overrides stopped.
+  in_find_the_fault: override
+- id: fc-controls-08
+  family: controls
+  equipment: controls/sensor
+  status: solved
+  symptom_class:
+  - sensor-wrong
+  symptom: A boiler's outdoor sensor read about 15 degrees too warm, so the outdoor-reset control set the water temperature
+    too low. The sensor sat on the north wall, out of direct sun.
+  checks:
+  - Replaced the sensor with the manufacturer's part, then replaced the wiring; same reading
+  - Replies suggested measuring sensor resistance against the chart with the wires disconnected, and testing the input with
+    a fixed resistor or decade box
+  - Replies noted brick stores heat and that different 10k thermistor types diverge away from 77 F
+  - Moved the sensor off the brick, away from the house
+  wrong_guesses:
+  - Bad sensor (replaced, no change)
+  - Bad wiring (replaced, no change)
+  root_cause: 'Partly placement, partly an input that reads high: moving the sensor off the brick wall cut the error by about
+    5 degrees F, and the rest was offset by a series resistor. The thread does not establish whether the remaining error was
+    the board or the sensor curve.'
+  fix: Mount the sensor clear of masonry and heat sources; where a residual error remains, correct it with a resistor (the
+    poster found about 5.1 kilohm worked) or with the sensor calibration setting.
+  would_show: Comparing the displayed outdoor temperature with a handheld thermometer at the sensor, plus the sensor resistance
+    measured at the board terminals (inferred)
+  solved_evidence: The poster reports a workaround that brought the reading close to actual; the true root cause was not confirmed.
+  sources:
+  - url: https://forum.heatinghelp.com/discussion/185987/outdoor-temperature-sensor-not-reading-correct-temp
+    site: HeatingHelp
+    kind: forum
+    date: unknown
+    quote: It is reading a good 15 degrees too warm.
+  - url: https://www.hvac-talk.com/threads/outside-air-temperature-affected-by-direct-sunlight-on-outdoor-unit.1479711/
+    site: HVAC-Talk
+    kind: forum
+    date: 2014-01-15
+    quote: If its 25 outside, and the sun shining on the electrical panel causes the sensor to read 35.
+  belief: 0.35
+  belief_why: Two threads agree that sun and heat on the sensor or its housing raise the reading, but neither gives a confirmed
+    single root cause.
+  in_find_the_fault: null
+- id: fc-controls-09
+  family: controls
+  equipment: controls/sensor
+  status: solved-peer
+  symptom_class:
+  - sensor-wrong
+  - hunting
+  symptom: Temperature readings from thermistors on a condenser water line jumped by 2 to 3 degrees C and were unstable. Changing
+    the sensors and the wiring did not help; the same sensor read steady when wired straight to the controller input.
+  checks:
+  - Changed sensors and wires; no change
+  - Connected the sensor directly to the controller input; steady
+  - A reply asked if the pump was on a drive, whether sensor wiring shared commons, and whether shields were grounded at one
+    end only
+  - A reply described an install where the sensor cable carried 24 V AC power for a combo sensor in the same jacket as the
+    thermistor leads
+  wrong_guesses:
+  - Bad sensor, bad wiring, bad controller input (all swapped or tested)
+  root_cause: 'Noise induced into the sensor wiring: in the reply''s own install, 24 V AC supply conductors in the same cable
+    as the thermistor leads caused fast fluctuations. Other cases came from long unshielded runs near power wiring. The original
+    poster''s cause was not stated.'
+  fix: Keep sensor wiring away from AC; use a DC supply for the combo sensor and a current-output setting; shield the cable
+    and ground the shield at one end; filter the input if the small swing is real.
+  would_show: A trend with rapid jumps while the same sensor on a short lead reads steady (inferred)
+  solved_evidence: The reply states the fix worked in its own installation; the original poster did not report back.
+  sources:
+  - url: https://hvac-talk.com/vbb/threads/558832-Temperature-sensor-values-fluctuating-alot
+    site: HVAC-Talk
+    kind: forum
+    date: 2010-05-30
+    quote: The 24 VAC power supply running within the same cable with the two conductors that connected to the thermistor
+      induced an unacceptable, quickly fluctuating reading.
+  belief: 0.3
+  belief_why: Single thread; the confirmed fix comes from a reply's separate experience.
+  in_find_the_fault: null
+- id: fc-controls-10
+  family: controls
+  equipment: controls/actuator
+  status: cause-confirmed
+  symptom_class:
+  - no-heat
+  - sensor-wrong
+  symptom: A zone thermostat specified for a 2-10 V output would not drive a normally open 2-10 V actuator fully closed, so
+    the valve or damper never reached its end position.
+  checks:
+  - Measured the thermostat output at the actuator terminals with setpoint pushed so the output bar graph showed full
+  - Found the output topped out at about 9.3 V and never reached 10 V
+  - Asked the manufacturer, who said 10 V is a nominal output and by design the unit will not produce the full 10 volts
+  wrong_guesses:
+  - Assuming the actuator or wiring was faulty
+  root_cause: The thermostat's real maximum output (about 9.3 V) is below the 10 V the actuator needs for full closure; the
+    mismatch is a signal range issue between output and actuator.
+  fix: 'Not stated in the thread. Typical remedies (inferred): use an actuator with an adjustable or wider input range, add
+    signal scaling, or move the end stop in the actuator.'
+  would_show: Measuring the controller output at 100 percent command and comparing it with the actuator's stated end-of-travel
+    voltage (inferred)
+  solved_evidence: The manufacturer's reply confirms the output ceiling; no repair is reported, so only the cause is confirmed.
+  sources:
+  - url: https://forum.heatinghelp.com/discussion/140497/tb7980-2-10-vdc-modulating-thermostat
+    site: HeatingHelp
+    kind: forum
+    date: unknown
+    quote: It will not fully close our normally open 2-10vdc actuator (2=open / 10=closed).
+  belief: 0.3
+  belief_why: One post relaying a manufacturer reply; no fix or corroboration.
+  in_find_the_fault: null

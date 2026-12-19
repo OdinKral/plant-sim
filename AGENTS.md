@@ -15,8 +15,16 @@ For agents working in this repo. Under one page. Points to the README; does not 
 # shots:  see the header of tools/meters-shots.js (electric meter screen, serves src/ on a random port)
 # shots:  tools/ahu-shots.js OUTDIR (air handlers; PLAYWRIGHT= and CHROMIUM= as in its header)
 # draw:   src/machines.js draws every machine picture (docs/ENGINE.md "Machine drawings"); tools/machines-shots.js URL OUTDIR [--reduced] (desktop + phone + each drawing; --reduced fails if anything moves); tools/machines-gallery.js OUT.html (edge cases from the engines, by eye)
+# faults: tools/faults-shots.js OUTDIR [--video] (plays one troubleshooting challenge + the windup and cycling panels; PLAYWRIGHT= and CHROMIUM= as above)
+# cases:  python3 tools/forum-cases.py [--table | --verify CACHE_DIR]   (real forum cases, cases/forum-cases.yaml; PyYAML; method in docs/FORUM-CASES.md)
+# demo:   node tools/thermostat-demo.js OUTDIR   (thermostat placebo: placebo.svg, exception.svg, CSV, summary.json; docs/ENGINE.md section 11)
 # check:  pv check
+# why:    PLAYWRIGHT=... CHROMIUM=... node tools/why-shots.js OUTDIR   (the six lessons; fails on page errors or a NaN in an answer)
 # stamp:  node tools/stamp-pages.js   (page heads, footers, robots.txt, sitemap.xml from one list; --check in tests/pages.test.js)
+# audit:  PLAYWRIGHT=... CHROMIUM=... node tools/ui-audit.js OUTDIR [--compare OLD/audit.json]   (polish scoreboard; serves the repo itself; ~10 min; ledger in docs/POLISH-LEDGER.md)
+# flows:  PLAYWRIGHT=... CHROMIUM=... node tools/flows-check.js   (skip link, phone menu focus, shared-settings link round trip)
+# sheet:  PLAYWRIGHT=... CHROMIUM=... node tools/polish-sheet.js BEFORE_DIR AFTER_DIR OUTDIR   (before/after sheet; edit SHOTS for the round)
+# scrub:  SCRUB_CHECKS_DIR=... SCRUB_EXTRA=... python3 tools/publish-scrub.py [BASE_REF]   (never-list; term lists stay private, see its header)
 ```
 
 ## Never touch
@@ -78,3 +86,28 @@ For agents working in this repo. Under one page. Points to the README; does not 
 - 2026-12-18: people come from the building TYPE's profile (engine/loads.js TYPES occ), the schedule from config controls; they
   are separate on purpose, so the comfort KPI can catch a bad schedule. Editing a base schedule? Keep 'occ' over every hour with
   people (tests/kpi.test.js checks it), or the base campus stops scoring 0 K·h.
+- 2026-12-19: campus distribution pumps use engine/pump.js (system curve, 35 % DP floor, pump/motor/drive efficiency); without
+  pump.js loaded they fall back to fixed head and 0.65. A page or worker that runs campus.js must load engine/pump.js first, or
+  its pump kWh silently differ from the Campus screen. Design flow = design-day peak load / (cp·ΔT).
+- 2026-12-19: chiller.js cwOptimum holds the reset run's chiller count (`fixedN`) across its sweep. Without it the "cheapest"
+  condenser water was a restaging jump (a third chiller and tower cell), not the fan-vs-lift trade-off. The 90.1 Path A
+  centrifugal curves make chiller kW nearly flat in condenser water (~0.3 %/°F), so the optimum sits warm; `extraPerK` is a
+  labelled teaching knob, not physics.
+- 2026-12-19: src/xychart.js gained `points: true` series (dots, no line); it is shared by the chiller and heat-pump screens,
+  so change it in one branch at a time.
+- 2026-12-19: engine/faults.js is its OWN practice building (one zone, AHU-1, B-1/P-1, CH-1, 20 s steps), not the campus
+  chain: faults like short-cycling and hunting need minutes, the campus is hourly. Alarms and clues are computed from READINGS
+  only, never from the fault id; tests/faults.test.js holds every fault to >= 2 clue kinds and its healthy twin to none and to
+  zero alarms. Tuning the building (UA, mass, coil sizes, gains) moves those: rerun that test. A clue that also fires on the
+  healthy twin is not a clue: compare against `h` (clues(r, h)).
+- 2026-12-19: boiler C_D (engine/boiler.js cdCycling) is a lump that INCLUDES the purge it already computed: `startupKW` is
+  only what the lump adds beyond purge. The fault sim instead charges each start (purge + re-warming metal), because the C_D
+  lump does not grow with the number of starts and short-cycling would cost nothing extra.
+- 2026-12-19: a screen that keeps settings in localStorage lists its keys in shell.js SCREENS (`keys: [...]`) to get "Copy a link to
+  these settings"; rename a key in the app and tests/polish.test.js fails until the row matches. A ?set= link is outside input:
+  shell.js keeps only numbers, true/false and short plain words, so a setting that is free text (a name) will not travel by link.
+- 2026-12-19: the print sheet (style.css `@media print`) hides `button:not(.tile):not(.shell-sort)`, never bare `button`: the
+  number tiles and sortable headers ARE buttons, and a bare `button` printed eight screens without their numbers.
+- 2026-12-19: tools/ui-audit.js waits up to 45 s for data-ready and records `readyMs`; at 15 s, machine load (load average ~25)
+  made Campus count as an error. `AUDIT_ROOT=<checkout>` audits another tree (the release tip) with today's checks.
+- 2026-12-19: white text goes on `var(--fill)`, never `--s1`/`--link` (4.1:1 light, 3.4:1 dark); tests/polish.test.js greps for it.

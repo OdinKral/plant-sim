@@ -65,11 +65,11 @@
     <div id="balance-hour" class="balance"></div>
 
     <h2 class="sec">Buildings and air handlers this hour</h2>
-    <div style="overflow-x:auto"><table class="sheet" id="bldg-table"></table></div>
+    <div style="overflow-x:auto"><table class="sheet" id="bldg-table" data-sort="campus-buildings"></table></div>
 
     <h2 class="sec">Central plant this hour</h2>
     <div class="machine-card"><h3>The machines <span id="machine-sub">water moves at its flow, coloured by its temperature; follows the hour slider and Play</span></h3><div class="machine-wrap" id="machine"></div></div>
-    <div style="overflow-x:auto"><table class="sheet" id="plant-table"></table></div>
+    <div style="overflow-x:auto"><table class="sheet" id="plant-table" data-sort="campus-units"></table></div>
     <div style="overflow-x:auto"><table class="sheet" id="loop-table"></table></div>
 
     <h2 class="sec">The day: which machines carry the load</h2>
@@ -108,14 +108,14 @@
       <tr><th>Layer</th><th>Model</th><th>What it simplifies</th><th>How it is checked</th></tr>
       <tr><td>Buildings</td><td>engine/loads.js (two-node RC, ISO 13790 style) per building, from src/config.js</td><td>One zone per building</td><td>tests/loads.test.js</td></tr>
       <tr><td>Air handlers</td><td>engine/ahu.js, one unit per building from config.ahus: mixing, economizer, heat recovery, coils, fans, VAV reheat (the Air handlers screen opens each one)</td><td>The quick year estimate skips it (fan power from airflow, coil load = room load) until the full year arrives</td><td>Coil loads become the loop loads; fan and humidifier power are in the electric balance</td></tr>
-      <tr><td>Water loops</td><td>Hot water at the buildings' reset temperature, design ΔT; chilled water at 44 °F supply</td><td>No pipe heat loss; pumps at a fixed 25 m head</td><td>Loop load = sum of building coil loads, every hour</td></tr>
+      <tr><td>Water loops</td><td>Hot water at the buildings' reset temperature, design ΔT; chilled water at 44 °F supply</td><td>No pipe heat loss; pumps on a system curve (25 m design head, a DP setpoint holds 35 % of it at no flow) with pump, motor and drive efficiency moving with the operating point (engine/pump.js; the Why screen, lessons 1 and 2)</td><td>Loop load = sum of building coil loads, every hour</td></tr>
       <tr><td>Plant</td><td>Heat pumps lead, boilers trim; chillers staged on capacity and flow (contract.runPlant)</td><td>Parallel units on a common header</td><td>Each unit: contract checkEquipmentResult; plant: output + unmet = load</td></tr>
       <tr><td>Meters</td><td>Electric roll-up of lights, plugs, fans, machines, towers, pumps; gas from boilers; tariff from config</td><td>Energy charges only on this screen (the Electric meters screen has demand and ratchet)</td><td>Meter = sum of its parts, every hour (tests/campus.test.js, within 1 % over a design day and a year)</td></tr>
     </table>
   </section>
 </main>
 <footer class="muted">Everything here is invented: campus, buildings, equipment and weather. Simulated, not measured.</footer>
-<footer class="muted site-foot">Made-up data, for learning. Not affiliated with any institution. Code: <a href="../LICENSE">MIT</a>; text and pictures: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Version 0.3.0, 2026-12-18 (<a href="https://github.com/OdinKral/plant-sim/blob/main/CHANGELOG.md">what changed</a>). <a href="../index.html">All pages and credits</a>.</footer>
+<footer class="muted site-foot">Made-up data, for learning. Not affiliated with any institution. Code: <a href="../LICENSE">MIT</a>; text and pictures: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Version 0.4.0, 2026-12-19 (<a href="https://github.com/OdinKral/plant-sim/blob/main/CHANGELOG.md">what changed</a>). <a href="../index.html">All pages and credits</a>.</footer>
 <script src="engine/psychro.js"></script>
 <script src="engine/contract.js"></script>
 <script src="engine/weather.js"></script>
@@ -125,6 +125,7 @@
 <script src="engine/heatpump.js"></script>
 <script src="engine/boiler.js"></script>
 <script src="engine/ahu.js"></script>
+<script src="engine/pump.js"></script>
 <script src="engine/campus.js"></script>
 <script src="ui.js"></script>
 <script src="plot.js"></script>

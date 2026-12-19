@@ -22,7 +22,7 @@
   const opt = (name) => { try { return require('./' + name + '.js'); } catch (e) { return null; } };
   const E = node
     ? { contract: require('./contract.js'), psychro: require('./psychro.js'), weather: require('./weather.js'), loads: require('./loads.js'),
-      chiller: opt('chiller'), heatpump: opt('heatpump'), boiler: opt('boiler'), ahu: opt('ahu'), controls: opt('controls') }
+      chiller: opt('chiller'), heatpump: opt('heatpump'), boiler: opt('boiler'), ahu: opt('ahu'), controls: opt('controls'), pump: opt('pump') }
     : root.Engine;
   const CFG = node ? require('../config.js') : root.CampusConfig;
   const api = factory(E, CFG);
@@ -36,7 +36,8 @@
   // ---------- every adapter number in ONE place ----------
   const A = {
     fanKWperM3s: 1.6, // specific fan power, supply + return, kW per m³/s (a typical VAV system)
-    loopHeadM: 25, pumpEff: 0.65, // hot- and chilled-water distribution pumps
+    loopHeadM: 25, pumpEff: 0.65, // hot- and chilled-water distribution pumps: design head; constant efficiency without engine/pump.js
+    dpFloorFrac: 0.35, // with engine/pump.js: the DP setpoint holds 35 % of design head at no flow (system curve, not fixed head)
     cwHeadM: 18, cwKgSperKW: 0.054, // condenser water: 3 gpm/ton of reject, 18 m head
     towerKWperKW: 0.01, // tower fans, kW per kW of heat rejected
     groundMeanC: 10, groundSwing: 0.2, groundMinC: 2, groundMaxC: 18, // ground-loop water entering the heat pumps
@@ -109,7 +110,9 @@
     const ahus = {};
     if (o.ahu !== false && E.ahu && E.ahu.units && cfg.ahus) for (const s of E.ahu.units()) ahus[s.building] = s;
     const noAhu = buildings.filter((b) => !ahus[b.id]).map((b) => b.id);
-    const adapters = ['pumps and tower fans', 'ground-loop water temperature'];
+    const adapters = [E.pump ? 'tower fans and condenser pumps' : 'pumps and tower fans', 'ground-loop water temperature'];
+    // distribution pumps are sized to the design-day peaks (engine/pump.js reads flow as a share of this)
+    const pumpDesign = { hwKgS: heatPeak / (CP * buildings[0].hwDT), chwKgS: coolPeak / (CP * buildings[0].chwDT) };
     if (noAhu.length) adapters.unshift(`air handlers for ${noAhu.join(', ')} (fan power from airflow)`);
     for (const k of ['heatpump', 'boiler', 'chiller']) if (!(E[k] && E[k].model)) adapters.push(`${k} (stand-in, constant efficiency)`);
     // controls (engine/controls.js): schedules, setpoints and water resets per building, when the module is loaded and
@@ -124,7 +127,7 @@
       }
       stepOpts = { ctl: E.controls.loadsHook(cfg.controls, tau) };
     } else adapters.push('controls (each building type\u2019s own schedule)');
-    return { cfg, buildings, heatPeakKW: heatPeak, coolPeakKW: coolPeak, plant, adapters, A, stepOpts, ahus };
+    return { cfg, buildings, heatPeakKW: heatPeak, coolPeakKW: coolPeak, plant, adapters, A, stepOpts, ahus, pumpDesign };
   }
 
   // ---------- weather with an outdoor-air override ----------
@@ -140,6 +143,11 @@
 
   const groundC = (oat) => Math.min(A.groundMaxC, Math.max(A.groundMinC, A.groundMeanC + A.groundSwing * (oat - A.groundMeanC)));
   const pumpKW = (kgs, headM) => (kgs * G * headM) / (A.pumpEff * 1000);
+  // Distribution pumps: on a system curve with a DP floor, pump/motor/drive efficiency moving with the point (engine/pump.js,
+  // lesson 1-2 on why.html). Design flow is the loop's design-peak flow. Without engine/pump.js: fixed head, constant efficiency.
+  const loopPumpKW = (campus, kgs, designKgS) => (E.pump && designKgS > 0
+    ? E.pump.wireKW(kgs, designKgS, A.loopHeadM, { dpFloorFrac: A.dpFloorFrac })
+    : pumpKW(kgs, A.loopHeadM));
 
   // ---------- one campus hour ----------
   // states: [{ tm }] per building (carried mass temperatures). Returns { hour, states } with every layer's numbers.
@@ -183,8 +191,8 @@
     const hwDT = bs[0].hwDT, chwDT = bs[0].chwDT;
     const hw = { loadKW: heatKW, supplyC: hwsC, returnC: hwsC - hwDT, flowKgS: heatKW / (CP * hwDT) };
     const chw = { loadKW: coolKW, supplyC: chwC, returnC: chwC + chwDT, flowKgS: coolKW / (CP * chwDT) };
-    hw.pumpKW = pumpKW(hw.flowKgS, A.loopHeadM);
-    chw.pumpKW = pumpKW(chw.flowKgS, A.loopHeadM);
+    hw.pumpKW = loopPumpKW(campus, hw.flowKgS, campus.pumpDesign && campus.pumpDesign.hwKgS);
+    chw.pumpKW = loopPumpKW(campus, chw.flowKgS, campus.pumpDesign && campus.pumpDesign.chwKgS);
 
     // heating plant: heat pumps on the ground loop lead, boilers trim what they leave
     const tg = groundC(wx.tdb);

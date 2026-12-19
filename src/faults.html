@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting: find the fault · plant-sim</title>
+<!-- stamp:head (tools/stamp-pages.js; edit PAGES there, not here) -->
+<meta name="description" content="A made-up building runs with one hidden fault. Read the work order, the alarms and the trends, take readings, make the call; the debrief shows where the clues were.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="plant-sim">
+<meta property="og:title" content="Troubleshooting: find the fault · plant-sim">
+<meta property="og:description" content="A made-up building runs with one hidden fault. Read the work order, the alarms and the trends, take readings, make the call; the debrief shows where the clues were.">
+<meta property="og:url" content="https://odinkral.github.io/plant-sim/src/faults.html">
+<meta property="og:image" content="https://odinkral.github.io/plant-sim/img/og-card.png">
+<meta property="og:image:alt" content="A simple drawing of a made-up campus: buildings joined to a central plant by hot- and chilled-water pipes.">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /stamp:head -->
+<link rel="stylesheet" href="style.css">
+<style>
+  .fx-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .4rem 0; }
+  .fx-card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .8rem 1rem; margin: .8rem 0; }
+  .fx-ticket { border-left: 4px solid var(--s2); }
+  .fx-ticket p.say { font-size: 1.1rem; margin: .3rem 0 .5rem; }
+  .fx-tabs { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .8rem; }
+  .fx-tabs button[aria-selected="true"] { background: var(--ink); color: var(--surface); }
+  .fx-steps { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .fx-cost { color: var(--ink2); font-size: .85em; }
+  .fx-panel table.sheet td:nth-child(2) { text-align: right; font-variant-numeric: tabular-nums; }
+  .fx-trend svg { width: 100%; height: auto; display: block; }
+  .fx-trend .lbl { font-size: 12px; fill: var(--ink); }
+  .fx-trend .tick { font-size: 10px; fill: var(--ink2); }
+  .fx-trend .grid { stroke: var(--grid); }
+  .fx-clue { fill: var(--s4); opacity: .22; }
+  .fx-onset { stroke: var(--s8); stroke-dasharray: 4 3; }
+  .fx-verdict.right { color: var(--s6); } .fx-verdict.wrong { color: var(--s8); }
+  .fx-readings li { margin: .25rem 0; }
+  .fx-alarms td.cleared { color: var(--ink2); }
+  .fx-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .3rem .8rem; margin: .5rem 0; }
+  .fx-choices label { display: flex; gap: .4rem; align-items: baseline; }
+  #fx-debrief[hidden], #fx-play[hidden] { display: none; }
+</style>
+</head>
+<body>
+<noscript><p class="noscript">This page draws and runs its simulation with JavaScript, which is turned off. The text and help pages still read fine; turn JavaScript on to play with the numbers.</p></noscript>
+<script src="shell.js"></script>
+<header>
+  <h1>Troubleshooting: find the fault</h1>
+  <p class="sub">A small made-up building runs with one hidden fault. Read the work order, look at the alarms, screens and trends, go
+    out and take readings, then make your call. Fewer steps, better score; the debrief shows where the clues were.
+    <a href="#how">How this works</a></p>
+</header>
+<main class="fx-main">
+  <section id="results" style="grid-column: 1 / -1">
+    <div class="fx-card">
+      <div class="fx-row">
+        <label for="fx-level">Difficulty</label>
+        <select id="fx-level"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option><option value="random">Random</option></select>
+        <label for="fx-seed">Challenge number</label><input id="fx-seed" type="number" min="1" max="999999" step="1" style="width:7rem">
+        <button type="button" id="fx-new">New challenge</button>
+        <button type="button" id="fx-start">Start this one</button>
+        <a id="fx-share" href="#" class="muted">Share link</a>
+      </div>
+      <p class="muted" id="fx-share-note">Same number, same building, same fault: send the link and see who finds it in fewer steps.</p>
+    </div>
+
+    <div id="fx-play" hidden>
+      <div class="fx-card fx-ticket">
+        <b id="fx-wo">Work order</b>
+        <p class="say" id="fx-ticket"></p>
+        <p class="muted" id="fx-now"></p>
+        <p>Steps so far: <span class="fx-steps" id="fx-steps">0</span> <span class="fx-cost">(alarms are free; each screen or trend point costs 1 the first time; a trip to the equipment costs 2)</span></p>
+      </div>
+
+      <div class="fx-tabs" role="tablist" aria-label="Workstation">
+        <button type="button" role="tab" data-tab="alarms" aria-selected="true">Alarms</button>
+        <button type="button" role="tab" data-tab="screens" aria-selected="false">Screens</button>
+        <button type="button" role="tab" data-tab="trend" aria-selected="false">Trends</button>
+        <button type="button" role="tab" data-tab="field" aria-selected="false">Go and look</button>
+        <button type="button" role="tab" data-tab="call" aria-selected="false">Make the call</button>
+      </div>
+      <div class="fx-card fx-panel" id="fx-tab-alarms" role="tabpanel"></div>
+      <div class="fx-card fx-panel" id="fx-tab-screens" role="tabpanel" hidden></div>
+      <div class="fx-card fx-panel fx-trend" id="fx-tab-trend" role="tabpanel" hidden></div>
+      <div class="fx-card fx-panel" id="fx-tab-field" role="tabpanel" hidden></div>
+      <div class="fx-card fx-panel" id="fx-tab-call" role="tabpanel" hidden></div>
+    </div>
+
+    <div id="fx-debrief" hidden></div>
+
+    <h2 class="sec" id="how">How this works</h2>
+    <p>The building is one zone with one air handler (AHU-1), a hot-water loop (boiler B-1, pump P-1) and an air-cooled chiller (CH-1),
+      simulated every 20 seconds over a day or two of made-up weather. The fault changes the physics: a valve that will not move, a
+      sensor that lies, a pump turning the wrong way. Alarms, trends and screens show only what the BAS reads, the way a real front
+      end does, so a lying sensor lies to you too. A trip to the equipment shows the truth. The <b>healthy twin</b> (the same days
+      without the fault) is what "normal" means in the debrief.</p>
+    <p class="muted">Faults, sources and every simplification are listed on the <a href="help.html?s=faults">help page</a>. Everything
+      here is invented: no real building, equipment or site.</p>
+    <footer class="muted site-foot">Made-up data, for learning. Not affiliated with any institution. Code: <a href="../LICENSE">MIT</a>; text and pictures: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Version 0.4.0, 2026-12-19 (<a href="https://github.com/OdinKral/plant-sim/blob/main/CHANGELOG.md">what changed</a>). <a href="../index.html">All pages and credits</a>.</footer>
+  </section>
+</main>
+<script src="config.js"></script>
+<script src="engine/contract.js"></script>
+<script src="engine/psychro.js"></script>
+<script src="engine/weather.js"></script>
+<script src="engine/boiler.js"></script>
+<script src="engine/trends.js"></script>
+<script src="engine/exports.js"></script>
+<script src="engine/faults.js"></script>
+<script src="engine/export-faults.js"></script>
+<script src="export.js"></script>
+<script src="faults-app.js"></script>
+</body>
+</html>

@@ -22,7 +22,7 @@
   .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: 20px; align-items: center; padding: 18px 20px 6px; max-width: 1020px; }
   .hero h1 { font-size: 28px; margin: 0 0 6px; }
   .hero .lead { font-size: 17px; line-height: 1.45; margin: 0 0 10px; }
-  .hero .go { display: inline-block; background: var(--link); color: #fff; font-weight: 650; padding: 8px 16px; border-radius: 8px; text-decoration: none; margin: 4px 8px 4px 0; }
+  .hero .go { display: inline-block; background: var(--fill); color: #fff; font-weight: 650; padding: 8px 16px; border-radius: 8px; text-decoration: none; margin: 4px 8px 4px 0; }
   .hero .go:hover { filter: brightness(1.1); }
   .splash-slot { aspect-ratio: 16 / 10; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); display: grid; place-items: center; overflow: hidden; }
   .splash-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -30,7 +30,7 @@
   @media (max-width: 760px) { .hero { grid-template-columns: minmax(0, 1fr); } .hero h1 { font-size: 24px; } }
   .path { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; padding: 0; margin: 10px 0 18px; }
   .path li { counter-increment: step; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px 10px 44px; position: relative; }
-  .path li::before { content: counter(step); position: absolute; left: 12px; top: 10px; width: 22px; height: 22px; border-radius: 50%; background: var(--link); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 13px; }
+  .path li::before { content: counter(step); position: absolute; left: 12px; top: 10px; width: 22px; height: 22px; border-radius: 50%; background: var(--fill); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 13px; }
   .path a { font-weight: 650; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin: 6px 0 14px; }
   .card { display: block; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; color: inherit; text-decoration: none; }
@@ -55,24 +55,7 @@
     <p><a class="go" href="src/campus.html">Open the campus →</a> <a href="src/help.html?s=start">Read the 2-minute guide</a></p>
   </div>
   <figure class="splash-slot" data-splash="landing" style="margin:0">
-    <!-- splash slot: the splash-image agent replaces this SVG with <img src="img/splash-landing.webp" alt="..."> (keep data-splash) -->
-    <svg viewBox="0 0 320 200" role="img" aria-label="A simple drawing of the made-up campus: five buildings joined to a central plant by red hot-water and blue chilled-water pipes, with a well field below">
-      <g stroke-width="5" fill="none" stroke-linecap="round">
-        <path d="M160 100 L60 40 M160 100 L260 40 M160 100 L60 150 M160 100 L260 150 M160 100 L160 30" stroke="var(--s8)" opacity=".75"/>
-        <path d="M166 104 L66 44 M166 104 L266 44" stroke="var(--s1)" opacity=".75"/>
-        <path d="M160 120 L160 160" stroke="var(--s6)" opacity=".75"/>
-      </g>
-      <g fill="var(--surface)" stroke="var(--ink2)" stroke-width="1.5">
-        <rect x="30" y="22" width="60" height="36" rx="4"/><rect x="230" y="22" width="60" height="36" rx="4"/>
-        <rect x="30" y="132" width="60" height="36" rx="4"/><rect x="230" y="132" width="60" height="36" rx="4"/>
-        <rect x="130" y="8" width="60" height="30" rx="4"/><rect x="125" y="82" width="70" height="38" rx="5" stroke="var(--ink)"/>
-      </g>
-      <g fill="var(--s6)">
-        <circle cx="140" cy="172" r="3"/><circle cx="152" cy="172" r="3"/><circle cx="164" cy="172" r="3"/><circle cx="176" cy="172" r="3"/>
-        <circle cx="140" cy="184" r="3"/><circle cx="152" cy="184" r="3"/><circle cx="164" cy="184" r="3"/><circle cx="176" cy="184" r="3"/>
-      </g>
-      <text x="160" y="105" text-anchor="middle" font-size="11" fill="var(--ink)" font-family="system-ui, sans-serif">plant</text>
-    </svg>
+    <img src="img/splash-landing.webp" width="1024" height="640" alt="A made-up college quad at sunrise, in soft painted colours: three brick buildings around a green lawn, and below the grass a cutaway of the ground showing a row of deep vertical wells, each a thin U-shaped pipe, with warm and cool water pipes joining them." fetchpriority="high">
   </figure>
 </header>
 <main class="land" style="display:block">
@@ -83,6 +66,12 @@
     <li><a href="src/heatpump.html">A machine</a><br><span class="muted">Click a heat pump, boiler or chiller to look inside it.</span></li>
     <li><a href="src/scenarios.html">Scenarios</a><br><span class="muted">Change a setting and compare the bill, the carbon and the comfort side by side.</span></li>
   </ol>
+
+  <h2>Learn by doing</h2>
+  <nav class="cards" aria-label="Learning screens">
+    <a class="card" href="src/why.html"><b>Why (six lessons)</b><br><span class="muted">Six things the books say, each with a chart to play with: pumps, condensing, radiators, energy signatures and more.</span></a>
+    <a class="card" href="src/faults.html"><b>Find the fault</b><br><span class="muted">A small building with one hidden fault. Read the alarms and trends, walk out for readings, then make the call.</span></a>
+  </nav>
 
   <h2>The campus</h2>
   <nav class="cards" aria-label="Campus screens">
@@ -130,6 +119,6 @@
     <li>Plain HTML and JavaScript, no libraries. Source and tests are in this repository.</li>
   </ul>
 </main>
-<footer class="muted site-foot">Made-up data, for learning. Not affiliated with any institution. Code: <a href="LICENSE">MIT</a>; text and pictures: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Version 0.3.0, 2026-12-18 (<a href="https://github.com/OdinKral/plant-sim/blob/main/CHANGELOG.md">what changed</a>). <a href="index.html">All pages and credits</a>.</footer>
+<footer class="muted site-foot">Made-up data, for learning. Not affiliated with any institution. Code: <a href="LICENSE">MIT</a>; text and pictures: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Version 0.4.0, 2026-12-19 (<a href="https://github.com/OdinKral/plant-sim/blob/main/CHANGELOG.md">what changed</a>). <a href="index.html">All pages and credits</a>.</footer>
 </body>
 </html>

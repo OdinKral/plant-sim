@@ -284,7 +284,7 @@
       g.fillStyle = css('--ink'); g.textAlign = 'left'; g.fillText(r.kWhPerSf.toFixed(1), x0 + acc / xmax * (x1 - x0) + 5, y + bh / 2); g.textAlign = 'right'; });
     g.fillStyle = css('--ink2'); g.textAlign = 'right'; g.textBaseline = 'top'; g.fillText('kWh per ft² per year (stacked by end use)', x1, 2);
     legend($('cmp-legend'), uses.map((u) => [useColor(u), USE_LABEL[u]]));
-    $('cmp-table').innerHTML = `<table class="t"><thead><tr><th>Building</th><th>ft²</th><th>kWh / year</th><th>kWh per ft²</th><th>Average W/ft²</th><th>Own peak W/ft²</th><th>W/ft² at the campus peak (${M.stamp(c.peakHour, 0)})</th><th>Load factor</th></tr></thead><tbody>
+    $('cmp-table').innerHTML = `<table class="t" data-sort="meters-buildings"><thead><tr><th>Building</th><th>ft²</th><th>kWh / year</th><th>kWh per ft²</th><th>Average W/ft²</th><th>Own peak W/ft²</th><th>W/ft² at the campus peak (${M.stamp(c.peakHour, 0)})</th><th>Load factor</th></tr></thead><tbody>
       ${rows.map((r) => `<tr><td>${r.name} <span class="note">(${r.use})</span></td><td>${fmt(r.areaSf)}</td><td>${fmt(r.kWh)}</td><td><b>${r.kWhPerSf.toFixed(1)}</b></td><td>${r.avgWPerSf.toFixed(2)}</td><td>${r.peakWPerSf.toFixed(2)}</td><td>${r.coincidentWPerSf.toFixed(2)}</td><td>${(r.loadFactor * 100).toFixed(0)} %</td></tr>`).join('')}</tbody></table>
       <p class="note">kWh per ft² = ${fmt(rows[0].kWh)} kWh ÷ ${fmt(rows[0].areaSf)} ft² = ${rows[0].kWhPerSf.toFixed(2)} for ${rows[0].name}; average W/ft² = kWh ÷ 8,760 h × 1,000 ÷ ft²; the campus-peak column is each building's kW in the one hour the campus main meter was highest. The central plant (cooling and heating machines) is not in a building's number: it serves them all.</p>`;
   }

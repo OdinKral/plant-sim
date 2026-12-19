@@ -182,7 +182,10 @@
   // ------------------------------------------------------------ PI loops
   /** Step response of a PI loop on a first-order-plus-dead-time process.
    *  loop = { kp (%/unit), tiS, process: { K (unit/%), tauS, deadS }, outMin, outMax, bias }
-   *  opts = { stepSize, seconds, dt, disturbAtS, disturb } → { t[], pv[], sp[], out[], metrics } */
+   *  opts = { stepSize, seconds, dt, disturbAtS, disturb, antiWindup (default true), stuckS (the valve holds at the bias for this long, then frees) } → { t[], pv[], sp[], out[], metrics }
+   *  Windup (Åström & Hägglund, Advanced PID Control, ISA 2006, §3.5 p. 76): when the actuator is at its limit the error
+   *  keeps feeding the integral; once the process catches up the integral must unwind before the output leaves the limit,
+   *  so the loop overshoots. Conditional integration (the default) stops integrating while pinned and pushing further. */
   function stepResponse(loop, opts) {
     const o = Object.assign({ stepSize: 1, seconds: 900, dt: 1 }, opts || {});
     const P = loop.process, n = Math.round(o.seconds / o.dt);
@@ -201,8 +204,9 @@
       const sat = u > hi || u < lo;
       u = clamp(u, lo, hi);
       // conditional integration: stop integrating when the output is pinned and the error would push it further
-      if (!(sat && Math.sign(e) === Math.sign(u - bias))) integ += loop.tiS > 0 ? loop.kp * e * o.dt / loop.tiS : 0;
-      buf.push(u);
+      // o.antiWindup === false: integrate always, so a pinned output winds the integral up (improvement 7, the demo)
+      if (o.antiWindup === false || !(sat && Math.sign(e) === Math.sign(u - bias))) integ += loop.tiS > 0 ? loop.kp * e * o.dt / loop.tiS : 0;
+      buf.push(o.stuckS > 0 && t < o.stuckS ? bias : u); // a stuck valve holds where it was; the controller cannot see it
       const uDelayed = buf.shift();
       const dist = o.disturbAtS !== undefined && t >= o.disturbAtS ? (o.disturb || 0) : 0;
       y = a * y + (1 - a) * (P.K * uDelayed + dist);
@@ -234,6 +238,13 @@
     else verdict = 'stable';
     return { overshootPct: Math.max(0, peak / Math.abs(step || 1) * 100), settleS: settle, crossings, decayRatio: decay,
       outSwingPct: outSwing, verdict };
+  }
+  /** The windup test: a setpoint step worth 60 % of the headroom above the bias (reachable once the valve moves), with the
+   *  valve stuck for 3·(τ + θ) so the controller output rides to its limit while the process cannot answer.
+   *  Returns stepResponse opts { stepSize, stuckS }. */
+  function windupTest(loop) {
+    const hi = loop.outMax === undefined ? 100 : loop.outMax, bias = loop.bias === undefined ? 50 : loop.bias;
+    return { stepSize: 0.6 * (hi - bias) * loop.process.K, stuckS: 3 * (loop.process.tauS + loop.process.deadS) };
   }
   /** SIMC suggested PI gains for the loop's process (τc = θ by default). */
   function simc(process, tauC) {
@@ -316,5 +327,5 @@
 
   return { DAYS, MODES, PRIORITY_NAMES, doyOf, dowOf, dateOf, hhmm, cfgOf, buildingCtl, dayBlocks, modeAt, hoursToOccupied,
     checkWeek, setpointsFor, checkSetpoints, priority, priorityTable, recoveryHours, learnTau, line, trimRespond,
-    trimRespondSeries, stepResponse, stepMetrics, simc, hourControl, loadsHook, diff, apply, scenario, clone };
+    trimRespondSeries, stepResponse, stepMetrics, simc, windupTest, hourControl, loadsHook, diff, apply, scenario, clone };
 });

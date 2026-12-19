@@ -379,6 +379,10 @@ ${sp.unoccHeatC > sp.occHeatC ? ' Night setback heating is above occupied heatin
   }
 
   // --- PI playground
+  // Step-test settings live on the page only (a test, not a config change): step size and the anti-windup switch per loop.
+  const loopTest = {};
+  const stepOf = (i) => (loopTest[i] && loopTest[i].step) || 1;
+  const awOf = (i) => !(loopTest[i] && loopTest[i].aw === false);
   function panelLoop(i) {
     const l = work.loops[i], base = BASE.loops[i];
     P.innerHTML = `<h2>${esc(l.label)}</h2>
@@ -389,21 +393,37 @@ ${sp.unoccHeatC > sp.occHeatC ? ' Night setback heating is above occupied heatin
         <div class="row"><label for="ti">Integral time (s)</label><input id="ti" type="range" min="-1.5" max="1.5" step="0.01" value="${Math.log10(l.tiS / base.tiS)}" style="flex:1"><output id="tiO"></output></div>
         <div class="row"><label>process K</label><input id="pK" type="number" step="0.01" value="${l.process.K}"><label>τ (s)</label><input id="pT" type="number" step="1" value="${l.process.tauS}"><label>θ (s)</label><input id="pD" type="number" step="0.5" value="${l.process.deadS}"></div>
         <div class="row"><button type="button" id="simc">SIMC gains</button><button type="button" id="hunt">Make it hunt</button><button type="button" id="back">config.js gains</button></div>
+        <div class="row"><label for="stepSz">Step size (${esc(l.unit)})</label><input id="stepSz" type="number" step="0.1" min="0.1" value="${fmt(stepOf(i), 2).replace(/,/g, '')}">
+          <label><input type="checkbox" id="aw" ${awOf(i) ? 'checked' : ''}> anti-windup</label> <label for="stuck">valve stuck for (s)</label><input id="stuck" type="number" step="10" min="0" value="${(loopTest[i] && loopTest[i].stuck) || 0}"><button type="button" id="wtest">Windup test</button></div>
       </div><div><p>Verdict: <span class="verdict" id="vd"></span></p><p id="mt" class="muted"></p></div></div>
       <svg id="loopPV" class="ch" role="img" aria-label="Step response"></svg>
-      <svg id="loopOut" class="ch" role="img" aria-label="Controller output"></svg>`;
+      <svg id="loopOut" class="ch" role="img" aria-label="Controller output"></svg>
+      <details class="why" id="whyWindup" ${loopTest[i] && loopTest[i].why ? "open" : ""}><summary>Why a pinned valve makes a loop overshoot (integrator windup)</summary>
+        <p>A valve cannot open past 100 %. Ask for a big change and the output hits its limit; the process climbs as fast as it can,
+        but the error is still there, so the integral keeps adding. By the time the process reaches the setpoint the integral holds
+        far more than the steady output needs, and it has to unwind (the error has to go the other way for a while) before the valve
+        comes off its stop. That unwinding is the overshoot.</p>
+        <p>Try it: press <b>Windup test</b>: a setpoint step while the valve is stuck for a while (the controller cannot tell), then the valve frees. Anti-windup goes off. The grey line is the
+        same loop with anti-windup on. In the field this looks like a discharge air temperature that sails past setpoint every
+        morning after warm-up, or a loop that "kicks" after a valve was stuck or an override was released.</p>
+        <p class="muted">The cure here is conditional integration: stop integrating while the output is pinned and the error would
+        push it further. Source: Åström &amp; Hägglund, <i>Advanced PID Control</i> (ISA 2006), §3.5 Integrator Windup, p. 76.
+        Simplified: one first-order-plus-dead-time process, no rate limit on the actuator, no back-calculation variant.</p></details>`;
     let timer = null;
     const draw = (save) => {
       $('kpO').textContent = fmt(l.kp, 3); $('tiO').textContent = fmt(l.tiS, 0) + ' s';
       const secs = Math.max(600, Math.min(7200, 12 * (l.process.tauS + l.process.deadS)));
-      const r = C.stepResponse(l, { seconds: secs, dt: Math.max(0.25, secs / 2400) });
-      const ref = C.stepResponse(base, { seconds: secs, dt: Math.max(0.25, secs / 2400) });
+      const so = { seconds: secs, dt: Math.max(0.25, secs / 2400), stepSize: stepOf(i), stuckS: (loopTest[i] && loopTest[i].stuck) || 0 };
+      const r = C.stepResponse(l, Object.assign({ antiWindup: awOf(i) }, so));
+      // Anti-windup off: the grey line is THIS loop with it on, so the difference is windup alone.
+      const ref = awOf(i) ? C.stepResponse(base, so) : C.stepResponse(l, so);
       const m = r.metrics;
       $('vd').textContent = m.verdict; $('vd').className = 'verdict ' + m.verdict.split(' ')[0];
       $('mt').textContent = `overshoot ${fmt(m.overshootPct, 0)} %, settles (±5 %) ${m.settleS === null ? 'never in this window' : 'in ' + fmt(m.settleS, 0) + ' s'}, crosses the setpoint ${m.crossings} times, decay ratio ${fmt(m.decayRatio, 2)} (¼ is the old textbook target).`;
       const ticks = []; for (let k = 0; k <= 6; k++) ticks.push({ x: secs * k / 6, label: fmt(secs * k / 6, 0) + ' s' });
-      chart($('loopPV'), { xs: r.t, h: 220, xticks: ticks, ylabel: 'process (step of 1 ' + l.unit + ')', series: [{ label: 'setpoint', color: css('--ink2'), dash: '4 4', ys: r.sp.map((v) => v - r.y0) }, { label: 'config.js gains', color: css('--grid'), w: 3, ys: ref.pv.map((v) => v - ref.y0) }, { label: 'process value', color: css('--s1'), ys: r.pv.map((v) => v - r.y0) }] });
+      chart($('loopPV'), { xs: r.t, h: 220, xticks: ticks, ylabel: `process (step of ${fmt(stepOf(i), 2)} ${l.unit})`, series: [{ label: 'setpoint', color: css('--ink2'), dash: '4 4', ys: r.sp.map((v) => v - r.y0) }, { label: awOf(i) ? 'config.js gains' : 'same loop, anti-windup on', color: css('--grid'), w: 3, ys: ref.pv.map((v) => v - ref.y0) }, { label: 'process value', color: css('--s1'), ys: r.pv.map((v) => v - r.y0) }] });
       chart($('loopOut'), { xs: r.t, h: 130, xticks: ticks, ylabel: 'output %', ylo: 0, yhi: 100, series: [{ label: 'controller output', color: css('--s2'), ys: r.out }] });
+      if (!awOf(i)) $('mt').textContent += ` Anti-windup is OFF: overshoot ${fmt(m.overshootPct, 0)} % against ${fmt(ref.metrics.overshootPct, 0)} % with it on.`;
       if (save) { clearTimeout(timer); timer = setTimeout(() => commit(`${l.id}: kp ${fmt(l.kp, 3)}, Ti ${fmt(l.tiS, 0)} s`), 500); }
     };
     $('kp').oninput = (e) => { l.kp = +(base.kp * Math.pow(10, +e.target.value)).toPrecision(3); draw(true); };
@@ -413,6 +433,11 @@ ${sp.unoccHeatC > sp.occHeatC ? ' Night setback heating is above occupied heatin
     $('simc').onclick = () => setG(C.simc(l.process));
     $('hunt').onclick = () => { const g = C.simc(l.process); setG({ kp: g.kp * 6, tiS: g.tiS / 4 }); };
     $('back').onclick = () => { work.loops[i] = C.clone(base); panelLoop(i); commit(`${l.id}: back to config.js`); };
+    const lt = () => (loopTest[i] = loopTest[i] || {});
+    $('stepSz').onchange = (e) => { const v = parseFloat(e.target.value); if (v > 0) { lt().step = v; draw(false); } };
+    $('aw').onchange = (e) => { lt().aw = e.target.checked; draw(false); };
+    $('stuck').onchange = (e) => { const v = parseFloat(e.target.value); if (v >= 0) { lt().stuck = v; draw(false); } };
+    $('wtest').onclick = () => { const wt = C.windupTest(l); lt().step = +wt.stepSize.toPrecision(2); lt().stuck = Math.round(wt.stuckS); lt().aw = false; lt().why = true; panelLoop(i); };
     draw(false);
   }
 

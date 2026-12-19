@@ -22,6 +22,9 @@ teaching toy and a conversation starter, not a design tool.
 - **Click any number** in a tile or calculation table to see its formula, the numbers that went in and the answer.
 - **Export CSV** under each title downloads what the screen shows now, with the units in the column headers.
 - **Help for this screen** is under each title and in the menu.
+- **Copy a link to these settings** (beside the help link on the machine, building, weather and first-model screens) copies
+  a link that opens the screen with your sliders where you left them, so you can send someone exactly what you are looking at.
+  Campus, Electric meters and Find the fault already keep their view in the address bar.
 - The menu on the left (or behind ☰ on a phone) lists every screen. The **First model (one week)** group is the simpler
   model the site began with: 4 buildings and air-source heat pumps, one week. It is kept because it is quick to play with.
 
@@ -29,12 +32,14 @@ teaching toy and a conversation starter, not a design tool.
 
 | Key | What it does |
 |---|---|
+| Tab (first press on a page) | Shows **Skip to the screen**; Enter jumps past the menu to the screen's title |
 | Tab / Shift+Tab | Move between controls, links and clickable numbers |
 | ← → (on a slider) | Move the slider one step; Page Up / Page Down move further |
 | Enter or Space (on a number or table row) | Open its maths |
+| Enter (on a table header with ↕) | Sort the table by that column; again to reverse |
 | Enter (in a typed slider end) | Keep the value you typed |
 | Escape (in a typed slider end) | Cancel the edit |
-| Escape (phone menu open) | Close the menu |
+| Escape (phone menu open) | Close the menu and go back to ☰ |
 
 ## Units
 

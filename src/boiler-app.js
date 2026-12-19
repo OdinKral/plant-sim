@@ -21,7 +21,7 @@
     const c = D.condensing;
     return {
       type: DP.boilerType, count: DP.count, inputKW: c.ratedInputKW, turndown: c.turndown, o2FullPct: c.o2FullPct, o2LowPct: c.o2LowPct,
-      approachFullK: c.approachFullK, jacketPct: 100 * c.jacketFrac, cycleWaterKg: c.cycleWaterKg, diffK: c.diffK,
+      approachFullK: c.approachFullK, jacketPct: 100 * c.jacketFrac, cycleWaterKg: c.cycleWaterKg, diffK: c.diffK, cd: c.cdCycling,
       piping: DP.piping, valves: DP.valves, staging: DP.staging, secMinPct: 100 * DP.secMinFrac,
       designLoadKW: DP.designLoadKW, designOatC: DP.designOatC, supplyC: DP.emitter.designSupplyC, returnC: DP.emitter.designReturnC, n: DP.emitter.n,
       resetOatLoC: DP.reset.oatLoC, resetHwsHiC: DP.reset.hwsHiC, resetOatHiC: DP.reset.oatHiC, resetHwsLoC: DP.reset.hwsLoC,
@@ -45,7 +45,7 @@
       // the slider sets the full-fire approach; low fire keeps the type's ratio to it
       approachFullK: q.type === 'noncondensing' ? typeDefault.approachFullK * scaleA : q.approachFullK,
       approachLowK: q.type === 'noncondensing' ? typeDefault.approachLowK * scaleA : typeDefault.approachLowK * scaleA,
-      jacketFrac: q.jacketPct / 100, cycleWaterKg: q.cycleWaterKg, diffK: q.diffK,
+      jacketFrac: q.jacketPct / 100, cycleWaterKg: q.cycleWaterKg, diffK: q.diffK, cdCycling: q.cd,
     });
   }
   function plant(q) {
@@ -97,6 +97,7 @@
     { key: 'jacketPct', label: 'Jacket loss (of rated input, hot)', min: 0, max: 3, step: 0.1, show: (v) => `${fmt(v, 1)} %` },
     { key: 'cycleWaterKg', label: 'Water heated between on and off', min: 20, max: 2000, step: 10, ui: (kg) => kg / 3.785, back: (g) => g * 3.785, show: (v) => `${fmt(v)} gal (${fmt(v * 3.785)} L)` },
     { key: 'diffK', label: 'On/off differential', min: 2, max: 30, step: 1, ui: U.dF, back: U.dC, show: (v) => `${fmt(v)} °F (${fmt(U.dC(v), 1)} K)` },
+    { key: 'cd', label: 'Cycling degradation C_D (start-up losses)', min: 0, max: 0.4, step: 0.01, show: (v) => `${fmt(v, 2)}${v >= 0.15 && v <= 0.25 ? ' (inside the book range 0.15-0.25)' : v === 0 ? ' (purge only)' : ''}` },
     { group: 'Piping and staging' },
     { key: 'piping', label: 'Piping', type: 'select', options: [['primary-secondary', 'primary/secondary (decoupler)'], ['variable-primary', 'variable primary (no decoupler)']] },
     { key: 'staging', label: 'Staging', type: 'select', options: [['leadLag', 'few at high fire (lead/lag)'], ['manyLowFire', 'many at low fire']] },
@@ -554,6 +555,25 @@
     };
     return [effChart, dewChart];
   }
+  // Why short-cycling wastes fuel (improvement 8; book check 11 % at run fraction 0.5, C_D 0.2: 1/(1 − 0.2·0.5) − 1): one boiler's efficiency across low loads, with and without the C_D lump.
+  function cycleSpec() {
+    const lx = []; for (let p = 1; p <= 40; p += 0.5) lx.push(p);
+    const ewt = hr.units[0] ? hr.decoupler.boilerInC : U.C(120);
+    const effAtLoad = (sp, pct) => {
+      const r = B.simulate(sp, { mode: 'heat', loadKW: sp.ratedInputKW * pct / 100, enteringWaterC: ewt, leavingSetpointC: ewt + 11, oatC: 5 });
+      return r.inputKW > 0 ? 100 * r.efficiency : NaN;
+    };
+    const s0 = Object.assign({}, S, { cdCycling: 0 }), sHi = Object.assign({}, S, { cdCycling: 0.25 });
+    return {
+      title: 'Efficiency vs load on one boiler', note: `water in ${fmt(U.F(ewt))} °F; below min fire the burner cycles`, unit: '% (HHV)', x: lx,
+      xLabel: 'load (% of one boiler\u2019s rated input)',
+      series: [{ name: 'purge only (C_D 0)', color: '--s3', data: lx.map((p) => effAtLoad(s0, p)) },
+        { name: `this page (C_D ${fmt(S.cdCycling || 0, 2)})`, color: '--s2', data: lx.map((p) => effAtLoad(S, p)) },
+        { name: 'C_D 0.25 (top of the range)', color: '--s8', data: lx.map((p) => effAtLoad(sHi, p)) }],
+      marks: [{ x: 100 / S.turndown, label: `min fire ${fmt(100 / S.turndown)} %: cycling below`, color: '--ink2', dash: true }],
+      vFmt: (v) => `${fmt(v, 1)} %`, hxFmt: (v) => `${fmt(v, 1)} % load`,
+    };
+  }
   function whyLine() {
     const u = hr.units[0];
     const el = document.getElementById('why');
@@ -563,12 +583,12 @@
       ${u.flueC < u.dewPointC && S.type !== 'noncondensing' ? `below the dew point, so ${pct(u.condensedFrac, 0)} of the vapour gives back its latent heat.` : 'above the dew point, so the latent heat (about a tenth of the fuel) goes up the flue.'}`;
   }
   function lossBars() {
-    const L = { heat: hr.outputKW, dry: 0, latent: 0, vapour: 0, condensate: 0, jacket: 0, purge: 0 };
+    const L = { heat: hr.outputKW, dry: 0, latent: 0, vapour: 0, condensate: 0, jacket: 0, purge: 0, startup: 0 };
     for (const u of hr.units) for (const k of Object.keys(u.losses)) L[k] += u.losses[k];
     const tot = hr.gasKW, host = document.getElementById('losses');
     if (!(tot > 0)) { host.innerHTML = '<p class="muted">No fuel burned this hour.</p>'; return; }
     const parts = [['heat', 'into the water', '--s6'], ['latent', 'latent heat of vapour not condensed', '--s7'], ['dry', 'hot dry flue gas', '--s2'],
-      ['vapour', 'sensible heat of vapour', '--s4'], ['condensate', 'warm condensate', '--s1'], ['jacket', 'jacket (casing)', '--s5'], ['purge', 'purge air on restarts', '--s8']];
+      ['vapour', 'sensible heat of vapour', '--s4'], ['condensate', 'warm condensate', '--s1'], ['jacket', 'jacket (casing)', '--s5'], ['purge', 'purge air on restarts', '--s8'], ['startup', 'other start-up losses (C_D)', '--s7']];
     host.innerHTML = parts.map(([k, name, col]) => `<div class="lb"><span class="lbn">${name}</span><span class="lbb"><i style="width:${(100 * L[k]) / tot}%;background:${css(col)}"></i></span><span class="lbv">${pct(L[k] / tot)} · ${fmt(U.mbh(L[k]))} MBH</span></div>`).join('');
     document.getElementById('loss-note').textContent = `${fmt(U.mbh(tot))} MBH of gas (HHV)`;
   }
@@ -601,7 +621,7 @@
   function seasonTable() {
     const rows = season.rows;
     const best = Math.max(...rows.map((r) => r.totals.seasonalEff));
-    document.getElementById('season-table').innerHTML = `<table class="sheet"><thead><tr><th>Reset schedule</th><th>Season efficiency</th><th>Hours condensing</th><th>Gas</th><th>Cost</th><th>CO₂</th><th>Heat not delivered</th></tr></thead><tbody>${
+    document.getElementById('season-table').innerHTML = `<table class="sheet" data-sort="boiler-season"><thead><tr><th>Reset schedule</th><th>Season efficiency</th><th>Hours condensing</th><th>Gas</th><th>Cost</th><th>CO₂</th><th>Heat not delivered</th></tr></thead><tbody>${
       rows.map((r) => { const t = r.totals; return `<tr class="${r.id === 'yours' ? 'open' : ''}"><td>${r.name}</td><td>${t.seasonalEff === best ? '<b>' : ''}${pct(t.seasonalEff)}${t.seasonalEff === best ? '</b>' : ''}</td><td>${pct(t.hoursCondensing / Math.max(1, t.hoursOn), 0)}</td><td>${fmt(t.therms)} therms</td><td>$${fmt(t.cost)}</td><td>${fmt(t.co2Kg / 1000, 1)} t</td><td>${t.unmetKWh > 1 ? `<b>${fmt(U.mbh(t.unmetKWh) / 1000, 1)} MMBtu</b>` : '0'}</td></tr>`; }).join('')}</tbody></table>`;
     const a = rows[0].totals, y = season.yours;
     document.getElementById('season-line').innerHTML = `Over a made-up year (${fmt(y.hoursOn)} heating hours), your reset runs at <b>${pct(y.seasonalEff)}</b> and condenses ${pct(y.hoursCondensing / Math.max(1, y.hoursOn), 0)} of the hours.
@@ -628,7 +648,7 @@
       ['Combustion and dew point', 'methane stoichiometry; IAPWS-IF97', 'gas = pure methane (real gas has a little ethane: dew point ~1 °F higher); dry combustion air', 'Purdue ME 418 table within ±0.75 pt; IF97 tables exact', 'high'],
       ['Efficiency by losses', 'heat-loss (indirect) method, HHV basis', 'mean heat capacities; no CO or unburned gas; flue leaves a "typical" approach above the inlet water', 'Purdue table; rated point lands mid-90s %', 'high for the shape, medium for any one product'],
       ['Approach vs firing rate', 'linear from min to full fire (typical)', 'real heat exchangers are not linear; no fouling', 'none: labelled typical', 'low-medium'],
-      ['Cycling', 'on/off thermostat with a differential, anti-short-cycle cap, purge at full-fire airflow', 'no ignition ramp losses; one lumped water mass', 'energy closes to 1e-6', 'medium'],
+      ['Cycling', 'on/off thermostat with a differential, anti-short-cycle cap, purge at full-fire airflow, plus a C_D part-load factor (0.2) for the other start-up losses', 'one lumped water mass; C_D is one number for every burner', 'energy closes to 1e-6; PLF pinned to the book formula (Wijeysundera 2016 p. 642)', 'medium'],
       ['Radiators and coils', 'Q ∝ ΔT_mean^n, valves throttle flow', 'every coil identical; no air-side or night setback', 'design hour returns the design return', 'medium'],
       ['Decoupler, staging', 'mixing at the common pipe; identical boilers', 'no pump curves; boiler pumps at fixed design flow', 'mass and energy close', 'high for the mixing, medium for the plant'],
       ['Season', 'bin method over a made-up climate', 'load depends on outdoor air only (no sun, people, schedule)', 'bins sum to 8,760 h', 'medium'],
@@ -637,12 +657,13 @@
   }
 
   // ---------- render ----------
-  const hosts = { why: document.getElementById('why-charts'), day: document.getElementById('day'), season: document.getElementById('season-charts') };
-  let whyC = null, dayC = null, seasonC = null;
+  const hosts = { why: document.getElementById('why-charts'), cyc: document.getElementById('cycle-chart'), day: document.getElementById('day'), season: document.getElementById('season-charts') };
+  let whyC = null, dayC = null, seasonC = null, cycC = null;
   function render() {
     tiles(); warnings(); whyLine(); lossBars(); seasonTable(); sheetTable();
     window.Machines.mount(document.getElementById('machine'), window.Machines.boiler(hr, P.count), (id) => openMath(id, true));
     const ws = whySpecs(), ds = daySpecs(), ss = seasonSpecs();
+    if (!cycC) cycC = chart(hosts.cyc, cycleSpec()); else cycC.update(cycleSpec());
     if (!whyC) { whyC = ws.map((s) => chart(hosts.why, s)); dayC = ds.map((s) => chart(hosts.day, s)); seasonC = ss.map((s) => chart(hosts.season, s)); howSure(); }
     else { ws.forEach((s, i) => { whyC[i].update(s); }); ds.forEach((s, i) => { dayC[i].update(s); }); ss.forEach((s, i) => { seasonC[i].update(s); }); }
     if (openId) openMath(openId);

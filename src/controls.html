@@ -29,7 +29,7 @@
   input[type=number] { width: 78px; font-variant-numeric: tabular-nums; }
   input[type=range] { padding: 0; }
   button { cursor: pointer; } button:hover { border-color: var(--s1); }
-  button.primary { background: var(--s1); color: #fff; border-color: var(--s1); font-weight: 600; }
+  button.primary { background: var(--fill); color: #fff; border-color: var(--fill); font-weight: 600; }
   button[aria-pressed=true] { border-color: var(--s1); box-shadow: inset 0 0 0 1px var(--s1); font-weight: 600; }
   #tree { font-size: 13px; }
   #tree details { margin: 2px 0 4px; } #tree summary { cursor: pointer; font-weight: 600; padding: 2px 0; }
@@ -46,7 +46,7 @@
   .lane .tick { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); pointer-events: none; }
   .blk { position: absolute; top: 2px; bottom: 2px; border-radius: 4px; color: #fff; font-size: 11px; line-height: 22px; padding: 0 4px;
     overflow: hidden; white-space: nowrap; cursor: grab; touch-action: none; user-select: none; }
-  .blk.occ { background: var(--s1); } .blk.standby { background: var(--s4); color: #191919; }
+  .blk.occ { background: var(--fill); } .blk.standby { background: var(--s4); color: #191919; }
   .blk .x { position: absolute; right: 2px; top: 0; font-size: 12px; opacity: .8; cursor: pointer; }
   .blk::before, .blk::after { content: ''; position: absolute; top: 0; bottom: 0; width: 6px; cursor: ew-resize; }
   .blk::before { left: 0; } .blk::after { right: 0; }
@@ -121,6 +121,6 @@
 <script src="engine/export-controls.js"></script>
 <script src="export.js"></script>
 <script src="controls-app.js"></script>
-<footer class="muted site-foot">Made-up data, for learning. Not affiliated with any institution. Code: <a href="../LICENSE">MIT</a>; text and pictures: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Version 0.3.0, 2026-12-18 (<a href="https://github.com/OdinKral/plant-sim/blob/main/CHANGELOG.md">what changed</a>). <a href="../index.html">All pages and credits</a>.</footer>
+<footer class="muted site-foot">Made-up data, for learning. Not affiliated with any institution. Code: <a href="../LICENSE">MIT</a>; text and pictures: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Version 0.4.0, 2026-12-19 (<a href="https://github.com/OdinKral/plant-sim/blob/main/CHANGELOG.md">what changed</a>). <a href="../index.html">All pages and credits</a>.</footer>
 </body>
 </html>

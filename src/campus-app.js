@@ -198,7 +198,7 @@
       const tip = on ? `${u.id}: ${u.kind === 'chiller' ? fmt(tons(r.outputKW), 1) + ' tons' : fmt(mbh(r.outputKW)) + ' MBH'}` : `${u.id}: off`;
       chips += `<a href="${hrefOf(KIND_SCREEN[u.kind], screenParams('unit=' + encodeURIComponent(u.id)))}" aria-label="${esc(tip)}"><title>${esc(tip)}</title>` +
         `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" rx="3" style="fill:var(${on ? col : '--surface'});stroke:var(${col});stroke-width:1.5"/>` +
-        `<text class="bv" x="${x + cw / 2}" y="${y + 15}" text-anchor="middle" style="fill:var(${on ? '--bg' : '--ink2'});font-size:10px">${esc(u.id)}</text></a>`;
+        `<text class="bv" x="${x + cw / 2}" y="${y + 15}" text-anchor="middle" style="fill:var(${on ? '--on-' + col.slice(2) : '--ink2'});font-size:10px">${esc(u.id)}</text></a>`;
     });
     const plantBox = `<rect x="${plant.x}" y="${plant.y}" width="${plant.w}" height="${plant.h}" rx="8" style="fill:var(--surface);stroke:var(--ink2);stroke-width:1.5"/>` +
       `<text class="bl" x="${plant.x + 8}" y="${plant.y + 16}">Central plant</text>` + chips;

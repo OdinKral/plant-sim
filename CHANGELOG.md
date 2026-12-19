@@ -2,6 +2,74 @@
 
 All data in plant-sim is made up. Versions are in `VERSION` and printed in every page footer.
 
+## 0.4.0, 2026-12-19: why things happen, and finding what broke
+
+Polish round 3:
+
+- **Sortable tables**: click (or Enter on) a header to sort Campus buildings and plant units, Meters buildings, Air-handler zones,
+  the Boiler season table, Trend-log statistics and Find-the-fault alarms; again to reverse. The header row stays in view while
+  you scroll the page. Calculation sheets keep their step order.
+- **When something breaks, the screen says so**: one line under the title instead of a half-drawn screen and silence.
+- **Printing** keeps the number tiles (they were hidden on eight screens) and the table headers.
+- **Contrast in drawings**: the Campus plant chips (B-1, B-2 were 2.6:1) and the Ground loop's in/out labels now pass AA.
+- `tools/ui-audit.js` also counts SVG text contrast and a print pass, and records how long each page took to draw;
+  `tools/flows-check.js` walks a sort and a fault; `tools/polish-sheet.js` makes the before/after sheet.
+
+Polish round 2:
+
+- **Copy a link to these settings** on the eight screens that keep their sliders in the browser (air handlers, boiler,
+  buildings, chiller plant, ground loop, heat pump, weather, the first model): the link opens the screen as you left it.
+  Only that screen's own settings are read from a link, and only numbers, true/false and short plain words.
+- **Keyboard**: the first Tab on every screen offers "Skip to the screen"; on a phone the closed menu is no longer 20 hidden
+  Tab stops, opening it moves focus in and Escape hands it back to ☰ (which now says whether the menu is open).
+  Typed slider ends keep the focus ring.
+- **Contrast**: white text now sits on one darker blue (`--fill`, 5.9:1) in both themes: Controls' "Run before / after" and
+  occupied blocks, Trend logs' "Run and log", the landing's "Open the campus" and step numbers, Export on hover. The
+  "Mechanical cooling" badge uses the link blue.
+- **Less motion** when the system asks for it: transitions and animations stop everywhere, not only in the machine drawings.
+- `tools/ui-audit.js` (the polish scoreboard: errors, sideways scroll, a11y and contrast misses on every page at three sizes)
+  and `tools/flows-check.js` (skip link, phone menu, shared link); the ratchet lives in `docs/POLISH-LEDGER.md`.
+
+New screens and engines:
+
+- **Landing picture**: a painted cutaway of the made-up quad (buildings above, a row of ground-loop wells below) replaces the line drawing
+  in the landing page's picture slot. An iteration; a better round is planned. Receipt: `img/splash-landing.receipt.md`.
+- **Landing cards** for the two new screens: **Why (six lessons)** and **Find the fault**.
+- **Thermostat demo engine** ("the thermostat placebo"): one made-up room and cooling unit, minute by minute, in
+  `src/engine/thermostat.js`. For an on/off unit, a 60 °F setpoint reaches 72 °F at the same minute as a 72 °F setpoint, then
+  overshoots and uses more electricity; two-stage and variable-speed units are the honest exceptions. `tools/thermostat-demo.js
+  OUTDIR` writes charts (SVG), CSV and a summary. Tests in `tests/thermostat.test.js`. No screen yet.
+- **Forum cases** (`cases/forum-cases.yaml`, `docs/FORUM-CASES.md`): 61 solved troubleshooting cases from public forums,
+  each cited with a link and a short attributed quote, checked by `tools/forum-cases.py`. Data and docs only; no screen yet.
+- **Equipment numbers** (`docs/EQUIPMENT-NUMBERS.md`, `docs/data/equipment-fits.json`): generic fitted ranges for VAV
+  K-factors, boiler efficiency vs return water, chiller part load, heat-pump curves, fans, towers, unit ventilators and
+  desiccant wheels, with sources by title and number (no maker table copied), plus measured heat-pump field values from a
+  public NREL report (`docs/data/nrel-heatpump-field.csv`). Data and docs only; checked by `tests/equipment-fits.test.js`.
+- **Why screen** (`why.html`): six lessons from the HVAC books, each a plain-words "why" and a chart to play with, each pinned
+  to its cited number by a test (`tests/why.test.js`): pumps vs the cube law; pump, motor and drive efficiency; the condensing
+  knee near 130 °F and why rated efficiency is not reached; radiators (n = 1.3) vs radiant floors (n ≈ 1.1) on the reset line;
+  an energy signature of the campus year; tower fans vs chillers for condenser water. Books cited by title and page only.
+- **Campus pumps ride the system curve.** The hot- and chilled-water distribution pumps used a fixed 25 m head, so half flow
+  cost half the power. They now follow a system curve with a 35 % pressure floor and pump/motor/drive efficiency that moves
+  with the operating point (`src/engine/pump.js`). Design-point power is unchanged; part-load pump energy falls.
+- `chiller.js` gains `cwOptimum` (condenser-water sweep at fixed staging) and a `fixedN` plant option; `boiler.js` gains
+  `EMITTERS`, `emitterSupplyC`, `emitterReset`; `xychart.js` gains dot-only series (`points: true`).
+- **Find the fault** (new screen, `faults.html`): a small made-up building runs a day or two with one hidden fault, from a
+  library of 11 (stuck valves, a drifting, a frozen and an out-of-range sensor, a short-cycling boiler, a pump turning
+  backwards, a chiller low on refrigerant, a fouled coil, a stuck economizer damper, a forgotten override). Read the work
+  order, the alarms, equipment screens and trends; walk out for readings; make the call. Each step counts. The debrief
+  replays the trend with the clues shaded against a healthy twin of the same days, and explains the usual wrong guesses.
+  A challenge number replays the same building and fault, so a link can be shared. Each fault cites its symptom source and
+  says what is simplified. Trends export as CSV, one row a minute.
+- **Why a pinned valve makes a loop overshoot** (Controls screen, each PI loop): a step size, an anti-windup switch, a
+  "valve stuck for" time and a **Windup test** button, with a "why" panel (Åström & Hägglund, *Advanced PID Control*, §3.5,
+  p. 76). Default results are unchanged; tests pin that anti-windup off overshoots far more after a stuck valve frees.
+- **Why short-cycling wastes fuel** (Boiler screen): boilers now carry a cycling degradation coefficient C_D (0.2, inside
+  the 0.15-0.25 range of Wijeysundera 2016, p. 642), as the heat pump already did: part-load factor
+  PLF = 1 − C_D·(1 − run fraction) below minimum fire. The purge loss the page already worked out counts as one piece of
+  that lump, never twice; the rest shows as "other start-up losses". A C_D slider and an efficiency-vs-load chart show it.
+  Cycling hours now burn more gas than in 0.3.0 (about 11 % more at half-time running).
+
 ## 0.3.0, 2026-12-18: the sim keeps its people comfortable, and says so
 
 - **Standard scores**: the Scenarios screen now shows the five core scores of BOPTEST, the controller test bench of IBPSA
