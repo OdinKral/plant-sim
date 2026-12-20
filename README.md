@@ -234,6 +234,42 @@ better but the library get cold; push the warm-up earlier and watch the cold hou
   turned machine load into "errors" twice, so ready time is now measured, not judged; and a print sheet that hid `button`
   hid every number, because the numbers are buttons. Earlier lesson recurred? Yes: the new checks found 17 misses that
   round 2's "21/21 clean" could not see, the same shape as round 1's "0".
+- **Outcome 2026-12-19 (polish round 4):** the site-wide units switch, done whole: `src/units.js` (one module, by kind), the
+  IP/SI switch on 11 screens (remembered, shared with Controls' and Trend logs' own buttons, carried by share links), and
+  every machine and campus screen moved onto it with a test row each (`tests/units-screens.test.js`, which also fails if a
+  `units: true` screen has no row). Remains: Why, Find the fault and the first model (round 5's #1), loading states, a
+  glossary. Lessons: a unit kind must say which ENGINE unit it takes (helpers caught W passed where kW was meant, and params
+  stored in tons and gpm, not SI); and rewriting HTML to prepend a note silently dropped a button's click. Earlier lesson
+  recurred? Yes, the round-2 one: a check by hand (does Plant's share button copy?) found a bug no script looked for; it is
+  flows-check flow 7 now.
+- **Outcome 2026-12-19 (polish round 5):** the units switch now reaches every screen with numbers (Why, Find the fault, Plant,
+  Dashboard; a `mass` and a `tonne` kind), and long runs say "working on it" through one shell helper,
+  `CampusShell.busy` (aria-busy, one status line, a seconds clock; Campus year and Download all, Scenarios, Trend logs).
+  Remains: a glossary, axe-core as a second opinion, canvas chart text, the fixed °F prose in why.html and the engine's
+  fault texts. Lessons: an IP-stored model (the first model) can join the switch by converting at the edge, so saved
+  settings and share links keep working; a busy line must not dim what it covers (dimmed numbers fail AA). Earlier lesson
+  recurred? Partly: round 4's "a row per screen" test caught the half-finished state (a screen flagged with no row yet)
+  while helpers worked in parallel, which is what it is for.
+- **Outcome 2026-12-19 (polish round 6):** one glossary from one source each (docs/help/glossary.md for abbreviations and words,
+  src/units.js NAMES for units), stamped to src/glossary.js; the shell marks each term's first use as `<abbr>` on every
+  screen, with a tap tip on touch screens and Help → Glossary. The last fixed units joined the switch: Campus CO₂, the Find
+  the fault gauges reading, and why.html's prose numbers (`Units.prose`). Remains: keyboard reach for the glossary meanings,
+  axe-core, canvas chart text, in-place units for the reloading screens. Lessons: marking text at run time can break a screen
+  that writes `el.firstChild.textContent`, so the marker never splits such a node and tools/glossary-check.js proves every page
+  reads the same with and without it. Earlier lesson recurred? Yes, round 3's: a blocked file in the check set off the fault
+  line, so the first "with vs without" comparison failed on every page until the check served an empty glossary instead.
+- **Outcome 2026-12-19 (polish round 7):** axe-core (pinned 4.14.1, a dev tool outside the repo) now cross-checks ui-audit
+  through `tools/axe-check.js`. It found 413 problems on 18 of 21 pages that ui-audit scored clean, and they are now 0 on 21/21:
+  - one main landmark per page, with each screen's own note inside it;
+  - skip links whose href resolves;
+  - "off" rows and controls in grey ink instead of opacity (they were near 2:1);
+  - 24 px tree and lesson targets;
+  - no empty table headers;
+  - the campus map named by its own text.
+  The glossary is now reachable from the keyboard ("Terms on this screen", one Tab stop), and sideways-scrolling boxes on a
+  phone get a Tab stop. Remains: canvas chart text, in-place units, the glossary's plain words on screens. Lesson: a home-made
+  audit sees only what we thought to count (here opacity and landmarks), so a second, independent tool gets the same ratchet.
+  Earlier lesson recurred? Round 3's "21/21 clean was blind": the same blindness, found by a different method this time.
 
 ## Test
 

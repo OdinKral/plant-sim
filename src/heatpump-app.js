@@ -14,7 +14,10 @@
     designKW: 150, designOatC: designTdb, balanceC: 16, resetOn: 'on', hotC: 45, mildC: 32,
     dayMinC: -15, dayMaxC: -5, hrCoolPct: 50,
   };
-  const KEY = 'heatpump-params', RKEY = 'heatpump-ranges';
+  // Units (polish r4 2026-12-19): every number in a unit goes through units.js, so the shell's IP/SI switch reaches it.
+  // Sliders are written in IP display units and shown through Units.slider. kW stays kW in both systems (tons/MBH beside).
+  const X = window.Units, IP = X.mode() === 'IP';
+  const KEY = 'heatpump-params', RKEY = X.rangeKey('heatpump-ranges');
 
   const H = window.Engine.heatpump;
   const U = window.Engine.contract.U;
@@ -22,8 +25,11 @@
   const XY = window.XYChart;
   const CP = H.CP_WATER;
   const fmt = (v, d = 0) => (isFinite(v) ? Number(Math.abs(v) < 0.5 * Math.pow(10, -d) ? 0 : v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : '–');
-  const tF = (c, d = 0) => `${fmt(U.F(c), d)} °F`;
-  const tFC = (c) => `${fmt(U.F(c), 0)} °F (${fmt(c, 1)} °C)`;
+  const tF = (c, d = 0) => X.q('T', c, d);
+  const tFC = (c) => X.qq('T', c, [0, 1]);
+  const dTq = (k) => X.q('dT', k, 0);
+  const psig = (kpaAbs) => `${fmt(X.v('kpa', kpaAbs - 101.325), 0)} ${IP ? 'psig' : 'kPa gauge'}`;
+  const Ts = X.sym('T'), tv = (c) => X.v('T', c); // chart axes
   const kw = (v, d = 1) => `${fmt(v, d)} kW`;
   const kwIP = (v) => `${fmt(v, 1)} kW (${fmt(U.tons(v), 1)} tons, ${fmt(U.mbh(v), 0)} MBH)`;
   const reset = /[?&]reset/.test(location.search);
@@ -35,12 +41,12 @@
   const saveRanges = () => { try { localStorage.setItem(RKEY, JSON.stringify(custom)); } catch (e) { /* private mode */ } };
 
   // ---------- controls ----------
-  const degF = { ui: U.F, back: U.C, show: (v) => `${fmt(v)} °F (${fmt(U.C(v), 1)} °C)` };
+  const degF = { kind: 'T', both: true, digits: [0, 1] };
   const CONTROLS = [
     { group: 'The unit' },
     { key: 'source', label: 'Heat comes from', type: 'select', options: [['air', 'outdoor air (air-to-water)'], ['ground', 'water, from the ground loop'], ['water', 'water at a fixed temperature']] },
     { key: 'mode', label: 'Mode this hour', type: 'select', options: [['heat', 'heating (makes hot water)'], ['cool', 'cooling (makes chilled water)']] },
-    { key: 'climate', label: 'Compressor', type: 'select', options: [['standard', 'standard'], ['cold', 'cold-climate (130 % speed below 36 °F, runs to −22 °F)']] },
+    { key: 'climate', label: 'Compressor', type: 'select', options: [['standard', 'standard'], ['cold', `cold-climate (130 % speed below ${tF(U.C(36))}, runs to ${tF(-30).replace('-', '−')})`]] },
     { key: 'nominalKW', label: 'Size (heating at the rating point)', min: 20, max: 500, step: 5, show: (v) => kwIP(v) },
     { key: 'minSpeed', label: 'Inverter turn-down (lowest speed)', min: 0.1, max: 1, step: 0.05, shown: 100, show: (v) => `${fmt(100 * v)} %` },
     { key: 'maxLwtC', label: 'Hottest water it can make', ...degF, min: 113, max: 176, step: 1 },
@@ -63,6 +69,13 @@
     { key: 'dayMaxC', label: 'Day: high (15:00)', min: -20, max: 70, step: 1, ...degF },
     { key: 'hrCoolPct', label: 'Cooling wanted at the same time', min: 0, max: 150, step: 5, show: (v) => `${fmt(v)} % of the heating load` },
   ];
+  // A slider tagged with a unit kind is written above in IP display units; here it takes the reader's units.
+  for (const c of CONTROLS) {
+    if (!c.kind) continue;
+    const s = X.slider(c.kind, c.min, c.max, c.step), d = (String(s.step).split('.')[1] || '').length;
+    Object.assign(c, { min: s.min, max: s.max, step: s.step, ui: s.ui, back: s.back });
+    c.show = (v) => `${X.fmt(v, d)} ${X.sym(c.kind)}${c.both ? ` (${X.qOther(c.kind, c.back(v), c.digits || 0)})` : ''}`;
+  }
 
   const aside = document.getElementById('controls');
   const inputs = {};
@@ -145,7 +158,7 @@
   syncReset();
   function syncEnabled() {
     const air = p.source === 'air', heat = p.mode === 'heat';
-    const dim = (k, off) => { const row = document.getElementById(`c-${k}-row`); if (row) row.style.opacity = off ? 0.45 : 1; };
+    const dim = (k, off) => { const row = document.getElementById(`c-${k}-row`); if (row) row.classList.toggle('off', off); }; // style.css .ctl.off (grey ink, not opacity: polish r7)
     dim('rh', !air); dim('srcC', p.source !== 'water'); dim('lwtC', !heat); dim('chwC', heat); dim('climate', !air);
     dim('mildC', p.resetOn !== 'on');
   }
@@ -227,7 +240,7 @@
     const add = (id, group, label, formula, plug, value, meaning) => rows.push({ id, group, label, formula, plug, value, meaning });
     const K = (c) => fmt(c + 273.15, 2);
     if (x.ground) add('ground', 'Temperatures', 'Water back from the ground loop', 'Ground loop screen: finite line source + borehole resistance at the design hour',
-      `${fmt(x.ground.N)} bores, ${fmt(x.ground.L * 3.28084)} ft of bore in all, ${kw(heat ? d.sourceKW || 0 : r.rejectKW || 0)} traded with the ground`, tFC(x.srcC),
+      `${fmt(x.ground.N)} bores, ${X.q('len', x.ground.L)} of bore in all, ${kw(heat ? d.sourceKW || 0 : r.rejectKW || 0)} traded with the ground`, tFC(x.srcC),
       'This is the entering source water the heat pump sees on the coldest (or hottest) design hour. Change the field on the Ground loop screen and this moves.');
     const tHot = heat ? lwt : src, tCold = heat ? src : lwt;
     add('carnotW', 'Carnot', `Carnot COP between the ${heat ? 'hot water and the ' + srcName : srcName + ' and the chilled water'}`,
@@ -239,12 +252,12 @@
       add('tc', 'Refrigerant', 'Condensing temperature (refrigerant, hot side)',
         heat ? 'T<sub>c</sub> = LWT + approach<sub>cond</sub> × speed' : (air ? 'T<sub>c</sub> = outdoor air + approach<sub>coil</sub> × speed' : 'T<sub>c</sub> = source water leaving + approach × speed'),
         heat ? `${fmt(lwt, 1)} + ${spec.appCond} × ${fmt(s, 2)}` : `${fmt(air ? src : at.srcOutC, 1)} + ${air ? spec.appCondAir : spec.appCond} × ${fmt(s, 2)}`,
-        `${tFC(at.tc)}, ${fmt(H.psatKPa(at.tc) * 0.145038 - 14.696, 0)} psig`,
+        `${tFC(at.tc)}, ${psig(H.psatKPa(at.tc))}`,
         'Heat only flows downhill, so the refrigerant must be hotter than the water it heats. The gap (approach) grows with how hard the exchanger works: half speed, half the gap.');
       add('te', 'Refrigerant', 'Evaporating temperature (refrigerant, cold side)',
         heat ? (air ? 'T<sub>e</sub> = outdoor air − approach<sub>coil</sub> × speed' : 'T<sub>e</sub> = source water leaving − approach × speed') : 'T<sub>e</sub> = chilled water leaving − approach × speed',
         heat ? `${fmt(air ? src : at.srcOutC, 1)} − ${air ? spec.appEvapAir : spec.appEvapWater} × ${fmt(s, 2)}` : `${fmt(lwt, 1)} − ${spec.appEvapWater} × ${fmt(s, 2)}`,
-        `${tFC(at.te)}, ${fmt(H.psatKPa(at.te) * 0.145038 - 14.696, 0)} psig`,
+        `${tFC(at.te)}, ${psig(H.psatKPa(at.te))}`,
         'The refrigerant must be colder than what it takes heat from. An air coil needs a bigger gap than a water plate exchanger, so air-source units start a few degrees behind.');
       if (!air) add('srcOut', 'Refrigerant', 'Source water leaving', heat ? 'T<sub>src,out</sub> = T<sub>src,in</sub> − Q<sub>evap</sub> / (ṁ·c<sub>p</sub>)' : 'T<sub>src,out</sub> = T<sub>src,in</sub> + Q<sub>reject</sub> / (ṁ·c<sub>p</sub>)',
         `${fmt(src, 2)} ${heat ? '−' : '+'} ${fmt(at.qSrc, 1)} / (${fmt(at.mSrc, 2)} × ${CP})`, tFC(at.srcOutC),
@@ -263,7 +276,7 @@
         'Hot liquid entering the valve partly boils just to cool itself down; that vapour picks up no heat. Bigger lift, more flash, less capacity per kg.');
       add('ve', 'Real machine', 'Volumetric efficiency', 'η<sub>v</sub> = 1 − c · (PR<sup>1/1.1</sup> − 1)', `1 − ${spec.clearance} × (${fmt(at.pr, 2)}<sup>0.909</sup> − 1)`, fmt(at.ve, 3),
         'Gas left in the cylinder (or scroll pocket) re-expands before new gas can come in, so a high pressure ratio pumps less gas per turn.');
-      add('dens', 'Real machine', 'Suction gas density (vs 32 °F saturated)', 'ρ/ρ<sub>0</sub> = [p<sub>sat</sub>(T<sub>e</sub>)/p<sub>sat</sub>(0 °C)] · [273.15 / T<sub>e</sub>]',
+      add('dens', 'Real machine', `Suction gas density (vs ${tF(0)} saturated)`, 'ρ/ρ<sub>0</sub> = [p<sub>sat</sub>(T<sub>e</sub>)/p<sub>sat</sub>(0 °C)] · [273.15 / T<sub>e</sub>]',
         `${fmt(H.psatKPa(at.te), 0)}/799 × 273.15/${K(at.te)}`, fmt(H.rhoRel(at.te), 3),
         'The compressor moves a fixed volume per turn. Cold suction gas is thin, so less refrigerant mass flows and capacity drops in the cold: the main reason a heat pump weakens as it gets colder outside.');
       add('work', 'Real machine', 'Compressor work (per volume of gas, relative)', 'w ∝ p<sub>suction</sub> · n/(n − 1) · (PR<sup>(n−1)/n</sup> − 1) · η<sub>v</sub> / η<sub>is</sub>, n = 1.15',
@@ -310,7 +323,7 @@
   // ---------- tiles ----------
   function tiles() {
     const x = res, r = x.r, d = r.detail, at = d.at, heat = heating();
-    const T = (c) => `${fmt(U.F(c), 0)} °F<small>${fmt(c, 1)} °C</small>`;
+    const T = (c) => X.qs('T', c, [0, 1]);
     const list = [
       { id: 'cop', v: `${fmt(r.efficiency, 2)}<small>${fmt(r.outputKW, 1)} kW out</small>`, k: `Real COP (${heat ? 'heating' : 'cooling'})`, bad: r.outputKW <= 0 && p.loadKW > 0 },
       { id: 'carnotW', v: `${fmt(d.carnotWater, 2)}<small>the ceiling</small>`, k: 'Carnot COP at these water/air temps' },
@@ -404,20 +417,21 @@
     const colors = ['--s1', '--s7', '--s2'];
     const half = spec.nominalKW * 0.5;
     const curSrc = air ? p.oatC : x.srcC;
-    const marks = [{ x: U.F(curSrc), label: `now ${tF(curSrc)}`, color: '--ink', width: 2 }];
-    const xLabel = air ? 'outdoor air (°F)' : 'source water entering (°F)';
-    const hxFmt = (v) => `${fmt(v, 0)} °F (${fmt(U.C(v), 1)} °C)`;
+    const marks = [{ x: tv(curSrc), label: `now ${tF(curSrc)}`, color: '--ink', width: 2 }];
+    const xLabel = air ? `outdoor air (${Ts})` : `source water entering (${Ts})`;
+    const hxFmt = (v) => X.qq('T', X.back('T', v), [0, 1]);
+    const xsT = xsC.map(tv); // the grid stays in whole °F; shown in the reader's units
     const curLwt = heat ? p.lwtC : p.chwC;
     const sweepNow = xsC.map((t) => at(t, curLwt, half));
-    const A = { title: `COP as the ${air ? 'weather' : 'source water'} changes`, note: 'half load, three water temperatures', unit: 'COP', x: xsF, xLabel, group: 'perf', marks, hxFmt,
+    const A = { title: `COP as the ${air ? 'weather' : 'source water'} changes`, note: 'half load, three water temperatures', unit: 'COP', x: xsT, xLabel, group: 'perf', marks, hxFmt,
       series: lwts.map((l, i) => ({ name: `${heat ? 'hot' : 'chilled'} water ${tF(l)}`, color: colors[i], data: xsC.map((t) => { const r = at(t, l, half); return r.outputKW > 0 ? r.efficiency : NaN; }) })), yMin: 0 };
-    const B = { title: 'Carnot vs the real machine', note: `water at ${tF(curLwt)}`, unit: 'COP', x: xsF, xLabel, group: 'perf', marks, hxFmt, yMin: 0,
+    const B = { title: 'Carnot vs the real machine', note: `water at ${tF(curLwt)}`, unit: 'COP', x: xsT, xLabel, group: 'perf', marks, hxFmt, yMin: 0,
       series: [
         { name: 'Carnot, water temps', color: '--ink2', dash: true, data: sweepNow.map((r, i) => (r.outputKW > 0 ? Math.min(r.detail.carnotWater, 25) : NaN)) },
         { name: 'Carnot, refrigerant temps', color: '--s7', data: sweepNow.map((r) => (r.detail.at ? Math.min(r.detail.at.copCarnotRef, 25) : NaN)) },
         { name: 'real COP', color: '--s1', data: sweepNow.map((r) => (r.outputKW > 0 ? r.efficiency : NaN)) },
       ] };
-    const C = { title: 'Why the real share moves', note: 'second-law efficiency and its pieces', unit: '%', x: xsF, xLabel, group: 'perf', marks, hxFmt, yMin: 0,
+    const C = { title: 'Why the real share moves', note: 'second-law efficiency and its pieces', unit: '%', x: xsT, xLabel, group: 'perf', marks, hxFmt, yMin: 0,
       series: [
         { name: 'real ÷ Carnot (water)', color: '--s1', data: sweepNow.map((r) => (r.outputKW > 0 ? 100 * r.detail.secondLaw : NaN)) },
         { name: 'share of refrigerant Carnot', color: '--s6', data: sweepNow.map((r) => (r.detail.at ? 100 * r.detail.at.secondRef : NaN)) },
@@ -426,7 +440,7 @@
     const out = [A, B, C];
     if (air && heat) {
       const fx = range(-20, 50, 71);
-      out.push({ title: 'The frost band', note: 'capacity lost to defrost', unit: '%', x: fx, xLabel: 'outdoor air (°F)', hxFmt, yMin: 0, marks: [marks[0]],
+      out.push({ title: 'The frost band', note: 'capacity lost to defrost', unit: '%', x: fx.map((f) => tv(U.C(f))), xLabel: `outdoor air (${Ts})`, hxFmt, yMin: 0, marks: [marks[0]],
         series: [[0.5, '--s3'], [p.rh, '--s1'], [0.95, '--s7']].map(([rh, col]) => ({ name: `${fmt(100 * rh)} % RH`, color: col, data: fx.map((f) => 100 * (1 - H.defrost(spec, U.C(f), rh).capMult)) })) });
     }
     // part load at this hour's conditions
@@ -447,9 +461,9 @@
     const load = cx.map((t) => H.loadLine(t, building(x.srcHeat)));
     const hp = cap.map((c, i) => Math.min(c, load[i]));
     const backup = cap.map((c, i) => Math.max(0, load[i] - c));
-    const bF = x.bal.oatC == null ? null : U.F(x.bal.oatC);
-    const marks = [bF != null && { x: bF, label: `balance point ${fmt(bF, 0)} °F (backup below)`, color: '--s8', dash: true }, { x: U.F(p.designOatC), label: 'design', color: '--ink2', dash: true }].filter(Boolean);
-    const common = { x: fx, xLabel: 'outdoor air (°F)', group: 'bal', marks, hxFmt: (v) => `${fmt(v, 0)} °F (${fmt(U.C(v), 1)} °C)`, vFmt: (v) => `${fmt(v, 0)} kW`, yMin: 0 };
+    const bF = x.bal.oatC == null ? null : tv(x.bal.oatC);
+    const marks = [bF != null && { x: bF, label: `balance point ${tF(x.bal.oatC)} (backup below)`, color: '--s8', dash: true }, { x: tv(p.designOatC), label: 'design', color: '--ink2', dash: true }].filter(Boolean);
+    const common = { x: cx.map(tv), xLabel: `outdoor air (${Ts})`, group: 'bal', marks, hxFmt: (v) => X.qq('T', X.back('T', v), [0, 1]), vFmt: (v) => `${fmt(v, 0)} kW`, yMin: 0 };
     return [
       Object.assign({}, common, { title: 'Heat pump capacity vs the building', note: p.resetOn === 'on' ? 'water follows outdoor reset' : `water at ${tF(p.hotC)}`, unit: 'kW',
         series: [{ name: 'heat pump can give', color: '--s1', data: cap }, { name: 'building needs', color: '--s2', data: load }] }),
@@ -465,8 +479,8 @@
         series: [{ name: 'building needs', color: '--s2', data: d.map((r) => r.loadKW) }, { name: 'heat pump', color: '--s1', data: d.map((r) => r.hpKW) }, { name: 'backup', color: '--s8', data: d.map((r) => r.backupKW) }] }),
       Object.assign({}, common, { title: 'COP each hour', note: 'defrost hours dip', unit: 'COP', yMin: 0, vFmt: (v) => fmt(v, 2),
         series: [{ name: 'heat pump COP', color: '--s1', data: d.map((r) => r.cop) }, { name: 'whole system (backup at COP 1)', color: '--s7', dash: true, data: d.map((r) => (r.loadKW > 0 ? r.loadKW / (r.elecKW + r.backupKW) : NaN)) }] }),
-      Object.assign({}, common, { title: 'Outdoor air and hot water', unit: '°F', vFmt: (v) => `${fmt(v, 0)} °F`,
-        series: [{ name: 'outdoor air', color: '--s3', data: d.map((r) => U.F(r.oatC)) }, { name: 'hot water supply', color: '--s2', data: d.map((r) => U.F(r.lwtC)) }] }),
+      Object.assign({}, common, { title: 'Outdoor air and hot water', unit: Ts, vFmt: (v) => `${fmt(v, 0)} ${Ts}`,
+        series: [{ name: 'outdoor air', color: '--s3', data: d.map((r) => tv(r.oatC)) }, { name: 'hot water supply', color: '--s2', data: d.map((r) => tv(r.lwtC)) }] }),
     ];
   }
 
@@ -476,7 +490,7 @@
     const air = x.spec.source === 'air';
     document.getElementById('verdict').innerHTML = r.outputKW > 0
       ? `Between ${air ? 'outdoor air at' : 'source water at'} <b>${tF(air ? p.oatC : x.srcC)}</b> and ${heat ? 'hot' : 'chilled'} water at <b>${tF(r.leavingWaterC)}</b>, a perfect machine would get COP <b>${fmt(d.carnotWater, 1)}</b>.
-        This one gets <b>${fmt(r.efficiency, 2)}</b>, ${fmt(100 * d.secondLaw, 0)} % of that: the heat exchangers stretch the lift from ${fmt(U.dF((heat ? r.leavingWaterC : (air ? p.oatC : x.srcC)) - (heat ? (air ? p.oatC : x.srcC) : r.leavingWaterC)), 0)} °F to ${fmt(U.dF(d.at.tc - d.at.te), 0)} °F,
+        This one gets <b>${fmt(r.efficiency, 2)}</b>, ${fmt(100 * d.secondLaw, 0)} % of that: the heat exchangers stretch the lift from ${dTq((heat ? r.leavingWaterC : (air ? p.oatC : x.srcC)) - (heat ? (air ? p.oatC : x.srcC) : r.leavingWaterC))} to ${dTq(d.at.tc - d.at.te)},
         and the cycle itself (compressor, valve, superheat) gets ${fmt(100 * d.at.secondRef, 0)} % of what is left.`
       : `The heat pump is not running this hour. ${r.notes.join(' ')}`;
     const bal = x.bal;

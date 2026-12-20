@@ -37,7 +37,7 @@
   .oa .k { font-size: 11px; color: var(--ink2); }
   #tree { max-height: 360px; overflow: auto; font-size: 13px; margin-top: 8px; }
   #tree details { margin-left: 10px; } #tree > details { margin-left: 0; }
-  #tree summary { cursor: pointer; font-weight: 600; padding: 1px 0; }
+  #tree summary { cursor: pointer; font-weight: 600; padding: 4px 0; } /* 24 px tap target (axe target-size, polish r7) */
   #tree label { display: flex; gap: 6px; align-items: baseline; padding: 1px 0 1px 14px; cursor: pointer; }
   #tree .u { color: var(--ink2); font-size: 11px; margin-left: auto; white-space: nowrap; }
   #tree .off { color: var(--ink2); }
@@ -60,6 +60,7 @@
 </head>
 <body>
 <noscript><p class="noscript">This page draws and runs its simulation with JavaScript, which is turned off. The text and help pages still read fine; turn JavaScript on to play with the numbers.</p></noscript>
+<script src="units.js"></script>
 <script src="shell.js"></script>
 <header>
   <h1>Trend logs</h1>
@@ -122,6 +123,6 @@
 <script src="engine/trends-points.js"></script>
 <script src="export.js"></script>
 <script src="trends-app.js"></script>
-<footer class="muted site-foot">Made-up data, for learning. Not affiliated with any institution. Code: <a href="../LICENSE">MIT</a>; text and pictures: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Version 0.4.0, 2026-12-19 (<a href="https://github.com/OdinKral/plant-sim/blob/main/CHANGELOG.md">what changed</a>). <a href="../index.html">All pages and credits</a>.</footer>
+<footer class="muted site-foot">Made-up data, for learning. Not affiliated with any institution. Code: <a href="../LICENSE">MIT</a>; text and pictures: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Version 0.4.1, 2026-12-20 (<a href="https://github.com/OdinKral/plant-sim/blob/main/CHANGELOG.md">what changed</a>). <a href="../index.html">All pages and credits</a>.</footer>
 </body>
 </html>

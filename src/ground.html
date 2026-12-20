@@ -20,6 +20,7 @@
 </head>
 <body>
 <noscript><p class="noscript">This page draws and runs its simulation with JavaScript, which is turned off. The text and help pages still read fine; turn JavaScript on to play with the numbers.</p></noscript>
+<script src="units.js"></script>
 <script src="shell.js"></script>
 <header>
   <h1>Ground loop: how water picks up the earth's heat</h1>
@@ -62,13 +63,13 @@
 
     <h2 class="sec" id="try">Three things to try</h2>
     <ol class="try">
-      <li><b>Feel the laminar cliff.</b> Set the fluid to propylene glycol 30 % and drag "Flow per bore" slowly up from 2 gpm.
+      <li><b>Feel the laminar cliff.</b> Set the fluid to propylene glycol 30 % and drag "Flow per bore" slowly up from <span data-uq="lps 0.1261804 0,2">2 gpm</span>.
         Watch the Reynolds tile cross 2300, R<sub>b</sub>* drop, and the water back to the heat pump jump warmer, then flatten.
         Switch to water: the same jump happens at about a third of the flow.</li>
       <li><b>Find the bottom of the bowl.</b> In "Is there a best flow?", the total-power curve (heat pump + pump) has a low point.
         Raise "Other loop head" or lower pump efficiency and watch the best flow slide left; switch to 3/4" pipe and watch it slide left a lot.</li>
       <li><b>Drift the field.</b> Set cooling hours to 0 and heating hours to 2500, years to 30. The long-run chart sinks year after year
-        (heat taken out is not put back). Then tighten the spacing to 10 ft: the bores steal from each other and it sinks faster.
+        (heat taken out is not put back). Then tighten the spacing to <span data-uq="len 3.048 0,1">10 ft</span>: the bores steal from each other and it sinks faster.
         Balance the hours again and it levels off.</li>
     </ol>
 
@@ -93,9 +94,9 @@
       <li>Checked against <b>pygfunction</b> 2.3.0 (M. Cimmino, BSD-3), which is not used by this page: see tests/ground.test.js.</li>
     </ul>
   </section>
-</main>
 <footer class="muted">Everything here is invented: the field, the loads and the building. Real, named physics; not a design tool.</footer>
-<footer class="muted site-foot">Made-up data, for learning. Not affiliated with any institution. Code: <a href="../LICENSE">MIT</a>; text and pictures: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Version 0.4.0, 2026-12-19 (<a href="https://github.com/OdinKral/plant-sim/blob/main/CHANGELOG.md">what changed</a>). <a href="../index.html">All pages and credits</a>.</footer>
+</main>
+<footer class="muted site-foot">Made-up data, for learning. Not affiliated with any institution. Code: <a href="../LICENSE">MIT</a>; text and pictures: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Version 0.4.1, 2026-12-20 (<a href="https://github.com/OdinKral/plant-sim/blob/main/CHANGELOG.md">what changed</a>). <a href="../index.html">All pages and credits</a>.</footer>
 <script src="config.js"></script>
 <script src="engine/trends.js"></script>
 <script src="engine/exports.js"></script>

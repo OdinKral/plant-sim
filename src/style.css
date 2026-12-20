@@ -95,8 +95,10 @@ table.sheet tr[data-calc]:hover, table.sheet tr.open { background: var(--bg); }
 @media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); } #results { min-width: 0; } }
 aside select { max-width: 100%; }
 #season-table, #sheet, #howsure { overflow-x: auto; }
-/* chiller page */
-.ctl.off { opacity: .45; }
+/* "not in use right now" (chiller, heat pump controls; campus unit rows): grey ink that still passes AA, never opacity
+   (opacity .45 put the words at ~2:1; axe found it, ui-audit reads colours not opacity: polish r7) */
+.ctl.off, .ctl.off label, .ctl.off output, tr.off td, tr.off td a { color: var(--ink2); }
+.ctl.off input[type=range], .ctl.off select { filter: grayscale(1); }
 
 /* campus-sim screens (plot.js, ui.js): weather.html, buildings.html (2026-12-18) */
 svg.plot { width: 100%; height: auto; display: block; }
@@ -144,6 +146,8 @@ main > * { min-width: 0; }
 .tablewrap { overflow-x: auto; }
 /* one footer line per screen: the standard one, stamped by tools/stamp-pages.js */
 footer.site-foot { border-top: 1px solid var(--line); margin-top: 8px; }
+/* a screen's own note sits INSIDE its main (polish r7): one contentinfo per page, the stamped footer; full width under the grid */
+main > footer, [role="main"] > footer { grid-column: 1 / -1; padding: 4px 0 0; }
 /* print the calculation sheets, not the controls */
 @media print {
   body { background: #fff; color: #000; font-size: 11pt; }

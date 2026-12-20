@@ -13,6 +13,11 @@
   const $ = (id) => document.getElementById(id);
   const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const fmt = M.num, money = M.money;
+  // Units (polish r4 2026-12-19): electricity stays kW / kWh; floor area and per-area numbers follow the units switch.
+  const X = window.Units;
+  const A = () => X.sym('area'); // ft² | m²
+  const perA = (vPerSf) => vPerSf * (X.mode() === 'IP' ? 1 : 10.76391); // a number per ft² -> per the reader's area
+  const area = (sf) => X.q('area', sf / 10.76391);
   const q = new URLSearchParams(location.search);
   const dark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
 
@@ -74,7 +79,7 @@
       [`${fmt(dayK)} kWh`, 'This day', `sum of 24 hourly kW on ${M.stamp(st.day * 24, 0).slice(0, -7)}`],
       [`${fmt(pk.peakKW, 0)} kW`, `Highest demand, ${pk.name}`, `${st.tariff.demand.intervalMin}-min ${st.tariff.demand.type === 'rolling' ? 'rolling' : 'fixed'} average, ${pk.peakStamp}`],
       [`${(pk.loadFactor * 100).toFixed(0)} %`, `Load factor, ${pk.name}`, `${fmt(pk.kWh)} kWh ÷ (${fmt(pk.peakKW, 0)} kW × ${fmt(pk.kWh / pk.loadFactor / pk.peakKW)} h)`],
-      [`${(annual / 1e6).toFixed(2)} GWh`, 'Year of energy', `${fmt(annual)} kWh = ${(annual / area).toFixed(1)} kWh per ft² on ${fmt(area)} ft²`],
+      [`${(annual / 1e6).toFixed(2)} GWh`, 'Year of energy', `${fmt(annual)} kWh = ${perA(annual / area).toFixed(1)} kWh per ${A()} on ${X.q('area', area / 10.76391)}`],
       [`${money(bill.total).replace(/\.\d\d$/, '')}`, 'Year of bills', `${money(bill.total)} ÷ ${fmt(bill.kWh)} kWh = $${bill.effectivePerKWh.toFixed(4)}/kWh all-in`],
     ];
     $('tiles').innerHTML = T.map((t) => `<div class="tile"><div class="v">${t[0]}</div><div class="k">${t[1]}</div><div class="eq">${t[2]}</div></div>`).join('');
@@ -114,7 +119,7 @@
       m += `kVA = √(${fmt(kw, 1)}² + ${fmt(kvar, 1)}²) = <b>${fmt(kva, 1)} kVA</b><br>`;
     }
     m += `PF = kW ÷ kVA = ${fmt(kw, 1)} ÷ ${fmt(kva, 1)} = <b>${(kva > 0 ? kw / kva : 1).toFixed(3)}</b>`;
-    if (n.areaSf) m += `<br>Per area: ${fmt(kw, 1)} kW ÷ ${fmt(n.areaSf)} ft² = <b>${(kw * 1000 / n.areaSf).toFixed(2)} W/ft²</b>`;
+    if (n.areaSf) m += `<br>Per area: ${fmt(kw, 1)} kW ÷ ${area(n.areaSf)} = <b>${perA(kw * 1000 / n.areaSf).toFixed(2)} W/${A()}</b>`;
     $('treemath').innerHTML = m;
   }
 
@@ -142,7 +147,7 @@
     legend($('day-legend'), uses.slice().reverse().map((u) => [useColor(u), USE_LABEL[u]]));
     const tdb = model.tdb(st.day * 24 + 15), tmin = Math.min(...Array.from({ length: 24 }, (_, i) => model.tdb(st.day * 24 + i))), tmax = Math.max(...Array.from({ length: 24 }, (_, i) => model.tdb(st.day * 24 + i)));
     $('day-lede').innerHTML = `<b>${n.name}</b> on <b>${M.stamp(st.day * 24, 0).slice(0, -7)}</b>: each column is one 15-minute average, stacked by what the power went to.
-      Outside air ${(tmin * 1.8 + 32).toFixed(0)}–${(tmax * 1.8 + 32).toFixed(0)} °F (made-up weather). The day's energy is <b>${fmt(tot.reduce((s, x) => s + x, 0) / 4)} kWh</b> = Σ of 96 blocks × 0.25 h; its highest 15 minutes were <b>${fmt(Math.max(...tot), 0)} kW</b>.`;
+      Outside air ${fmt(X.v('T', tmin), 0)}–${X.q('T', tmax)} (made-up weather). The day's energy is <b>${fmt(tot.reduce((s, x) => s + x, 0) / 4)} kWh</b> = Σ of 96 blocks × 0.25 h; its highest 15 minutes were <b>${fmt(Math.max(...tot), 0)} kW</b>.`;
     const read = $('day-read'); const cv = C.c;
     cv.onmousemove = (e) => { const r = cv.getBoundingClientRect(); const f = (e.clientX - r.left - pad.l) / (r.width - pad.l - pad.r); if (f < 0 || f > 1) return; const b = Math.min(95, Math.floor(f * 96));
       read.innerHTML = `<b>${String(Math.floor(b / 4)).padStart(2, '0')}:${String((b % 4) * 15).padStart(2, '0')}–${String(Math.floor((b + 1) / 4)).padStart(2, '0')}:${String(((b + 1) % 4) * 15).padStart(2, '0')}</b>: <b>${tot[b].toFixed(1)} kW</b> = ` + uses.map((u) => `${USE_LABEL[u]} ${blocks[u][b].toFixed(1)}`).join(' + '); };
@@ -273,20 +278,20 @@
   function cmpView() {
     const c = M.compareBuildings(model), rows = c.rows;
     const uses = M.END_USES.map((e) => e.key).filter((u) => rows.some((r) => r.byUse[u] > 0));
-    const xmax = niceMax(Math.max(...rows.map((r) => r.kWhPerSf)) * 1.05);
+    const xmax = niceMax(Math.max(...rows.map((r) => perA(r.kWhPerSf))) * 1.05);
     const C = canvas('cv-cmp', 60 + rows.length * 44), g = C.g, pad = { l: 120, r: 16, t: 22, b: 26 };
     const x0 = pad.l, x1 = C.w - pad.r, bh = 26, gap = 18;
     g.strokeStyle = css('--grid'); g.fillStyle = css('--ink2'); g.textAlign = 'center'; g.textBaseline = 'top';
     for (const v of ticks(0, xmax, 5)) { const x = x0 + v / xmax * (x1 - x0); g.beginPath(); g.moveTo(x, pad.t); g.lineTo(x, C.h - pad.b); g.stroke(); g.fillText(fmt(v), x, C.h - pad.b + 4); }
     g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillStyle = css('--ink');
     rows.forEach((r, i) => { const y = pad.t + 6 + i * (bh + gap); g.fillText(r.name, x0 - 8, y + bh / 2); let acc = 0;
-      for (const u of uses) { const v = r.byUse[u] || 0; g.fillStyle = useColor(u); g.fillRect(x0 + acc / xmax * (x1 - x0), y, v / xmax * (x1 - x0), bh); acc += v; }
-      g.fillStyle = css('--ink'); g.textAlign = 'left'; g.fillText(r.kWhPerSf.toFixed(1), x0 + acc / xmax * (x1 - x0) + 5, y + bh / 2); g.textAlign = 'right'; });
-    g.fillStyle = css('--ink2'); g.textAlign = 'right'; g.textBaseline = 'top'; g.fillText('kWh per ft² per year (stacked by end use)', x1, 2);
+      for (const u of uses) { const v = perA(r.byUse[u] || 0); g.fillStyle = useColor(u); g.fillRect(x0 + acc / xmax * (x1 - x0), y, v / xmax * (x1 - x0), bh); acc += v; }
+      g.fillStyle = css('--ink'); g.textAlign = 'left'; g.fillText(perA(r.kWhPerSf).toFixed(1), x0 + acc / xmax * (x1 - x0) + 5, y + bh / 2); g.textAlign = 'right'; });
+    g.fillStyle = css('--ink2'); g.textAlign = 'right'; g.textBaseline = 'top'; g.fillText(`kWh per ${A()} per year (stacked by end use)`, x1, 2);
     legend($('cmp-legend'), uses.map((u) => [useColor(u), USE_LABEL[u]]));
-    $('cmp-table').innerHTML = `<table class="t" data-sort="meters-buildings"><thead><tr><th>Building</th><th>ft²</th><th>kWh / year</th><th>kWh per ft²</th><th>Average W/ft²</th><th>Own peak W/ft²</th><th>W/ft² at the campus peak (${M.stamp(c.peakHour, 0)})</th><th>Load factor</th></tr></thead><tbody>
-      ${rows.map((r) => `<tr><td>${r.name} <span class="note">(${r.use})</span></td><td>${fmt(r.areaSf)}</td><td>${fmt(r.kWh)}</td><td><b>${r.kWhPerSf.toFixed(1)}</b></td><td>${r.avgWPerSf.toFixed(2)}</td><td>${r.peakWPerSf.toFixed(2)}</td><td>${r.coincidentWPerSf.toFixed(2)}</td><td>${(r.loadFactor * 100).toFixed(0)} %</td></tr>`).join('')}</tbody></table>
-      <p class="note">kWh per ft² = ${fmt(rows[0].kWh)} kWh ÷ ${fmt(rows[0].areaSf)} ft² = ${rows[0].kWhPerSf.toFixed(2)} for ${rows[0].name}; average W/ft² = kWh ÷ 8,760 h × 1,000 ÷ ft²; the campus-peak column is each building's kW in the one hour the campus main meter was highest. The central plant (cooling and heating machines) is not in a building's number: it serves them all.</p>`;
+    $('cmp-table').innerHTML = `<table class="t" data-sort="meters-buildings"><thead><tr><th>Building</th><th>${A()}</th><th>kWh / year</th><th>kWh per ${A()}</th><th>Average W/${A()}</th><th>Own peak W/${A()}</th><th>W/${A()} at the campus peak (${M.stamp(c.peakHour, 0)})</th><th>Load factor</th></tr></thead><tbody>
+      ${rows.map((r) => `<tr><td>${r.name} <span class="note">(${r.use})</span></td><td>${fmt(X.v('area', r.areaSf / 10.76391))}</td><td>${fmt(r.kWh)}</td><td><b>${perA(r.kWhPerSf).toFixed(1)}</b></td><td>${perA(r.avgWPerSf).toFixed(2)}</td><td>${perA(r.peakWPerSf).toFixed(2)}</td><td>${perA(r.coincidentWPerSf).toFixed(2)}</td><td>${(r.loadFactor * 100).toFixed(0)} %</td></tr>`).join('')}</tbody></table>
+      <p class="note">kWh per ${A()} = ${fmt(rows[0].kWh)} kWh ÷ ${area(rows[0].areaSf)} = ${perA(rows[0].kWhPerSf).toFixed(2)} for ${rows[0].name}; average W/${A()} = kWh ÷ 8,760 h × 1,000 ÷ ${A()}; the campus-peak column is each building's kW in the one hour the campus main meter was highest. The central plant (cooling and heating machines) is not in a building's number: it serves them all.</p>`;
   }
 
   // ---------- about ----------

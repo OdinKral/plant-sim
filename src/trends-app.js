@@ -65,7 +65,10 @@
     $('run').disabled = true;
     const prog = $('prog');
     prog.hidden = false; prog.value = 0;
-    $('runstatus').textContent = 'Running…';
+    const sh = window.CampusShell; // the shell's one busy line (polish r5 2026-12-19): the chart is marked aria-busy while it runs
+    let busyDone = () => {};
+    if (sh && sh.busy) busyDone = sh.busy($('chart'), 'Running and logging…', { status: $('runstatus') });
+    else $('runstatus').textContent = 'Running…';
     try {
       store.clear();
       const rec = T.createRecorder(reg, { store, ids: src.points });
@@ -79,7 +82,7 @@
     } catch (e) {
       $('runstatus').textContent = 'The run failed: ' + e.message;
     } finally {
-      prog.hidden = true; running = false; $('run').disabled = false;
+      busyDone(); prog.hidden = true; running = false; $('run').disabled = false;
       drawPoints(); redraw();
     }
   }
@@ -165,7 +168,10 @@
   ivSel.value = state.interval; aggSel.value = state.agg;
   ivSel.addEventListener('change', () => { state.interval = ivSel.value; save(); redraw(); });
   aggSel.addEventListener('change', () => { state.agg = aggSel.value; save(); redraw(); });
-  function setUnits(u) { state.units = u; try { localStorage.setItem('plant-sim.units', u); } catch (e) { /* ignore */ } $('uSI').setAttribute('aria-pressed', String(u === 'SI')); $('uIP').setAttribute('aria-pressed', String(u === 'IP')); save(); drawPoints(); redraw(); }
+  // Units (polish r4 2026-12-19): these buttons and the shell's switch are one pick (units.js); either redraws in place.
+  function showUnits(u) { state.units = u; $('uSI').setAttribute('aria-pressed', String(u === 'SI')); $('uIP').setAttribute('aria-pressed', String(u === 'IP')); save(); drawPoints(); redraw(); }
+  function setUnits(u) { if (window.Units) window.Units.set(u); else { try { localStorage.setItem('plant-sim.units', u); } catch (e) { /* ignore */ } showUnits(u); } }
+  if (window.Units) window.Units.onChange(showUnits);
   $('uSI').addEventListener('click', () => setUnits('SI'));
   $('uIP').addEventListener('click', () => setUnits('IP'));
 

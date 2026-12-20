@@ -33,7 +33,6 @@
   .balance.bad { border-left-color: var(--s8); }
   .balance div { margin: 2px 0; font-variant-numeric: tabular-nums; }
   table.sheet td.n, table.sheet th.n { text-align: right; font-variant-numeric: tabular-nums; }
-  table.sheet tr.off td { opacity: .5; }
   .adapters { font-size: 13px; }
   .busy { color: var(--ink2); font-style: italic; }
   .to-settings { display: none; font-size: 13px; }
@@ -43,6 +42,7 @@
 <body>
 <noscript><p class="noscript">This page draws and runs its simulation with JavaScript, which is turned off. The text and help pages still read fine; turn JavaScript on to play with the numbers.</p></noscript>
 <script src="config.js"></script>
+<script src="units.js"></script>
 <script src="shell.js"></script>
 <header>
   <h1><span data-campus-name>Santulana College</span>: the whole campus, hour by hour</h1>
@@ -113,9 +113,9 @@
       <tr><td>Meters</td><td>Electric roll-up of lights, plugs, fans, machines, towers, pumps; gas from boilers; tariff from config</td><td>Energy charges only on this screen (the Electric meters screen has demand and ratchet)</td><td>Meter = sum of its parts, every hour (tests/campus.test.js, within 1 % over a design day and a year)</td></tr>
     </table>
   </section>
-</main>
 <footer class="muted">Everything here is invented: campus, buildings, equipment and weather. Simulated, not measured.</footer>
-<footer class="muted site-foot">Made-up data, for learning. Not affiliated with any institution. Code: <a href="../LICENSE">MIT</a>; text and pictures: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Version 0.4.0, 2026-12-19 (<a href="https://github.com/OdinKral/plant-sim/blob/main/CHANGELOG.md">what changed</a>). <a href="../index.html">All pages and credits</a>.</footer>
+</main>
+<footer class="muted site-foot">Made-up data, for learning. Not affiliated with any institution. Code: <a href="../LICENSE">MIT</a>; text and pictures: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Version 0.4.1, 2026-12-20 (<a href="https://github.com/OdinKral/plant-sim/blob/main/CHANGELOG.md">what changed</a>). <a href="../index.html">All pages and credits</a>.</footer>
 <script src="engine/psychro.js"></script>
 <script src="engine/contract.js"></script>
 <script src="engine/weather.js"></script>

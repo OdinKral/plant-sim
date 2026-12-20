@@ -22,6 +22,8 @@ teaching toy and a conversation starter, not a design tool.
 - **Click any number** in a tile or calculation table to see its formula, the numbers that went in and the answer.
 - **Export CSV** under each title downloads what the screen shows now, with the units in the column headers.
 - **Help for this screen** is under each title and in the menu.
+- **Dotted underlines** mark a short word (COP, MBH, VAV …) where a screen first uses it: hover it, or tap it on a phone, to
+  read what it means. The whole list is the [Glossary](help.html?s=glossary).
 - **Copy a link to these settings** (beside the help link on the machine, building, weather and first-model screens) copies
   a link that opens the screen with your sliders where you left them, so you can send someone exactly what you are looking at.
   Campus, Electric meters and Find the fault already keep their view in the address bar.
@@ -43,8 +45,10 @@ teaching toy and a conversation starter, not a design tool.
 
 ## Units
 
-Most screens show US units (°F, MBH, tons, gpm) with SI alongside or one click away. Controls and Trend logs have an
-**IP / SI** switch, and both remember the same choice. 1 ton = 3.517 kW and 1 MBH = 0.293 kW.
+Every machine and campus screen has a **Units: IP / SI** switch under its title. IP shows °F, MBH, tons, gpm and cfm;
+SI shows °C, kW, L/s and m³/s; most numbers keep the other system beside them in smaller type. The choice is remembered
+on every screen (Controls' and Trend logs' own IP / SI buttons are the same choice), your settings stay as they were, and
+**Copy a link to these settings** sends the units too. 1 ton = 3.517 kW and 1 MBH = 0.293 kW.
 
 ## Where the numbers come from
 

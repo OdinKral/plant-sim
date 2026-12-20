@@ -92,11 +92,47 @@ function sitemap(ver) {
 }
 const robots = () => `# plant-sim: a made-up campus energy simulator. Everything is invented; crawl freely.\nUser-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`;
 
+// The glossary (polish r6 2026-12-19): ONE source each. Abbreviations and words are the tables in docs/help/glossary.md; units are
+// src/units.js NAMES. This writes the units table into the help page (after its marker) and src/glossary.js, the list shell.js
+// marks screens from: every abbreviation, plus the unit symbols in units.js GLOSS_MARK.
+const GLOSS_MD = path.join(ROOT, 'docs/help/glossary.md');
+const UNITS_MARK = '<!-- units table: stamped by tools/stamp-pages.js from src/units.js NAMES -->';
+function tableAfter(md, heading) { // rows of the first table under "## heading" -> [[term, meaning]]
+  const at = md.indexOf('\n## ' + heading + '\n');
+  if (at < 0) throw new Error('glossary.md: no "## ' + heading + '" section');
+  const rows = [];
+  for (const l of md.slice(at).split('\n').slice(2)) {
+    if (/^## /.test(l)) break;
+    if (!/^\|/.test(l) || /^\|[\s:|-]+\|?\s*$/.test(l)) continue;
+    const c = l.replace(/^\||\|\s*$/g, '').split('|').map((x) => x.trim());
+    if (c[0] !== 'Term') rows.push([c[0], c[1]]);
+  }
+  return rows;
+}
+function glossary() {
+  delete require.cache[require.resolve('../src/units.js')];
+  const U = require('../src/units.js');
+  let md = fs.readFileSync(GLOSS_MD, 'utf8');
+  const at = md.indexOf(UNITS_MARK);
+  if (at < 0) throw new Error('glossary.md: the units marker line is missing');
+  const cell = (s) => s.replace(/\|/g, '/');
+  const units = Object.entries(U.NAMES).map(([s, n]) => `| ${cell(s)} | ${cell(n)} |`);
+  md = md.slice(0, at + UNITS_MARK.length) + '\n\n| Unit | Meaning |\n|---|---|\n' + units.join('\n') + '\n';
+  const abbr = tableAfter(md, 'Abbreviations');
+  const marks = abbr.concat(U.GLOSS_MARK.map((s) => [s, U.NAMES[s]]));
+  for (const [t, d] of marks) if (!t || !d) throw new Error('glossary: a term without a meaning: ' + t);
+  const js = '/* glossary.js: STAMPED by tools/stamp-pages.js from docs/help/glossary.md (abbreviations) and src/units.js NAMES\n' +
+    ' * (units in GLOSS_MARK). Do not edit: change those two and run node tools/stamp-pages.js. shell.js marks each term\'s first use. */\n' +
+    'window.PlantGlossary = ' + JSON.stringify({ page: 'help.html?s=glossary', marks }, null, 0).replace(/\],\[/g, '],\n  [') + ';\n';
+  return [{ abs: GLOSS_MD, s: md }, { abs: path.join(ROOT, 'src/glossary.js'), s: js }];
+}
+
 function main() {
   const check = process.argv.includes('--check');
   const ver = version();
   const out = PAGES.map(([f, t, d, o]) => stamp(f, t, d, o || {}, ver));
   out.push({ abs: path.join(ROOT, 'sitemap.xml'), s: sitemap(ver) }, { abs: path.join(ROOT, 'robots.txt'), s: robots() });
+  out.push(...glossary());
   // every page must be listed: a new src/*.html without a row fails the check
   const listed = new Set(PAGES.map((p) => p[0]));
   const missing = fs.readdirSync(path.join(ROOT, 'src')).filter((f) => f.endsWith('.html') && !listed.has('src/' + f));
@@ -113,4 +149,4 @@ function main() {
   console.log(check ? 'all pages stamped and current' : 'stamped ' + PAGES.length + ' pages, sitemap.xml, robots.txt');
 }
 if (require.main === module) main();
-module.exports = { PAGES, SITE };
+module.exports = { PAGES, SITE, tableAfter };

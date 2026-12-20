@@ -2,6 +2,50 @@
 
 All data in plant-sim is made up. Versions are in `VERSION` and printed in every page footer.
 
+## 0.4.1, 2026-12-20: easier to read and reach, and units that follow the switch
+
+Rounds 4 to 7 of the polish, newest first. Nothing about the model changed; every number is the same.
+
+### Round 7: accessibility and the glossary from the keyboard
+
+- **Glossary from the keyboard**: under each screen's help line, "Terms on this screen" opens a list of the marked words and
+  what they mean. It is one Tab stop, and it works with a screen reader.
+- **Easier to read and to reach**:
+  - Units that are off (Campus) and controls that do not apply in the current mode (Heat pump, Chiller plant) are now grey,
+    not faded. Faded text was too pale to read.
+  - The tree headings on Controls and Trend logs, and the lesson links on Why, are larger tap targets.
+  - On a phone, a wide table that scrolls sideways can be reached with Tab and scrolled with the arrow keys.
+- **Screen readers**: every page has one main region and one site footer. The skip link works on every page. The campus map
+  reads each building's three lines. Two table columns that had no heading now have one.
+
+### Round 6: a glossary (2026-12-19)
+
+- **A glossary**: the short words of heating and cooling (COP, MBH, AHU, VAV, EWT, IPLV …) are underlined with dots where a
+  screen first uses them. Hover to read what one means, or tap it on a phone. The whole list, with plain-words terms (lift,
+  approach, economizer …) and every unit the site shows, is under Help → Glossary.
+- **The last fixed units follow the switch**: the Campus CO₂ tiles (kg and tonnes, or lb and short tons), the refrigerant
+  gauges reading in Find the fault, and the temperatures in the Why lessons' text. CO₂ in IP now says "short tons" on
+  every screen, so it is never mistaken for tons of cooling.
+
+### Round 5: units on the last screens (2026-12-19)
+
+- **The Units switch reaches the last screens**: Why (six lessons), Find the fault, and the first model (Plant, Dashboard).
+  Find the fault redraws in place, so an open challenge, its steps and its debrief survive a switch. CO₂ now reads in
+  tonnes or short tons, and there is a mass kind (kg or lb).
+- **"Working on it" looks the same everywhere**: the Campus full-chain year, Campus "Download all", Scenarios runs and
+  Trend-log runs show one status line that counts the seconds after two, and mark what is being remade as busy for screen
+  readers. The line stops moving if you ask for reduced motion, and it does not print.
+
+### Round 4: the Units switch (2026-12-19)
+
+- **IP or SI, everywhere**: a Units switch under every machine and campus screen's title (Boiler, Chiller plant, Heat pump,
+  Ground loop, Air handlers, Buildings, Weather, Campus, Electric meters, Controls, Trend logs). Tiles, sliders (their ends and
+  steps too), calculation sheets, tables, sentences, charts, the psychrometric chart and the machine drawings all follow it.
+  The pick is remembered, it is the same pick as Controls' and Trend logs' own buttons, and "Copy a link to these settings"
+  carries it (`?units=SI`). Your settings are kept when you switch. Billing and mass units (therms, $, lb of CO₂) and the
+  wording of rating standards (AHRI 80 °F in) stay as they are.
+- On the Plant screen, "Copy a link to these settings" works again (its click was lost when the first-model note was added).
+
 ## 0.4.0, 2026-12-19: why things happen, and finding what broke
 
 Polish round 3:

@@ -4,7 +4,7 @@
 // usage:  PLAYWRIGHT=... CHROMIUM=... node tools/polish-sheet.js BEFORE_DIR AFTER_DIR OUTDIR
 //   BEFORE_DIR / AFTER_DIR: two checkouts of this repo (e.g. a detached worktree of the release tip, and your branch)
 //   OUTDIR gets before-*.png, after-*.png and before-after-sheet.png.
-// Edit SHOTS for the round: each is { name, page, width, height, media?, act?(page) }; act runs before the shot.
+// Edit SHOTS for the round: each is { name, page, width, height, media?, afterQuery? (r4: e.g. '?units=SI' on the after side only), ctx? (r6: extra context options, e.g. a phone), act?(page) }; act runs before the shot.
 'use strict';
 const path = require('node:path');
 const fs = require('node:fs');
@@ -14,15 +14,18 @@ const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 const [beforeDir, afterDir, out] = process.argv.slice(2);
 if (!beforeDir || !afterDir || !out) { console.error('usage: node tools/polish-sheet.js BEFORE_DIR AFTER_DIR OUTDIR'); process.exit(2); }
 
+// Round 7: the keyboard glossary ("Terms on this screen", opened), "off" in grey ink instead of opacity (Heat pump controls,
+// Campus unit rows), and a phone scroll box with keyboard focus. Round 6's shots are in git history.
+const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 const SHOTS = [
-  { name: 'meters-sorted', page: 'src/meters.html', width: 1440, height: 700, note: 'Meters: click a header to sort (kWh / year, high to low)',
-    act: async (p) => { const b = await p.$('table[data-sort] th:nth-child(3) button'); if (b) { await b.click(); await b.click(); } await p.$eval('#cmp-table', (e) => e.scrollIntoView()); } },
-  { name: 'campus-chips', page: 'src/campus.html', width: 1440, height: 900, note: 'Campus: plant chips readable (B-1/B-2 were 2.6:1)', ready: true },
-  { name: 'boiler-print', page: 'src/boiler.html', width: 794, height: 1123, media: 'print', note: 'Boiler printed: the number tiles were hidden on paper' },
-  { name: 'ground-labels', page: 'src/ground.html', width: 1440, height: 900, note: 'Ground loop: in/out labels in ink, the colour on the arrow',
-    act: async (p) => { await p.$eval('#xsec', (e) => e.scrollIntoView()); } },
-  { name: 'weather-fault', page: 'src/weather.html', width: 1440, height: 500, note: 'Any screen: an uncaught error now says so on the page',
-    act: async (p) => { await p.evaluate(() => { setTimeout(() => { throw new Error('example failure'); }, 0); }); await p.waitForTimeout(300); } },
+  { name: 'chiller-terms', page: 'src/chiller.html', width: 1440, height: 900, note: 'Chiller plant: "Terms on this screen" opened from the keyboard (before: no such list)',
+    act: async (p) => { await p.waitForTimeout(1200); await p.focus('.shell-terms > summary'); await p.keyboard.press('Enter'); } },
+  { name: 'heatpump-off', page: 'src/heatpump.html', width: 1440, height: 900, note: 'Heat pump, heating: the cooling-only control in grey ink (before: faded to ~2:1)', ready: true,
+    act: async (p) => { await p.$eval('#c-chwC-row', (e) => e.scrollIntoView({ block: 'center' })); } },
+  { name: 'campus-off-rows', page: 'src/campus.html', width: 1440, height: 900, note: 'Campus: units that are off, in grey ink (before: faded)', ready: true,
+    act: async (p) => { await p.$eval('tr.off', (e) => e.scrollIntoView({ block: 'center' })); } },
+  { name: 'controls-phone-scrollbox', page: 'src/controls.html', width: 390, height: 844, ctx: PHONE, note: 'Phone, Controls: a table that scrolls sideways takes keyboard focus (before: no Tab stop)',
+    act: async (p) => { await p.waitForTimeout(1500); await p.$eval('[data-scrollbox]', (e) => { e.scrollIntoView({ block: 'center' }); e.focus(); }); } },
 ];
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json', '.md': 'text/markdown' };
@@ -43,10 +46,10 @@ function serve(root) {
     const srv = await serve(dir);
     const base = `http://127.0.0.1:${srv.address().port}/`;
     for (const s of SHOTS) {
-      const ctx = await browser.newContext({ viewport: { width: s.width, height: s.height }, reducedMotion: 'reduce' });
+      const ctx = await browser.newContext(Object.assign({ viewport: { width: s.width, height: s.height }, reducedMotion: 'reduce' }, s.ctx || {})); // ctx (r6): a phone
       const page = await ctx.newPage();
       page.on('pageerror', () => {});
-      await page.goto(base + s.page, { waitUntil: 'networkidle' });
+      await page.goto(base + s.page + (tag === 'after' && s.afterQuery ? s.afterQuery : ''), { waitUntil: 'networkidle' });
       if (s.ready) await page.waitForFunction(() => document.body.dataset.ready === '1', null, { timeout: 45000 }).catch(() => {});
       await page.waitForTimeout(800);
       if (s.media) await page.emulateMedia({ media: s.media });

@@ -25,7 +25,7 @@
   let pointId = store.get(PTKEY, E.DEFAULT_POINTS[0]);
   let editing = null;
   const cache = new Map(); // key -> result
-  let runToken = 0;
+  let runToken = 0, busyDone = null;
 
   // ---------- running: a small pool of workers, main thread if there are none ----------
   let workers = null, nextMsg = 1;
@@ -59,12 +59,18 @@
     const token = ++runToken;
     const scs = selected.map((id) => lib.get(id)).filter(Boolean);
     const todo = scs.filter((s) => !cache.has(keyOf(s)));
-    $('prog').textContent = todo.length ? `running ${todo.length} scenario${todo.length > 1 ? 's' : ''}\u2026` : '';
-    await Promise.all(todo.map(async (s) => {
-      const k = keyOf(s);
-      const r = await runner(E.apply(base, s.diff), { period, withPoints: true });
-      cache.set(k, Object.assign({ id: s.id, name: s.name }, r));
-    }));
+    // the shell's one busy line (polish r5 2026-12-19): in the bar's status slot, the comparison table marked aria-busy
+    if (busyDone) { busyDone(); busyDone = null; }
+    const sh = window.CampusShell;
+    if (todo.length && sh && sh.busy) busyDone = sh.busy($('cmp'), `Running ${todo.length} scenario${todo.length > 1 ? 's' : ''}\u2026`, { status: $('prog') });
+    else $('prog').textContent = todo.length ? `running ${todo.length} scenario${todo.length > 1 ? 's' : ''}\u2026` : '';
+    try {
+      await Promise.all(todo.map(async (s) => {
+        const k = keyOf(s);
+        const r = await runner(E.apply(base, s.diff), { period, withPoints: true });
+        cache.set(k, Object.assign({ id: s.id, name: s.name }, r));
+      }));
+    } finally { if (token === runToken && busyDone) { busyDone(); busyDone = null; } }
     if (token !== runToken) return;
     $('prog').textContent = '';
     render(scs);

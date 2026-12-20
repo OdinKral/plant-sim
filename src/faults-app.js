@@ -1,5 +1,7 @@
 /* faults-app.js: the Troubleshooting screen. Engine: engine/faults.js (pure). This file is the workstation: alarms, equipment
- * screens, trends, field readings, the call and the debrief. IP on screen (°F, in. w.c., psi, cfm). Everything is invented.
+ * screens, trends, field readings, the call and the debrief. Units follow the site switch (src/units.js: °F/°C, in. w.c./Pa,
+ * psi/kPa, cfm/m³/s, MBH/kW) and redraw in place; the engine's own words (tickets, physics, clue texts, the gauge reading)
+ * stay as written. Everything is invented.
  * URL: faults.html?seed=1234&level=medium starts that challenge (a share link); ?fault=<id> forces one (for screenshots/tests).
  */
 (function () {
@@ -10,17 +12,19 @@
   const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-  // ---------------------------------------------------------------- units (IP on screen)
+  // ---------------------------------------------------------------- units (the site switch, src/units.js; polish r5)
+  // A point kind that has units maps to a units.js kind and digits [IP, SI]; the rest (%, on/off, kW electric, mode, count)
+  // read the same in both systems.
+  const UK = { t: ['T', [1, 1]], dt: ['dT', [1, 1]], pa: ['pa', [2, 0]], kpa: ['kpa', [1, 0]], flowA: ['air', [0, 2]] };
   const SHOW = {
-    t: (v) => `${(v * 1.8 + 32).toFixed(1)} °F`, dt: (v) => `${(v * 1.8).toFixed(1)} °F`, pct: (v) => `${v.toFixed(0)} %`,
-    bin: (v) => (v ? 'ON' : 'OFF'), kw: (v) => `${v.toFixed(1)} kW`, pa: (v) => `${(v / 249.0889).toFixed(2)} in. w.c.`,
-    kpa: (v) => `${(v * 0.1450377).toFixed(1)} psi`, flowA: (v) => `${Math.round(v * 2118.88).toLocaleString('en-US')} cfm`,
+    pct: (v) => `${v.toFixed(0)} %`, bin: (v) => (v ? 'ON' : 'OFF'), kw: (v) => `${v.toFixed(1)} kW`,
     mode: (v) => ['unoccupied', 'occupied', 'night cycle'][Math.round(v)] || String(v), n: (v) => Math.round(v).toLocaleString('en-US'),
   };
-  const AXIS = { t: (v) => v * 1.8 + 32, dt: (v) => v * 1.8, pa: (v) => v / 249.0889, kpa: (v) => v * 0.1450377, flowA: (v) => v * 2118.88 };
-  const UNIT = { t: '°F', dt: '°F', pct: '%', bin: 'on/off', kw: 'kW', pa: 'in. w.c.', kpa: 'psi', flowA: 'cfm', mode: 'mode', n: 'count' };
+  for (const k of Object.keys(UK)) SHOW[k] = (v) => Units.q(UK[k][0], v, UK[k][1]);
+  const UNIT = { pct: '%', bin: 'on/off', kw: 'kW', mode: 'mode', n: 'count' };
+  const unit = (kind) => (UK[kind] ? Units.sym(UK[kind][0]) : UNIT[kind]);
   const pt = (id) => Fz.POINTS[Fz.PIDX[id]];
-  const ax = (kind, v) => (AXIS[kind] ? AXIS[kind](v) : v);
+  const ax = (kind, v) => (UK[kind] ? Units.v(UK[kind][0], v) : v);
   const clock = (min) => { const d = Math.floor(min / 1440), h = Math.floor((min % 1440) / 60), m = Math.floor(min % 60); return `${DAYS[((d % 7) + 7) % 7]} ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`; };
 
   // ---------------------------------------------------------------- state
@@ -38,10 +42,12 @@
     $('fx-play').hidden = false; $('fx-debrief').hidden = true; $('fx-debrief').innerHTML = '';
     $('fx-wo').textContent = `Work order #${sc.seed} · ${sc.level === 'random' ? 'random difficulty' : sc.level}`;
     $('fx-ticket').textContent = '“' + S.f.ticket + '”';
-    const oat = r.data[Fz.PIDX['CAMPUS/WEATHER/OAT']][r.n - 1];
+    setTab('alarms'); drawAll();
+  }
+  function drawNow() {
+    const sc = S.sc, r = S.r, oat = r.data[Fz.PIDX['CAMPUS/WEATHER/OAT']][r.n - 1];
     $('fx-now').textContent = `It is ${clock(sc.endMin)}, ${MONTHS[sc.month - 1]} ${sc.day}. You can see the BAS history back to ${clock(sc.startMin)}. ` +
       (S.f.id === 'oat-open' ? 'It feels mild outside.' : `Outdoor air on the BAS: ${SHOW.t(oat)}.`);
-    setTab('alarms'); drawAll();
   }
   function spend(key, cost) { if (S.done || S.seen.has(key)) return; S.seen.add(key); S.steps += cost; $('fx-steps').textContent = S.steps; }
 
@@ -53,7 +59,7 @@
   }
   document.querySelector('.fx-tabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (b && S) { setTab(b.dataset.tab); drawAll(); } });
 
-  function drawAll() { drawAlarms(); drawScreens(); drawTrend(); drawField(); drawCall(); document.body.dataset.ready = '1'; }
+  function drawAll() { drawNow(); drawAlarms(); drawScreens(); drawTrend(); drawField(); drawCall(); document.body.dataset.ready = '1'; }
 
   // ---------------------------------------------------------------- alarms (free)
   function drawAlarms() {
@@ -87,7 +93,7 @@
     },
     setup: () => {
       const n = S.r.now, B = Fz.BLD.boiler;
-      return `<table class="sheet"><tbody><tr><td>Burner output</td><td>${(B.outKW * 3.412).toFixed(0)} MBH, turndown ${B.turndown}:1 (min fire ${(100 / B.turndown).toFixed(0)} %)</td></tr>
+      return `<table class="sheet"><tbody><tr><td>Burner output</td><td>${Units.q('P', B.outKW, 0)}, turndown ${B.turndown}:1 (min fire ${(100 / B.turndown).toFixed(0)} %)</td></tr>
         <tr><td>On/off differential</td><td>${SHOW.dt(n.diff)}</td></tr><tr><td>Anti-short-cycle (minimum on + off)</td><td>${n.minCyc ? n.minCyc + ' min' : '<b>disabled</b>'}</td></tr>
         <tr><td>Hot water reset</td><td>${SHOW.t(Fz.BLD.hw.reset.hwsHi)} at ${SHOW.t(Fz.BLD.hw.reset.oatLo)} OA → ${SHOW.t(Fz.BLD.hw.reset.hwsLo)} at ${SHOW.t(Fz.BLD.hw.reset.oatHi)} OA; off above ${SHOW.t(Fz.BLD.hw.wwsdC)}</td></tr></tbody></table>`;
     },
@@ -129,7 +135,7 @@
     if (o.onset !== undefined && o.onset >= 0 && o.onset < r.n) g += `<line class="fx-onset" x1="${Xp(o.onset).toFixed(1)}" x2="${Xp(o.onset).toFixed(1)}" y1="${T}" y2="${H - B}"/><text class="tick" x="${(Xp(o.onset) + 3).toFixed(1)}" y="${T + 9}">fault starts</text>`;
     if (o.healthy) g += `<path d="${path(o.healthy, upto)}" fill="none" stroke="var(--ink2)" stroke-width="1.2" stroke-dasharray="3 3"/>`;
     g += `<path d="${path(d, upto)}" fill="none" stroke="var(--s1)" stroke-width="1.6"/>`;
-    const label = `${p.label} (${UNIT[p.kind]})`;
+    const label = `${p.label} (${unit(p.kind)})`;
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}"><text class="lbl" x="${L}" y="12">${esc(label)} <tspan class="tick">${esc(id)}</tspan></text>${g}</svg>`;
   }
   function drawTrend() {
@@ -145,7 +151,9 @@
   function drawField() {
     const rd = S.readings.map((x) => {
       const v = x.v;
-      const body = v.t !== undefined ? `${esc(v.text)}: <b>${SHOW.t(v.t)}</b>` : v.pct !== undefined ? `${esc(v.text)}: <b>${(Math.round(v.pct / 5) * 5).toFixed(0)} %</b>` : esc(v.say);
+      // the gauges reading carries its SI numbers (v.si), so it follows the switch; the engine's own `say` (kPa, K) stays for tests
+      const gauges = v.si && v.si.suct !== undefined ? `Suction <b>${Units.q('kpa', v.si.suct, [1, 0])}</b> gauge, superheat <b>${Units.q('dT', v.si.sh, 1)}</b>, subcooling <b>${Units.q('dT', v.si.sc, 1)}</b>.` : null;
+      const body = v.t !== undefined ? `${esc(v.text)}: <b>${SHOW.t(v.t)}</b>` : v.pct !== undefined ? `${esc(v.text)}: <b>${(Math.round(v.pct / 5) * 5).toFixed(0)} %</b>` : gauges || esc(v.say);
       return `<li>${body}</li>`;
     }).join('');
     $('fx-tab-field').innerHTML = `<p class="muted">Walk out with a meter. What you find here is the real thing, not what the BAS reads.</p><div class="fx-row">` +
@@ -174,6 +182,14 @@
   function submit(guess) {
     S.done = true; S.guess = guess; S.h = S.h || Fz.healthy(S.sc);
     drawCall();
+    drawDebrief();
+    $('fx-debrief').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  // The debrief from S (guess, steps, the healthy twin): drawn by submit and again on a units switch.
+  let replayTimer = null;
+  function drawDebrief() {
+    clearTimeout(replayTimer);
+    const guess = S.guess;
     const sc = Fz.score(S.f.id, guess, S.steps);
     const g = Fz.ALL_CHOICES.find((c) => c.id === guess), decoy = Fz.DECOYS.find((d) => d.id === guess);
     const tempt = S.f.tempting.find((t) => t[0] === guess);
@@ -199,17 +215,18 @@
     draw();
     $('fx-replay').onclick = () => {
       let i = 0; const n = S.r.n, stepN = Math.ceil(n / 120);
-      const tick = () => { i = Math.min(n - 1, i + stepN); draw(i); if (i < n - 1) setTimeout(tick, 50); };
-      tick();
+      const tick = () => { i = Math.min(n - 1, i + stepN); draw(i); if (i < n - 1) replayTimer = setTimeout(tick, 50); };
+      clearTimeout(replayTimer); tick();
     };
     $('fx-again').onclick = () => start(randomSeed(), $('fx-level').value);
-    D.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   // ---------------------------------------------------------------- start
   $('fx-new').onclick = () => start(randomSeed(), $('fx-level').value);
   $('fx-start').onclick = () => start(Math.max(1, parseInt($('fx-seed').value, 10) || randomSeed()), $('fx-level').value);
   $('fx-share').onclick = (e) => { e.preventDefault(); if (!S) return; const u = $('fx-share').href; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { $('fx-share-note').textContent = 'Link copied: ' + u; }, () => { $('fx-share-note').textContent = u; }); };
+  // The units switch redraws in place: the open challenge, its steps, trend and readings stay (no reload).
+  Units.onChange(() => { if (!S) return; drawAll(); if (S.done) drawDebrief(); });
   const seed0 = parseInt(params.get('seed') || '', 10);
   if (seed0 > 0) start(seed0, params.get('level') || 'random', params.get('fault'));
   else { $('fx-seed').value = randomSeed(); document.body.dataset.ready = '1'; }

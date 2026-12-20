@@ -126,27 +126,29 @@
     host.innerHTML = s + '</svg></div>';
   }
 
-  // Psychrometric chart (IP: °F and grains per lb). spec: { title, note, P (psychro engine), p Pa, cloud: [{ tdb, w }] (°C, kg/kg),
-  //   points: [{ tdb, w, color, label, r }] }
+  // Psychrometric chart in the reader's units (units.js; polish r4 2026-12-19): IP °F and grains per lb, or SI °C and g/kg.
+  // spec: { title, note, P (psychro engine), p Pa, cloud: [{ tdb, w }] (°C, kg/kg), points: [{ tdb, w, color, label, r }] }
   function psych(host, spec) {
     const P = spec.P, p = spec.p, H = spec.height || 320;
-    const tF0 = -10, tF1 = 105, g1 = 180;
-    const F = (c) => c * 1.8 + 32, C = (f) => (f - 32) / 1.8;
-    const X = (f) => PAD.l + (f - tF0) / (tF1 - tF0) * (W - PAD.l - PAD.r);
-    const Y = (gr) => PAD.t + (g1 - gr) / g1 * (H - PAD.t - PAD.b);
+    const si = !!(root.Units && root.Units.mode() === 'SI');
+    const t0 = si ? -25 : -10, t1 = si ? 40 : 105, g1 = si ? 26 : 180, dt = si ? 0.5 : 1; // the same window, rounded per system
+    const tv = (c) => (si ? c : c * 1.8 + 32), C = (t) => (si ? t : (t - 32) / 1.8); // °C <-> shown temperature
+    const wv = (w) => w * (si ? 1000 : 7000); // kg/kg -> shown moisture
+    const X = (t) => PAD.l + (t - t0) / (t1 - t0) * (W - PAD.l - PAD.r);
+    const Y = (g) => PAD.t + (g1 - g) / g1 * (H - PAD.t - PAD.b);
     let s = frame(spec, H);
-    s += axes(X, Y, ticks(tF0, tF1, 10).map((v) => ({ v, label: v + '°F' })), ticks(0, g1, 6), H, 'grains / lb dry air');
+    s += axes(X, Y, ticks(t0, t1, 10).map((v) => ({ v, label: v + (si ? '°C' : '°F') })), ticks(0, g1, 6), H, si ? 'g water / kg dry air' : 'grains / lb dry air');
     const curve = (rh) => {
       let d = '';
-      for (let f = tF0; f <= tF1; f += 1) { const gr = Math.min(g1, P.wFromRH(C(f), rh, p) * 7000); d += (d ? 'L' : 'M') + X(f).toFixed(1) + ' ' + Y(gr).toFixed(1); if (gr >= g1) break; }
+      for (let t = t0; t <= t1; t += dt) { const g = Math.min(g1, wv(P.wFromRH(C(t), rh, p))); d += (d ? 'L' : 'M') + X(t).toFixed(1) + ' ' + Y(g).toFixed(1); if (g >= g1) break; }
       return d;
     };
     for (const rh of [0.2, 0.4, 0.6, 0.8]) s += `<path d="${curve(rh)}" class="rhl"/>`;
     s += `<path d="${curve(1)}" class="sat"/>`;
-    for (const rh of [0.2, 0.4, 0.6, 0.8]) { const f = 60; const gr = P.wFromRH(C(f), rh, p) * 7000; if (gr < g1) s += `<text class="tick lab" x="${X(f)}" y="${Y(gr) - 3}">${rh * 100}%</text>`; }
-    for (const pt of spec.cloud || []) s += `<circle cx="${X(F(pt.tdb)).toFixed(1)}" cy="${Y(pt.w * 7000).toFixed(1)}" r="1.3" class="dot cloud"/>`;
-    for (const pt of spec.points || []) s += `<circle cx="${X(F(pt.tdb)).toFixed(1)}" cy="${Y(pt.w * 7000).toFixed(1)}" r="${pt.r || 5}" style="fill:var(${pt.color})" class="mk"/>` +
-      (pt.label ? `<text class="tick lab" x="${X(F(pt.tdb)) + 7}" y="${Y(pt.w * 7000) - 6}">${esc(pt.label)}</text>` : '');
+    for (const rh of [0.2, 0.4, 0.6, 0.8]) { const t = si ? 15 : 60; const g = wv(P.wFromRH(C(t), rh, p)); if (g < g1) s += `<text class="tick lab" x="${X(t)}" y="${Y(g) - 3}">${rh * 100}%</text>`; }
+    for (const pt of spec.cloud || []) s += `<circle cx="${X(tv(pt.tdb)).toFixed(1)}" cy="${Y(wv(pt.w)).toFixed(1)}" r="1.3" class="dot cloud"/>`;
+    for (const pt of spec.points || []) s += `<circle cx="${X(tv(pt.tdb)).toFixed(1)}" cy="${Y(wv(pt.w)).toFixed(1)}" r="${pt.r || 5}" style="fill:var(${pt.color})" class="mk"/>` +
+      (pt.label ? `<text class="tick lab" x="${X(tv(pt.tdb)) + 7}" y="${Y(wv(pt.w)) - 6}">${esc(pt.label)}</text>` : '');
     host.innerHTML = s + '</svg></div>';
   }
 

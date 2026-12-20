@@ -22,8 +22,11 @@ For agents working in this repo. Under one page. Points to the README; does not 
 # why:    PLAYWRIGHT=... CHROMIUM=... node tools/why-shots.js OUTDIR   (the six lessons; fails on page errors or a NaN in an answer)
 # stamp:  node tools/stamp-pages.js   (page heads, footers, robots.txt, sitemap.xml from one list; --check in tests/pages.test.js)
 # audit:  PLAYWRIGHT=... CHROMIUM=... node tools/ui-audit.js OUTDIR [--compare OLD/audit.json]   (polish scoreboard; serves the repo itself; ~10 min; ledger in docs/POLISH-LEDGER.md)
-# flows:  PLAYWRIGHT=... CHROMIUM=... node tools/flows-check.js   (skip link, phone menu focus, shared-settings link round trip)
+# flows:  PLAYWRIGHT=... CHROMIUM=... node tools/flows-check.js   (skip link, phone menu focus, shared-settings link, sort, fault line, units switch, busy line, prose units + CO₂, terms list + scroll boxes)
+# units:  UNITS_ONLY=boiler,... node --test tests/units-screens.test.js   (each screen in IP and SI; a row per screen on units.js)
 # sheet:  PLAYWRIGHT=... CHROMIUM=... node tools/polish-sheet.js BEFORE_DIR AFTER_DIR OUTDIR   (before/after sheet; edit SHOTS for the round)
+# gloss:  PLAYWRIGHT=... CHROMIUM=... node tools/glossary-check.js [OUTDIR]   (every page reads the same with and without the glossary; marks per page; phone tap)
+# axe:    PLAYWRIGHT=... CHROMIUM=... [AXE=.../axe.min.js] node tools/axe-check.js OUTDIR [--only ...] [--compare OLD/axe.json]   (axe-core beside ui-audit; ~2.5 min; install line in its header)
 # scrub:  SCRUB_CHECKS_DIR=... SCRUB_EXTRA=... python3 tools/publish-scrub.py [BASE_REF]   (never-list; term lists stay private, see its header)
 ```
 
@@ -111,3 +114,33 @@ For agents working in this repo. Under one page. Points to the README; does not 
 - 2026-12-19: tools/ui-audit.js waits up to 45 s for data-ready and records `readyMs`; at 15 s, machine load (load average ~25)
   made Campus count as an error. `AUDIT_ROOT=<checkout>` audits another tree (the release tip) with today's checks.
 - 2026-12-19: white text goes on `var(--fill)`, never `--s1`/`--link` (4.1:1 light, 3.4:1 dark); tests/polish.test.js greps for it.
+- 2026-12-19: units go through src/units.js by KIND, and the value passed must be in the kind's `base` (engine) unit: `flow`
+  takes kg/s, `lps` L/s, `P`/`cool` kW (not W), `head` kPa. A screen whose sliders were built in one system reloads on a
+  switch (params are stored in SI, so nothing is lost); custom slider ranges are kept per system (`<key>-ranges-si`).
+- 2026-12-19: a run that takes more than a moment says so through `CampusShell.busy(region, text, {status})` (shell.js), never its
+  own label or clock: it sets aria-busy on the region and one role=status line, and returns done(msg). Call done() in a
+  `finally`, or body[data-busy] stays above 0 and flows-check flow 8 fails. The region is NOT dimmed on purpose (dimmed numbers fail AA).
+- 2026-12-19: the glossary is STAMPED: abbreviations and words live in docs/help/glossary.md, unit names in src/units.js NAMES
+  (+ GLOSS_MARK for the units a screen marks); `node tools/stamp-pages.js` writes src/glossary.js and the help page's units table,
+  never edit those by hand. A new unit symbol without a NAMES entry fails tests/glossary.test.js; so does an abbreviation no
+  screen or help page writes. shell.js wraps a term's first use in `<abbr data-gloss>` but never splits a text node that is
+  its parent's first child among others, because buildings/weather/controls rewrite `el.firstChild.textContent` (a split
+  there doubles the text). Keep that guard; to keep a region unmarked, give it `data-no-gloss`. Values (a number and its unit)
+  and `<output>` readouts are never marked. A test that regex-matches a `--dump-dom` page must unwrap `<abbr data-gloss>` first
+  (smoke.test.js and units-screens.test.js do), or "get COP" no longer matches.
+- 2026-12-19: a number written into a page's HTML prose follows the switch only when marked
+  `<span data-units="T" data-si="54.444">130 °F</span>` (units.js `prose`; `data-both` for "IP (SI)"). The words inside are the IP
+  reading and tests/glossary.test.js holds them equal, so a page still reads right without JavaScript. A rating standard's
+  own wording (AHRI "80 °F in") and a citation stay unmarked.
+- 2026-12-19: on a lab worker (`heavy --remote worker -- node --test ...`) the copy has no .git, so tests/pages.test.js "page
+  weight" (it runs `git ls-files`) fails there and only there; the *-smoke and units-screens tests need Playwright and stay local.
+- 2026-12-19: axe-core is a DEV tool pinned at 4.14.1 in ~/.cache/plant-sim-tools (install line in tools/axe-check.js), injected
+  into the headless page only. Never add it to a page or vendor it into the repo (MPL-2.0, and the site stays dependency-free).
+- 2026-12-19: one main landmark per page. A screen's own note footer sits INSIDE its `<main>` (style.css spans it across the
+  grid), or says `role="none"` when the main is a `div role="main"` (Dashboard). A body-level footer besides the stamped
+  `site-foot` is a second contentinfo; tests/polish.test.js fails on it. Pages whose `main` CSS grid would break use
+  `role="main"` on their existing container, never a new `<main>`.
+- 2026-12-19: "not in use right now" is `.off` (style.css: grey `--ink2` ink, sliders greyed), never `opacity`: opacity .45 put
+  labels near 2:1 and ui-audit reads colours, not opacity. tests/polish.test.js greps for `.off { opacity` and `row.style.opacity`.
+- 2026-12-19: an SVG link whose visible text is several `<text>` lines takes its name from them; do not add an aria-label that
+  rephrases them (axe label-content-name-mismatch). An svg that holds links is `role="group"`, not `role="img"`.

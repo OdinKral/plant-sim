@@ -43,7 +43,8 @@ test('page loads headless and runs a week', async (t) => {
   const { execFile } = require('node:child_process');
   const load = (url) => new Promise((resolve, reject) => {
     execFile(chrome, ['--headless', '--no-sandbox', '--disable-gpu', '--virtual-time-budget=5000', '--dump-dom', url],
-      { timeout: 60000, maxBuffer: 20 * 1024 * 1024 }, (err, out) => (err ? reject(err) : resolve(out)));
+      // the glossary's <abbr data-gloss> wrappers (shell.js, r6) are unwrapped so these checks read the text as written
+      { timeout: 60000, maxBuffer: 20 * 1024 * 1024 }, (err, out) => (err ? reject(err) : resolve(out.replace(/<abbr data-gloss="[^"]*" title="[^"]*">([^<]*)<\/abbr>/g, '$1'))));
   });
   try {
     const dom = await load(base + 'index.html');

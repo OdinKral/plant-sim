@@ -42,12 +42,16 @@
   const K = node ? require('./contract.js') : root.Engine.contract;
   const L = node ? require('./loads.js') : root.Engine.loads;
   const CFG = node ? require('../config.js') : root.CampusConfig;
-  const api = factory(P, K, L, CFG);
+  const X = node ? require('../units.js') : root.Units; // display words only (polish r4)
+  const api = factory(P, K, L, CFG, X);
   if (node) module.exports = api;
   else { root.Engine = root.Engine || {}; root.Engine.ahu = api; }
-})(typeof self !== 'undefined' ? self : this, function (P, K, L, CFG) {
+})(typeof self !== 'undefined' ? self : this, function (P, K, L, CFG, X) {
   'use strict';
   const U = K.U;
+  // Display words only (notes, the maths box) follow the reader's units (polish r4 2026-12-19); every number the engine
+  // returns stays SI. Node and the workers have no stored pick, so they read IP, as before.
+
   const CPW = K.CP_WATER; // kJ/kg·K
   const HG_STEAM = 2676; // kJ/kg, saturated steam at 100 °C (IAPWS-IF97 tables)
   const lps = (cfm) => cfm * 0.4719474;
@@ -345,7 +349,7 @@
     } else satSp = satReset(spec, wx.tdb);
     // night cycle (empty building, rooms below their setback): outdoor air shut, warm air, no reheat, no economizer
     const nightHeat = !occupied && heating && spec.kind !== 'cv';
-    if (nightHeat) { satSp = spec.nightSatC; notes.push(`Night cycle: the building is empty and below its setback, so the unit runs with the outdoor air shut and ${fmt(U.F(satSp), 0)} °F supply air.`); }
+    if (nightHeat) { satSp = spec.nightSatC; notes.push(`Night cycle: the building is empty and below its setback, so the unit runs with the outdoor air shut and ${X.q('T', satSp, 0)} supply air.`); }
     const unocc = spec.kind === 'oa100' && !room.occupied ? spec.unoccFrac : 1;
     // Each box, in kW: ρ·c_p·V·ΔT with ρ in kg/m³, c_p in kJ/kg·K, V in m³/s. q > 0: the zone needs cooling.
     const rc = rhoStd * cpS;
@@ -372,7 +376,7 @@
     const Vs = zones.reduce((s, z) => s + z.m3s, 0);
     const vrpNow = vrp(spec, zones.map((z) => z.m3s), heating);
     let minOa = occupied ? (spec.kind === 'oa100' ? Vs : Math.min(Vs, spec.minOaM3s)) : 0;
-    if (occupied && spec.kind !== 'oa100' && spec.minOaM3s > Vs) notes.push(`The design minimum outdoor air (${fmt(U.cfm(spec.minOaM3s))} cfm) is more than the supply this hour; the unit runs 100 % outdoor air.`);
+    if (occupied && spec.kind !== 'oa100' && spec.minOaM3s > Vs) notes.push(`The design minimum outdoor air (${X.q('air', spec.minOaM3s)}) is more than the supply this hour; the unit runs 100 % outdoor air.`);
 
     // fans: duct static reset from the widest-open box, then the operating point
     const maxFrac = Math.max(...zones.map((z) => z.frac));
@@ -451,8 +455,8 @@
     const none = (s) => ({ out: s, kW: 0, flowKgS: 0, limited: false });
     const econAllowed = spec.econ === 'drybulb' ? oa.t < spec.econDryBulbC : spec.econ === 'enthalpy' ? oa.h < ra.h && oa.t < spec.econEnthDbC : false;
     const econWhy = spec.econ === 'none' ? 'no economizer on this unit'
-      : spec.econ === 'drybulb' ? (econAllowed ? `outdoor ${fmt(U.F(oa.t), 0)} °F is under the ${fmt(U.F(spec.econDryBulbC), 0)} °F high limit` : `outdoor ${fmt(U.F(oa.t), 0)} °F is over the ${fmt(U.F(spec.econDryBulbC), 0)} °F high limit`)
-      : (econAllowed ? 'outdoor enthalpy is below the return air\u2019s' : oa.h >= ra.h ? 'outdoor enthalpy is above the return air\u2019s' : `outdoor ${fmt(U.F(oa.t), 0)} °F is over the ${fmt(U.F(spec.econEnthDbC), 0)} °F limit`);
+      : spec.econ === 'drybulb' ? (econAllowed ? `outdoor ${X.q('T', oa.t, 0)} is under the ${X.q('T', spec.econDryBulbC, 0)} high limit` : `outdoor ${X.q('T', oa.t, 0)} is over the ${X.q('T', spec.econDryBulbC, 0)} high limit`)
+      : (econAllowed ? 'outdoor enthalpy is below the return air\u2019s' : oa.h >= ra.h ? 'outdoor enthalpy is above the return air\u2019s' : `outdoor ${X.q('T', oa.t, 0)} is over the ${X.q('T', spec.econEnthDbC, 0)} limit`);
 
     // 1. frost preheat + energy recovery on the outdoor air
     const mOaMin = spec.kind === 'oa100' ? mS : a.minOaKgS;
@@ -471,7 +475,7 @@
         if (oa.t < tMin) {
           const pre = heat(oa, mOaMin, tMin, p);
           ph = { out: pre.out, kW: pre.kW, flowKgS: pre.kW / (CPW * spec.hwDT), limited: false };
-          notes.push(`Frost control: outdoor air preheated to ${fmt(U.F(tMin), 0)} °F before the ${spec.erv.label} so its exhaust side stays above ${fmt(U.F(spec.erv.frostC), 0)} °F.`);
+          notes.push(`Frost control: outdoor air preheated to ${X.q('T', tMin, 0)} before the ${spec.erv.label} so its exhaust side stays above ${X.q('T', spec.erv.frostC, 0)}.`);
         }
         // modulate (wheel speed / bypass) so the mixed air does not overshoot the coil target
         const full = mix(ervUse(ph.out), mOaMin, ra, mS - mOaMin, p);
@@ -520,7 +524,7 @@
     if (coolTarget !== null) {
       cc = coolingCoil(s, mS, coolTarget, { ewt: chwS, UAw: spec.cc.UAw, flowMax: spec.cc.flowMax }, spec.bypass, p);
       s = cc.out;
-      if (cc.limited) notes.push(`The cooling coil is at full chilled-water flow: air leaves at ${fmt(U.F(s.t), 1)} °F, not ${fmt(U.F(coolTarget), 1)} °F.`);
+      if (cc.limited) notes.push(`The cooling coil is at full chilled-water flow: air leaves at ${X.q('T', s.t, 1)}, not ${X.q('T', coolTarget, 1)}.`);
     }
     let rh = none(s);
     if (dehum && s.t < tcl - 0.05) {
@@ -628,19 +632,19 @@
 
   // ---------- the maths behind every number (page: click a number) ----------
   function calcSheet(spec, r) {
-    const F = (c, d = 1) => `${fmt(U.F(c), d)} °F (${fmt(c, d)} °C)`;
-    const cfm = (m3) => `${fmt(U.cfm(m3))} cfm (${fmt(m3, 2)} m³/s)`;
-    const gpm = (kg) => `${fmt(U.gpm(kg), 0)} gpm (${fmt(kg, 2)} kg/s)`;
-    const mbh = (kw) => `${fmt(U.mbh(kw), 0)} MBH (${fmt(kw, 1)} kW)`;
+    const F = (c, d = 1) => X.qq('T', c, d);
+    const cfm = (m3) => X.qq('air', m3, [0, 2]);
+    const gpm = (kg) => X.qq('flow', kg, [0, 1]);
+    const mbh = (kw) => X.qq('P', kw, [0, 1]);
     const s = r.states, c = r.coils, f = r.fans || {};
     const list = [];
     const add = (id, group, label, formula, plug, value, meaning) => list.push({ id, group, label, formula, plug, value, meaning });
     if (!r.on) { add('off', 'Unit', 'Unit off', 'occupied OR a zone outside its setback band', 'unoccupied, rooms inside the band', 'off', 'Nobody is in and no room needs anything, so the fans stop and the outdoor air damper shuts.'); return list; }
     const v = r.vrp;
-    add('oa', 'Air', 'Outdoor air', 'measured: dry bulb + humidity ratio', `${F(s.oa.t)}, ${fmt(U.grains(s.oa.w))} gr/lb, h = ${fmt(s.oa.h, 1)} kJ/kg`, F(s.oa.t), 'The made-up town\u2019s weather for this hour.');
+    add('oa', 'Air', 'Outdoor air', 'measured: dry bulb + humidity ratio', `${F(s.oa.t)}, ${X.q('grains', s.oa.w, [0, 1])}, h = ${fmt(s.oa.h, 1)} kJ/kg`, F(s.oa.t), 'The made-up town\u2019s weather for this hour.');
     add('ra', 'Air', 'Return air', 't_ra = t_room + return fan heat; W_ra = W_sa + q_latent/(ṁ·h_fg)', `${F(r.tZoneC)} + ${fmt(f.dtRf, 2)} K; room latent ${mbh(r.latKW)}`, `${F(s.ra.t)}, ${fmt(s.ra.rh * 100)} % RH`, 'Room air on its way back: a little warmer from the return fan, a little wetter from people breathing and outdoor air leaking in.');
     add('ma', 'Mixing', 'Mixed air', 'ṁ₃h₃ = ṁ₁h₁ + ṁ₂h₂ ; ṁ₃W₃ = ṁ₁W₁ + ṁ₂W₂ (ASHRAE adiabatic mixing)',
-      `${fmt(100 * r.oaFrac)} % outdoor at ${fmt(U.F((s.erv || s.oa).t), 1)} °F + ${fmt(100 - 100 * r.oaFrac)} % return at ${fmt(U.F(s.ra.t), 1)} °F`, F(s.ma.t),
+      `${fmt(100 * r.oaFrac)} % outdoor at ${X.q('T', (s.erv || s.oa).t, 1)} + ${fmt(100 - 100 * r.oaFrac)} % return at ${X.q('T', s.ra.t, 1)}`, F(s.ma.t),
       'Two airstreams blend; the result lies on the straight line between them on the chart, closer to the bigger stream.');
     add('oafrac', 'Mixing', 'Outdoor air fraction', r.econ.enabled ? 'economizer: open until t_mixed = coil target (or 100 %)' : 'minimum: V_ot / V_supply',
       r.econ.enabled ? `target ${F(r.satSpC - f.dtSf)}` : `${cfm(r.minOaM3s)} / ${cfm(r.supplyM3s)}`, `${fmt(100 * r.oaFrac)} %`,
@@ -657,24 +661,24 @@
       'Hot water warms the mixed air up to the coil target. The valve opens until the coil delivers exactly that.');
     add('cc', 'Coils', 'Cooling coil', 'q = ṁ[(h₁ − h₂) − (W₁ − W₂)·h_w] ; leaving = BF·entering + (1 − BF)·ADP',
       c.coolKW > 0 ? `ṁ = ${fmt(r.mS, 2)} kg/s, h ${fmt((s.hc || s.ma).h, 1)} → ${fmt(s.cc.h, 1)} kJ/kg, BF = ${spec.bypass}, ADP = ${F(c.chw.adp)}` : 'not needed this hour',
-      `${fmt(U.tons(c.coolKW), 1)} tons (${fmt(c.coolKW, 1)} kW)`, 'Chilled water cools the air; if the coil surface (the apparatus dew point) is below the air\u2019s dew point, water condenses and drains away (latent cooling).');
+      `${X.q('cool', c.coolKW, 1)} (${fmt(c.coolKW, 1)} kW)`, 'Chilled water cools the air; if the coil surface (the apparatus dew point) is below the air\u2019s dew point, water condenses and drains away (latent cooling).');
     add('shr', 'Coils', 'Sensible / latent split', 'sensible = ṁ·c_p·(t₁ − t₂) ; latent = total − sensible', `${mbh(c.coolSensKW)} + ${mbh(c.coolLatKW)}`,
       c.coolKW > 0 ? `SHR ${fmt(c.coolSensKW / c.coolKW, 2)}` : '–', 'How much of the cooling lowers temperature and how much removes moisture. Humid days and 100 % outdoor air units have a low sensible heat ratio.');
     add('cond', 'Coils', 'Condensate', 'ṁ_w = ṁ_a·(W₁ − W₂)', `${fmt(r.mS || 0, 2)} kg/s × ${fmt(1000 * ((s.hc || s.ma).w - s.cc.w), 2)} g/kg`, `${fmt(c.condKgS * 3600 / 3.785, 1)} gal/h (${fmt(c.condKgS * 3600, 1)} kg/h)`, 'Water wrung out of the air; it runs down the drain pan.');
     add('chw', 'Water', 'Chilled water to the chiller', 'ṁ_w = q / (c_p·ΔT) ; mean water = ADP − q/UA_w ; LWT = 2·mean − EWT',
-      `UA_w = ${fmt(spec.cc.UAw, 1)} kW/K, EWT ${F(c.chw.ewt)}`, `${gpm(c.chw.flowKgS)}, back at ${F(c.chw.lwt)} (ΔT ${fmt(U.dF(c.chw.dT), 1)} °F)`,
+      `UA_w = ${fmt(spec.cc.UAw, 1)} kW/K, EWT ${F(c.chw.ewt)}`, `${gpm(c.chw.flowKgS)}, back at ${F(c.chw.lwt)} (ΔT ${X.q('dT', c.chw.dT, 1)})`,
       'What this coil asks of the chilled-water plant. A big ΔT means less pumping and happier chillers; a coil starved of capacity drags ΔT down ("low ΔT syndrome").');
     add('hw', 'Water', 'Hot water to the boiler / heat pump', 'ṁ_w = Σ q_coil / (c_p·ΔT)', `heating ${mbh(c.heatKW)} + preheat ${mbh(c.preheatKW)} + reheat ${mbh(c.reheatKW + c.dehumReheatKW)}, supply ${F(c.hw.ewt)}`,
       `${gpm(c.hw.flowKgS)}`, 'All the hot water this unit and its boxes use, as the boiler or heat pump sees it.');
     add('reheat', 'Zones', 'VAV box reheat', 'q = ρ·c_p·V·(t_discharge − t_supply)', `${r.zones.length} boxes`, mbh(c.reheatKW),
       'Boxes that are at their minimum flow with too-cold supply air warm it back up. Cooling air then reheating it is the price of VAV with reheat; supply air reset trims it.');
     if (c.humidKW > 0) add('hum', 'Coils', 'Steam humidifier', 'ṁ_steam = ṁ_a·(W_target − W) ; Δh/ΔW = h_g', `h_g = ${HG_STEAM} kJ/kg`, `${fmt(c.steamKgS * 3600, 1)} kg/h, ${fmt(c.humidKW, 1)} kW electric`, 'Adds water to dry winter air so the room does not fall below 30 % RH.');
-    add('sat', 'Air', 'Supply air', spec.kind === 'cv' ? 't_sa = t_room − q_zone/(ρ·c_p·V)' : 't_sa,sp = reset between 55 °F (warm outside) and 60 °F (cool outside)',
-      `setpoint ${F(r.satSpC)}; fan heat +${fmt(U.dF(f.dtSf), 1)} °F`, F(r.satC), 'The air leaving the unit. Supply air reset lets it run warmer in cool weather: less reheat at the boxes, more free cooling.');
+    add('sat', 'Air', 'Supply air', spec.kind === 'cv' ? 't_sa = t_room − q_zone/(ρ·c_p·V)' : `t_sa,sp = reset between ${X.q('T', 12.8)} (warm outside) and ${X.q('T', 15.6)} (cool outside)`,
+      `setpoint ${F(r.satSpC)}; fan heat +${X.q('dT', f.dtSf, 1)}`, F(r.satC), 'The air leaving the unit. Supply air reset lets it run warmer in cool weather: less reheat at the boxes, more free cooling.');
     add('sf', 'Fans', 'Supply fan', 'Δp_fan = p₀·N² − c·Q² ; Δp_sys = SP + k·Q² ; P = Q·Δp/η',
-      `Q = ${cfm(f.supply.Q)}, SP = ${fmt(f.sp / 249.09, 2)} in. w.c., Δp = ${fmt(f.supply.dp / 249.09, 2)} in. w.c., η = ${fmt(100 * f.supply.eff)} %`,
+      `Q = ${cfm(f.supply.Q)}, SP = ${X.q('pa', f.sp, [2, 0])}, Δp = ${X.q('pa', f.supply.dp, [2, 0])}, η = ${fmt(100 * f.supply.eff)} %`,
       `${fmt(f.supply.elecKW, 1)} kW at ${fmt(100 * f.supply.N)} % speed`, 'Where the fan curve meets the duct\u2019s curve. Static pressure reset lowers SP when no box is wide open: the system curve drops and power falls almost with the cube of flow.');
-    add('rf', 'Fans', spec.retLabel, 'Δp = k·Q² (through zero) → P ∝ N³ (affinity laws)', `Q = ${cfm(f.ret.Q)}, Δp = ${fmt(f.ret.dp / 249.09, 2)} in. w.c.`, `${fmt(f.ret.elecKW, 1)} kW`,
+    add('rf', 'Fans', spec.retLabel, 'Δp = k·Q² (through zero) → P ∝ N³ (affinity laws)', `Q = ${cfm(f.ret.Q)}, Δp = ${X.q('pa', f.ret.dp, [2, 0])}`, `${fmt(f.ret.elecKW, 1)} kW`,
       spec.kind === 'oa100' ? 'Lab exhaust: everything supplied leaves through the exhaust fan.' : 'Tracks the supply fan minus a fixed offset so the building stays slightly pressurized; the rest leaves through the relief damper.');
     add('bal', 'Checks', 'Energy and water balance', 'Σ in − Σ out (enthalpy flows, coils, fan heat, steam, condensate)', `${fmt(r.balance.energyKW, 3)} kW, ${fmt(r.balance.waterKgS * 3600, 3)} kg/h`,
       Math.abs(r.balance.energyErr) < 0.005 ? 'closes' : 'does NOT close', 'Everything that goes into the unit comes out: energy and water are both counted.');

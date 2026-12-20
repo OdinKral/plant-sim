@@ -5,7 +5,7 @@
  *   dash speed   <- flow / design flow (design flow = the Air handlers drawing's 1.2 s pace; no flow = no dashes)
  *   pipe colour  <- the water (or refrigerant) temperature on that pipe, blue (0 °C) → violet (30 °C) → red (82 °C)
  *   fans, compressors, pump impellers turn at their speed; the burner flame grows with firing; valves show how far open
- *   numbers      <- the same results the tiles show, in °F / gpm / tons / MBH; a number with data-calc opens its maths
+ *   numbers      <- the same results the tiles show, in the reader's units (units.js; IP °F / gpm / tons / MBH in Node); a number with data-calc opens its maths
  * prefers-reduced-motion: style.css stops every animation; the colours, symbols and numbers stay.
  *
  * Pure functions, no DOM: each drawing returns an SVG string. Browser: window.Machines. Node: module.exports (tests/machines.test.js).
@@ -36,11 +36,14 @@
   /** Valve opening 0..1. */
   function valveOpen(x) { return ok(x) ? clamp(x, 0, 1) : 0; }
 
-  // ---------- units (IP on the drawing, like the Air handlers drawing; the tiles keep SI beside) ----------
+  // ---------- units: the IP factors for Node; in a page, units.js decides (polish r4) ----------
   const U = { F: (c) => c * 1.8 + 32, dF: (k) => k * 1.8, gpm: (kgs) => (kgs / 998) * 15850.32, tons: (kw) => kw / 3.516853, mbh: (kw) => kw * 3.412142, ft: (m) => m / 0.3048 };
+  // Units (polish r4 2026-12-19): the drawings speak the reader's units through units.js; in Node (tests) units.js is
+  // not loaded and the drawings stay IP, as before.
+  const X = root.Units || { q: (kind, si, d) => `${num(({ T: U.F, dT: U.dF, flow: U.gpm, cool: U.tons, P: U.mbh, len: U.ft })[kind](si), d)} ${({ T: '°F', dT: '°F', flow: 'gpm', cool: 'tons', P: 'MBH', len: 'ft' })[kind]}` };
   const num = (v, d = 0) => (ok(v) ? Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : '–');
-  const T = (c) => (ok(c) ? `${num(U.F(c))} °F` : '–');
-  const gpm = (kgs) => `${num(U.gpm(kgs))} gpm`;
+  const T = (c) => (ok(c) ? X.q('T', c) : '–');
+  const gpm = (kgs) => X.q('flow', kgs);
   const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
   // ---------- the pen: shared symbols ----------
@@ -133,7 +136,7 @@
     const id = 'tr' + Math.round(x) + '-' + Math.round(y);
     P.o.push(`<defs><linearGradient id="${id}"><stop offset="0" stop-color="${tempColor(0)}"/><stop offset="${(30 / 82).toFixed(3)}" stop-color="${tempColor(30)}"/><stop offset="1" stop-color="${tempColor(82)}"/></linearGradient></defs>` +
       `<rect x="${x}" y="${y}" width="120" height="6" rx="3" fill="url(#${id})"/>`);
-    P.lbl(x, y + 17, '32 °F', 'start').lbl(x + 120, y + 17, '180 °F', 'end').lbl(x, y - 4, 'pipe colour = water temperature', 'start');
+    P.lbl(x, y + 17, T(0), 'start').lbl(x + 120, y + 17, T(82.2), 'end').lbl(x, y - 4, 'pipe colour = water temperature', 'start');
   };
 
   // ---------- chiller plant: one machine drawn, "n of N" written ----------
@@ -147,11 +150,11 @@
     const chLeave = n > 0 && ok(r.plantLeaving) ? r.plantLeaving : c.chwsC;
     const ps = c.pumping === 'ps';
     // title
-    P.title(14, 20, `${n} of ${N} chillers running`).lbl(14, 36, n > 0 ? `each at ${num(100 * plr)} % load, ${num(U.tons(u.outputKW))} tons, ${num(u.inputKW)} kW` : 'all off this hour', 'start');
-    if (r.econ.on) P.lbl(14, 52, `free cooling (plate heat exchanger): ${num(U.tons(r.econ.kw))} tons`, 'start');
+    P.title(14, 20, `${n} of ${N} chillers running`).lbl(14, 36, n > 0 ? `each at ${num(100 * plr)} % load, ${X.q('cool', u.outputKW)}, ${num(u.inputKW)} kW` : 'all off this hour', 'start');
+    if (r.econ.on) P.lbl(14, 52, `free cooling (plate heat exchanger): ${X.q('cool', r.econ.kw)}`, 'start');
     // coils in the buildings
     P.box(14, 196, 110, 110, r.loadKW > 0, 'Coils in the buildings');
-    P.val(69, 248, `${num(U.tons(r.loadKW))} tons`, 'middle', 'unmet').lbl(69, 264, 'cooling load');
+    P.val(69, 248, `${X.q('cool', r.loadKW)}`, 'middle', 'unmet').lbl(69, 264, 'cooling load');
     // chilled water: supply (lower, flows left), return (upper, flows right); decoupler or bypass at x=230
     const yR = 246, yS = 276, xD = 232;
     const mSec = r.mSec, mCh = r.mCh || 0;
@@ -183,7 +186,7 @@
     P.lbl(398, 130, 'liquid', 'end').lbl(424, 169, 'expansion valve', 'start');
     P.pipe('M540 230 V190', te, rf, 2.5).compressor(540, 165, 24, 'u', rf).pipe('M540 140 V100', tc, rf, 2.5);
     P.lbl(572, 160, 'compressor', 'start').val(572, 176, n > 0 ? `${num(u.inputKW)} kW` : 'off', 'start', 'chKwt');
-    P.val(572, 192, u ? `lift ${num(U.dF(u.liftK))} °F` : '', 'start', 'lift');
+    P.val(572, 192, u ? `lift ${X.q('dT', u.liftK)}` : '', 'start', 'lift');
     P.lbl(552, 214, 'vapour', 'start').lbl(552, 124, 'hot gas', 'start');
     if (water) {
       // condenser water: out hot (upper nozzle) to the tower, back cold (lower nozzle) through the pump
@@ -220,7 +223,7 @@
     // buildings
     P.box(14, 90, 120, 170, hr.loadKW > 0, 'Radiators and coils');
     P.o.push('<path d="M34 150 h80 M34 165 h80 M34 180 h80 M34 195 h80" class="tubes"/>');
-    P.val(74, 225, `${num(U.mbh(hr.loadKW))} MBH`, 'middle', 'load').lbl(74, 240, 'heat asked for');
+    P.val(74, 225, `${X.q('P', hr.loadKW)}`, 'middle', 'load').lbl(74, 240, 'heat asked for');
     // loop: supply y=120 (to buildings, flows left), return y=230 (flows right); common pipe at x=360
     const yS = 120, yR = 230, xC = 360;
     const prim = hr.primaryKgS || 0, sec = b.secKgS || 0;
@@ -274,11 +277,11 @@
     const on = r.outputKW > 0, spd = on ? clamp(d.speed || 0, 0.15, 1) : 0;
     const tc = at.tc, te = at.te;
     const flow = r.flowKgS, lwt = r.leavingWaterC, ewt = r.inputKW >= 0 && x.inp ? x.inp.enteringWaterC : NaN;
-    P.title(14, 20, `${heat ? 'Heating' : 'Cooling'}: ${on ? `${num(U.mbh(r.outputKW))} MBH at COP ${num(r.efficiency, 2)}` : 'off this hour'}`)
+    P.title(14, 20, `${heat ? 'Heating' : 'Cooling'}: ${on ? `${X.q('P', r.outputKW)} at COP ${num(r.efficiency, 2)}` : 'off this hour'}`)
       .lbl(14, 36, on ? `compressor ${num(100 * (d.speed || 0))} % speed${d.cycling ? ' (cycling at its lowest speed)' : ''}, ${num(r.inputKW, 1)} kW` : (r.notes && r.notes[0]) || '', 'start');
     // building water loop (left)
     P.box(14, 80, 110, 170, on, heat ? 'Building (hot water)' : 'Building (chilled water)');
-    P.val(69, 165, `${num(U.mbh(on ? r.outputKW : 0))} MBH`, 'middle', 'cap');
+    P.val(69, 165, `${X.q('P', on ? r.outputKW : 0)}`, 'middle', 'cap');
     if (r.unmetKW > 0.05) P.val(69, 181, `short ${num(U.mbh(r.unmetKW))}`, 'middle', 'backup');
     P.pipe('M190 100 H124', lwt, 1).pipe('M124 230 H190', ewt, 1).pump(157, 230, 'r', 1, null);
     P.val(157, 90, T(lwt), 'middle', heat ? 'tc' : 'te').lbl(157, 118, 'supply').val(157, 254, `${T(ewt)} back`, 'middle', 'cap').lbl(157, 270, gpm(flow));
@@ -332,13 +335,13 @@
     const frac = clamp((p.flowGpm || 0) / 6, 0, 3); // 6 gpm per bore = the screen's default flow
     const tIn = d.tin, tOut = d.tout, tf = d.tf;
     const ySup = 70, yRet = 92, yTop = 116, yBot = 300;
-    P.title(14, 20, `${N} bores, ${num(U.ft(p.depthM))} ft deep, ${dbl ? 'double' : 'single'} U`).lbl(14, 36, `${num(p.flowGpm, 1)} gpm per bore, ${num(p.flowGpm * N)} gpm in all${show < N ? `; ${show} of the ${N} bores drawn` : ''}`, 'start');
+    P.title(14, 20, `${N} bores, ${X.q('len', p.depthM)} deep, ${dbl ? 'double' : 'single'} U`).lbl(14, 36, `${X.q('flow', p.flowGpm / 15.85032 * 0.998, 1)} per bore, ${X.q('flow', p.flowGpm * N / 15.85032 * 0.998)} in all${show < N ? `; ${show} of the ${N} bores drawn` : ''}`, 'start');
     // ground
     P.o.push(`<rect x="150" y="58" width="740" height="${yBot - 58 + 20}" class="soil"/><path d="M150 58 H890" class="surface"/>`);
     P.lbl(884, yBot + 14, `undisturbed ground ${T(p.tgC)}`, 'end');
     // heat pump
     P.box(14, 60, 110, 64, true, heating ? 'Heat pump (heating)' : 'Heat pump (cooling)');
-    P.val(69, 92, `${num(U.mbh(Math.abs(d.Qground) / 1000))} MBH`, 'middle', 'qp').lbl(69, 108, heating ? 'from the ground' : 'into the ground');
+    P.val(69, 92, `${X.q('P', Math.abs(d.Qground) / 1000)}`, 'middle', 'qp').lbl(69, 108, heating ? 'from the ground' : 'into the ground');
     const x0 = 190, gap = Math.min(86, 660 / Math.max(1, show)), xEnd = x0 + (show - 1) * gap + (dbl ? 34 : 14);
     // headers: supply to the field (upper), return from the field (lower)
     P.pipe(`M124 ${ySup} H${xEnd}`, tIn, frac);
@@ -377,8 +380,8 @@
     // buildings
     P.box(760, 26, 126, 304, true, `${campus.buildings.length} buildings`);
     P.lbl(823, 60, 'air-handler coils');
-    P.val(823, 110, `${num(U.mbh(hw.loadKW))} MBH`, 'middle', 'heat').lbl(823, 126, 'heating');
-    P.val(823, 250, `${num(U.tons(chw.loadKW))} tons`, 'middle', 'cool').lbl(823, 266, 'cooling');
+    P.val(823, 110, `${X.q('P', hw.loadKW)}`, 'middle', 'heat').lbl(823, 126, 'heating');
+    P.val(823, 250, `${X.q('cool', chw.loadKW)}`, 'middle', 'cool').lbl(823, 266, 'cooling');
     // hot water: return y=160 → heat pumps (bottom in, top out) → boilers on the supply line y=50 → buildings
     P.pipe('M760 160 H260 V138', hw.returnC, fHW);
     P.pipe('M260 62 V50 H420', hpLeave, fHW);
@@ -386,11 +389,11 @@
     P.pump(660, 50, 'r', fHW, null);
     P.box(200, 62, 120, 76, hpOn > 0, '').lbl(260, 80, `Heat pumps: ${hpOn} of ${nHP} on`);
     P.compressor(230, 112, 13, 'u', hpOn ? 0.8 : 0);
-    P.val(288, 116, `${num(U.mbh(pl.hp.outputKW))} MBH`, 'middle', 'hp');
+    P.val(288, 116, `${X.q('P', pl.hp.outputKW)}`, 'middle', 'hp');
     P.box(420, 26, 120, 48, bOn > 0, '');
     P.lbl(480, 90, `Boilers: ${bOn} of ${nB} firing`);
     if (bOn) P.o.push('<g transform="translate(446 70) scale(0.5)"><path class="flame" d="M-30 0 Q-24 -30 -14 -40 Q-12 -22 -4 -18 Q0 -46 10 -54 Q12 -28 18 -22 Q24 -34 30 -38 Q32 -16 30 0 Z"/></g>');
-    P.val(500, 54, `${num(U.mbh(pl.boilers.outputKW))} MBH`, 'middle', 'gas');
+    P.val(500, 54, `${X.q('P', pl.boilers.outputKW)}`, 'middle', 'gas');
     P.val(600, 40, `${T(hw.plantSupplyC)} supply`, 'middle').lbl(600, 74, gpm(hw.flowKgS));
     P.val(600, 152, `${T(hw.returnC)} back`, 'middle');
     P.val(360, 40, T(hpLeave), 'middle', 'hp');
@@ -399,14 +402,14 @@
     P.o.push('<path d="M34 80 V128 a7 7 0 0 0 14 0 V80 M62 80 V128 a7 7 0 0 0 14 0 V80 M90 80 V128 a7 7 0 0 0 14 0 V80" class="uloop"/>');
     const fG = hpOn ? Math.min(1.5, pl.hp.outputKW / Math.max(1, campus.heatPeakKW) * 2) : 0;
     P.pipe('M134 85 H200', h.groundC, fG).pipe('M200 115 H134', h.groundC, fG);
-    P.val(74, 172, `${num(U.mbh(h.groundKW))} MBH out`, 'middle').lbl(74, 188, `ground water ${T(h.groundC)}`);
+    P.val(74, 172, `${X.q('P', h.groundKW)} out`, 'middle').lbl(74, 188, `ground water ${T(h.groundC)}`);
     // chilled water: return y=310 → chillers (bottom in, top out) → supply y=210 → buildings
     P.pipe('M760 310 H480 V296', chw.returnC, fCHW);
     P.pipe('M480 226 V210 H760', chw.plantSupplyC, fCHW);
     P.pump(660, 210, 'r', fCHW, null);
     P.box(420, 226, 120, 70, cOn > 0, '').lbl(480, 242, `Chillers: ${cOn} of ${nC} on`);
     P.compressor(446, 272, 13, 'u', cOn ? 0.8 : 0);
-    P.val(502, 276, `${num(U.tons(pl.chillers.outputKW))} tons`, 'middle', 'cool');
+    P.val(502, 276, `${X.q('cool', pl.chillers.outputKW)}`, 'middle', 'cool');
     P.val(600, 200, `${T(chw.plantSupplyC)} supply`, 'middle').lbl(600, 234, gpm(chw.flowKgS));
     P.val(600, 326, `${T(chw.returnC)} back`, 'middle');
     // condenser water to the tower and back

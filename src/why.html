@@ -35,11 +35,13 @@
   .answer b { font-weight: 650; }
   .src { font-size: 12.5px; color: var(--ink2); margin: 6px 0 0; }
   .toc { columns: 2; margin: 6px 0 0; padding-left: 20px; }
+  .toc li { padding: 3px 0; } /* 24 px tap target per lesson link (axe target-size, polish r7) */
   @media (max-width: 700px) { .toc { columns: 1; } }
 </style>
 </head>
 <body>
 <noscript><p class="noscript">This page draws and runs its simulation with JavaScript, which is turned off. The text and help pages still read fine; turn JavaScript on to play with the numbers.</p></noscript>
+<script src="units.js"></script>
 <script src="shell.js"></script>
 <header>
   <h1>Why: six lessons from the books</h1>
@@ -91,7 +93,7 @@
   <section class="lesson" id="l3">
     <h2>3. Why a condensing boiler needs low return water</h2>
     <div class="plain">
-      <p>Burning natural gas makes water vapour. If the flue gas cools below its dew point, about <b>130 °F (54 °C)</b>, the vapour condenses
+      <p>Burning natural gas makes water vapour. If the flue gas cools below its dew point, about <b><span data-units="T" data-si="54.444" data-both>130 °F (54 °C)</span></b>, the vapour condenses
         and hands back its latent heat, about a tenth of the fuel. The flue gas can only get a few degrees colder than the water coming back
         into the boiler, so the <b>return</b> temperature decides it.</p>
       <p>The chart has a knee: above it the boiler is a plain non-condensing boiler; below it every degree colder buys efficiency fast. A
@@ -110,9 +112,9 @@
     <h2>4. Why radiant floors let heat pumps and condensing boilers run cooler</h2>
     <div class="plain">
       <p>An emitter (a radiator, a fin-tube, a warm floor) gives heat in proportion to how much warmer than the room it is, raised to a
-        power <i>n</i>. Radiators are small and need hot water (180 °F on the coldest day); a whole floor is huge, so it gives the same heat
-        at 95 °F. Its <i>n</i> is also closer to 1, so its reset line is flatter.</p>
-      <p>Cooler water means the return stays under the 130 °F dew point all winter (lesson 3), and a heat pump lifts heat a smaller step.</p>
+        power <i>n</i>. Radiators are small and need hot water (<span data-units="T" data-si="82.222">180 °F</span> on the coldest day); a whole floor is huge, so it gives the same heat
+        at <span data-units="T" data-si="35">95 °F</span>. Its <i>n</i> is also closer to 1, so its reset line is flatter.</p>
+      <p>Cooler water means the return stays under the <span data-units="T" data-si="54.444">130 °F</span> dew point all winter (lesson 3), and a heat pump lifts heat a smaller step.</p>
     </div>
     <div class="ctl" id="c4"></div>
     <div class="pair"><div id="g4a"></div><div id="g4b"></div></div>
@@ -144,18 +146,18 @@
       <p>Colder water from the cooling tower lowers the chiller's lift, so the chiller uses less power. But the tower fans must work harder to
         get it, and fan power grows with the cube of speed. Add the two and there is a cheapest point. The plain rule "wet bulb plus a fixed
         approach" is a good start, not the answer.</p>
-      <p>The model's chillers follow the 90.1 Path A curves, which care little about condenser water near 85 °F, so the cheapest point sits
+      <p>The model's chillers follow the 90.1 Path A curves, which care little about condenser water near <span data-units="T" data-si="29.444">85 °F</span>, so the cheapest point sits
         warm. The last slider makes the chiller care more (like a variable-speed one): watch the cheapest point move colder.</p>
     </div>
     <div class="ctl" id="c6"></div>
     <div class="pair"><div id="g6a"></div><div id="g6b"></div></div>
     <p class="answer" id="a6" aria-live="polite"></p>
     <p class="src">Checked against: ASHRAE Handbook, HVAC Applications 2011, ch. 47 Design and Application of Controls, p. 47.5 (condenser water
-      floats between a high and a low limit; tower fans set from chiller load). The 65 °F floor is the chillers' own. The Chiller plant screen
+      floats between a high and a low limit; tower fans set from chiller load). The <span data-units="T" data-si="18.333">65 °F</span> floor is the chillers' own. The Chiller plant screen
       has the tower and chillers in full.</p>
   </section>
-</main>
 <footer class="muted">Everything here is invented: the campus, its machines and its weather. Real, named physics; not a design tool.</footer>
+</main>
 <script src="config.js"></script>
 <script src="engine/contract.js"></script>
 <script src="engine/psychro.js"></script>
@@ -170,6 +172,6 @@
 <script src="engine/signature.js"></script>
 <script src="xychart.js"></script>
 <script src="why-app.js"></script>
-<footer class="muted site-foot">Made-up data, for learning. Not affiliated with any institution. Code: <a href="../LICENSE">MIT</a>; text and pictures: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Version 0.4.0, 2026-12-19 (<a href="https://github.com/OdinKral/plant-sim/blob/main/CHANGELOG.md">what changed</a>). <a href="../index.html">All pages and credits</a>.</footer>
+<footer class="muted site-foot">Made-up data, for learning. Not affiliated with any institution. Code: <a href="../LICENSE">MIT</a>; text and pictures: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Version 0.4.1, 2026-12-20 (<a href="https://github.com/OdinKral/plant-sim/blob/main/CHANGELOG.md">what changed</a>). <a href="../index.html">All pages and credits</a>.</footer>
 </body>
 </html>

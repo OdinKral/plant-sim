@@ -70,13 +70,14 @@
 </head>
 <body>
 <noscript><p class="noscript">This page draws and runs its simulation with JavaScript, which is turned off. The text and help pages still read fine; turn JavaScript on to play with the numbers.</p></noscript>
+<script src="units.js"></script>
 <script src="shell.js"></script>
 <header>
   <h1 id="h1">Electric meters</h1>
   <p class="sub">The campus main meter, every building meter and the submeters under them, a made-up tariff, and the bill, with the arithmetic shown.
     Everything is invented (made-up campus, made-up utility).</p>
 </header>
-<div class="mt">
+<div class="mt" role="main">
   <div class="bar" id="bar">
     <span class="when" id="when">…</span>
     <label class="wide">Day <input id="day" type="range" min="0" max="364" value="0" aria-label="Day of the year"></label>
@@ -168,6 +169,6 @@
 <script src="engine/export-meters.js"></script>
 <script src="export.js"></script>
 <script src="meters-app.js"></script>
-<footer class="muted site-foot">Made-up data, for learning. Not affiliated with any institution. Code: <a href="../LICENSE">MIT</a>; text and pictures: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Version 0.4.0, 2026-12-19 (<a href="https://github.com/OdinKral/plant-sim/blob/main/CHANGELOG.md">what changed</a>). <a href="../index.html">All pages and credits</a>.</footer>
+<footer class="muted site-foot">Made-up data, for learning. Not affiliated with any institution. Code: <a href="../LICENSE">MIT</a>; text and pictures: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Version 0.4.1, 2026-12-20 (<a href="https://github.com/OdinKral/plant-sim/blob/main/CHANGELOG.md">what changed</a>). <a href="../index.html">All pages and credits</a>.</footer>
 </body>
 </html>

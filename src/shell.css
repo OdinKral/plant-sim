@@ -12,9 +12,22 @@ body.shell-collapsed .shell-nav { display: none; }
 .shell-brand { font-weight: 700; color: var(--ink, #111); text-decoration: none; }
 .shell-brand:hover { color: var(--s1, #257de0); }
 .shell-help { font-size: 13px; margin: 4px 0 0; color: var(--ink2, #666); }
+/* "Terms on this screen" (shell.js, polish r7): one Tab stop under the help line; meanings from the page's own glossary marks */
+.shell-terms { font-size: 13px; margin: 2px 0 0; color: var(--ink2, #666); }
+.shell-terms > summary { cursor: pointer; padding: 4px 0; width: max-content; }
+.shell-terms dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 4px 0; max-width: 72ch; color: var(--ink, #191919); }
+.shell-terms dt { font-weight: 600; }
+.shell-terms dd { margin: 0; }
+.shell-terms p { margin: 2px 0 6px; }
+@media print { .shell-terms { display: none; } }
 /* "Copy a link to these settings" reads like the help links beside it (polish r2 2026-12-19) */
 .shell-share { font: inherit; color: var(--link, #1a66c2); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 .shell-share-said { color: var(--ink2, #666); }
+/* the units switch (polish r4 2026-12-19): two small buttons, the pressed one filled */
+.shell-units { white-space: nowrap; }
+.shell-units button { font: inherit; font-size: 12px; color: var(--ink, #111); background: var(--surface, #fff); border: 1px solid var(--line, #ccc);
+  padding: 0 7px; margin-left: 3px; border-radius: 4px; cursor: pointer; }
+.shell-units button[aria-pressed="true"] { background: var(--fill, #1a66c2); border-color: var(--fill, #1a66c2); color: #fff; font-weight: 600; }
 .shell-first { border-left: 3px solid var(--s1, #257de0); background: var(--surface, #fff); padding: 6px 10px; border-radius: 4px; max-width: 900px; }
 .shell-nav ul { list-style: none; margin: 0; padding: 0; }
 .shell-group { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink2, #666); padding: 12px 14px 3px; }
@@ -55,6 +68,21 @@ table[data-sort] thead th, table[data-sort] tr:first-child > th { position: stic
 @media print { button.shell-sort::after { content: none; } table[data-sort] th { position: static; } }
 /* one line for "something broke" (shell.js fault) */
 .shell-fault { margin: 6px 0; padding: 6px 10px; border-left: 4px solid var(--s8, #ec4647); background: var(--surface, #fff); color: var(--ink, #111); max-width: 900px; }
+/* one "working on it" line (CampusShell.busy, polish r5): a status line with a moving stripe above the region being remade */
+.shell-busy { margin: 6px 0; padding: 4px 10px; border-left: 4px solid var(--s1, #1a66c2); max-width: 900px; color: var(--ink, #111);
+  background: linear-gradient(90deg, transparent 0, color-mix(in srgb, var(--s1, #1a66c2) 14%, transparent) 50%, transparent 100%) 0 0 / 200% 100% no-repeat;
+  animation: shell-busy-sweep 1.6s linear infinite; }
+.shell-busy.inline { display: inline-block; margin: 0; padding: 0 8px; border-left-width: 3px; }
+.shell-busy.done { animation: none; background: none; border-left-color: var(--ink2, #555); }
+.shell-busy-region { cursor: progress; } /* not dimmed: dimmed numbers fail AA, and the quick estimate under it is worth reading */
+@keyframes shell-busy-sweep { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .shell-busy { animation: none; } }
+@media print { .shell-busy { display: none; } }
+/* the glossary (shell.js, polish r6): a term's first use on a screen; hover reads its title, a tap on a touch screen opens the tip */
+abbr[data-gloss] { text-decoration: underline dotted; text-underline-offset: 2px; cursor: help; }
+.shell-gloss-tip { display: inline; margin: 0 4px; padding: 1px 6px; border-left: 3px solid var(--s1, #1a66c2); background: var(--surface, #fff);
+  color: var(--ink, #111); font-size: 0.92em; }
+@media print { abbr[data-gloss] { text-decoration: none; } .shell-gloss-tip { display: none; } }
 
 /* the Export CSV button, the same on every screen (export.js, Export.screen) */
 .export-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 4px; }

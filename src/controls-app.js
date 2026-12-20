@@ -286,7 +286,7 @@ ${sp.unoccHeatC > sp.occHeatC ? ' Night setback heating is above occupied heatin
       <table class="t" id="holT"></table>
       <div class="row"><input type="date" id="hDate" value="2029-04-13" min="2029-01-01" max="2029-12-31"><input id="hName" placeholder="name" value="Founders day"><button type="button" id="hAdd">Add holiday</button></div>`;
     const draw = () => {
-      $('holT').innerHTML = '<tr><th>Date</th><th>Day</th><th>Name</th><th></th></tr>' + work.holidays.map((h, k) => `<tr><td>${h.month}/${h.day}</td><td>${C.DAYS[C.dowOf(h.month, h.day)]}</td><td>${esc(h.name)}</td><td><button type="button" data-k="${k}">remove</button></td></tr>`).join('');
+      $('holT').innerHTML = '<tr><th>Date</th><th>Day</th><th>Name</th><th>Remove</th></tr>' + work.holidays.map((h, k) => `<tr><td>${h.month}/${h.day}</td><td>${C.DAYS[C.dowOf(h.month, h.day)]}</td><td>${esc(h.name)}</td><td><button type="button" data-k="${k}">remove</button></td></tr>`).join('');
       $('holT').querySelectorAll('[data-k]').forEach((b) => b.onclick = () => { const h = work.holidays.splice(+b.dataset.k, 1)[0]; commit(`holiday removed: ${h.name}`); draw(); });
     };
     draw();
@@ -474,7 +474,7 @@ ${sp.unoccHeatC > sp.occHeatC ? ' Night setback heating is above occupied heatin
       const dl = Math.abs(b2 - a) < 0.5 * Math.pow(10, -d) ? 0 : b2 - a, cls = dl === 0 ? '' : (dl < 0) === lowerIsBetter ? 'd-good' : 'd-bad';
       return `<tr><td>${label}</td><td>${fmt(a, d)}</td><td>${fmt(b2, d)}</td><td class="${cls}">${dl > 0 ? '+' : ''}${fmt(dl, d)}${a ? ` (${dl > 0 ? '+' : ''}${fmt(dl / a * 100, 0)} %)` : ''}</td><td class="muted">${unit}</td></tr>`;
     };
-    $('pvTable').innerHTML = `<table class="t"><tr><th>${esc(NAMES[id])}, 7 days</th><th>before (config.js)</th><th>after (your changes)</th><th>change</th><th></th></tr>
+    $('pvTable').innerHTML = `<table class="t"><tr><th>${esc(NAMES[id])}, 7 days</th><th>before (config.js)</th><th>after (your changes)</th><th>change</th><th>unit</th></tr>
       ${row('Heating delivered', e.to(kb.heat), e.to(ka.heat), state.units === 'IP' ? 1 : 0, e.u, true)}
       ${row('Cooling delivered', e.to(kb.cool), e.to(ka.cool), state.units === 'IP' ? 1 : 0, e.u, true)}
       ${row('Peak heating', state.units === 'IP' ? kb.peak * 3.41214 : kb.peak, state.units === 'IP' ? ka.peak * 3.41214 : ka.peak, 0, state.units === 'IP' ? 'MBH' : 'kW', true)}
@@ -509,7 +509,10 @@ ${sp.unoccHeatC > sp.occHeatC ? ' Night setback heating is above occupied heatin
   };
   $('undoAll').onclick = () => { work = C.clone(BASE); commit('Everything back to config.js.'); drawPanel(); };
 
-  function setUnits(u) { state.units = u; try { localStorage.setItem(STORE_UNITS, u); localStorage.setItem('plant-sim.units', u); } catch (e) { /* ignore */ } $('uIP').setAttribute('aria-pressed', String(u === 'IP')); $('uSI').setAttribute('aria-pressed', String(u === 'SI')); drawPanel(); runPreview(); }
+  // Units (polish r4 2026-12-19): the panel's IP/SI buttons and the shell's switch are one pick (units.js); either redraws in place.
+  function showUnits(u) { state.units = u; try { localStorage.setItem(STORE_UNITS, u); } catch (e) { /* ignore */ } $('uIP').setAttribute('aria-pressed', String(u === 'IP')); $('uSI').setAttribute('aria-pressed', String(u === 'SI')); drawPanel(); runPreview(); }
+  function setUnits(u) { if (window.Units) window.Units.set(u); else showUnits(u); }
+  if (window.Units) window.Units.onChange(showUnits);
   $('uIP').onclick = () => setUnits('IP'); $('uSI').onclick = () => setUnits('SI');
 
   const m = location.hash.match(/^#(.+)$/);

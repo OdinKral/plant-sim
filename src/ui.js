@@ -7,7 +7,17 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const fmt = (v, d) => (Number.isFinite(v) ? v.toLocaleString(undefined, { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }) : '–');
 
-  // Controls. spec: [{ group }, { id, label, min, max, step, unit, value, fmt?(v) }, { id, label, type:'check', value },
+  // Units path (polish r4 2026-12-19): a slider with `kind` (a units.js kind) is still written, stored and handed back in
+  // IP display units (min/max/step/value/state as before, so saved settings and links keep working); in SI the reader
+  // sees and drags it in SI (Units.slider), and the readout is the reader's symbol. Without `kind` nothing changes.
+  function unitsOf(c) {
+    const X = root.Units;
+    if (!c.kind || !X || X.mode() === 'IP') return null;
+    const k = X.KINDS[c.kind], s = X.slider(c.kind, c.min, c.max, c.step), d = (String(s.step).split('.')[1] || '').length;
+    return { s, d, sym: X.sym(c.kind), show: (ipV) => +s.ui(k.fromIP(ipV)).toFixed(d + 2), state: (shown) => +k.toIP(s.back(shown)).toFixed(4) };
+  }
+
+  // Controls. spec: [{ group }, { id, label, min, max, step, unit, value, fmt?(v), kind? }, { id, label, type:'check', value },
   //   { id, label, type:'select', options:[[value, text]], value }]. onChange(state, id) fires on input.
   function controls(host, spec, state, onChange) {
     host.innerHTML = '';
@@ -16,7 +26,8 @@
       if (!(c.id in state)) state[c.id] = c.value;
       const row = document.createElement('div');
       row.className = 'ctl';
-      const show = () => (c.fmt ? c.fmt(state[c.id]) : fmt(state[c.id], c.digits || 0) + (c.unit ? ' ' + c.unit : ''));
+      const u = c.type ? null : unitsOf(c);
+      const show = () => (u ? (c.pre || '') + fmt(u.show(state[c.id]), u.d) + ' ' + u.sym : c.fmt ? c.fmt(state[c.id]) : fmt(state[c.id], c.digits || 0) + (c.unit ? ' ' + c.unit : ''));
       if (c.type === 'check') {
         row.innerHTML = `<label><span>${esc(c.label)}</span><input type="checkbox" id="c-${c.id}"${state[c.id] ? ' checked' : ''}></label>`;
         row.querySelector('input').addEventListener('change', (e) => { state[c.id] = e.target.checked; onChange(state, c.id); });
@@ -25,9 +36,10 @@
         row.querySelector('select').addEventListener('change', (e) => { state[c.id] = e.target.value; onChange(state, c.id); });
       } else {
         row.innerHTML = `<label for="c-${c.id}"><span>${esc(c.label)}</span><output>${esc(show())}</output></label>` +
-          `<input type="range" id="c-${c.id}" min="${c.min}" max="${c.max}" step="${c.step}" value="${state[c.id]}">`;
+          (u ? `<input type="range" id="c-${c.id}" min="${u.s.min}" max="${u.s.max}" step="${u.s.step}" value="${u.show(state[c.id])}">`
+            : `<input type="range" id="c-${c.id}" min="${c.min}" max="${c.max}" step="${c.step}" value="${state[c.id]}">`);
         const out = row.querySelector('output');
-        row.querySelector('input').addEventListener('input', (e) => { state[c.id] = +e.target.value; out.textContent = show(); onChange(state, c.id); });
+        row.querySelector('input').addEventListener('input', (e) => { state[c.id] = u ? u.state(+e.target.value) : +e.target.value; out.textContent = show(); onChange(state, c.id); });
       }
       if (c.hint) { const p = document.createElement('div'); p.className = 'muted hint'; p.textContent = c.hint; row.appendChild(p); }
       host.appendChild(row);

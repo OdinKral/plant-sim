@@ -48,13 +48,14 @@
 <body>
 <noscript><p class="noscript">This page draws and runs its simulation with JavaScript, which is turned off. The text and help pages still read fine; turn JavaScript on to play with the numbers.</p></noscript>
 <script src="config.js"></script>
+<script src="units.js"></script>
 <script src="shell.js"></script>
 <header>
   <h1><span data-campus-name>Santulana College</span>: our campus heat, right now</h1>
   <p class="sub">A made-up campus, played through one simulated week. Settings come from the <a href="index.html">plant simulator</a> page.
     Idea credit: Oberlin College's Environmental Dashboard and building orbs (built with Lucid); our own design and code.</p>
 </header>
-<div class="dash">
+<div class="dash" role="main">
   <div class="clockbar">
     <button id="play" aria-label="Play or pause">⏸ Pause</button>
     <span class="when" id="when">Mon 00:00</span>
@@ -75,9 +76,9 @@
       <div class="small" id="small"></div>
     </div>
   </div>
+<footer class="muted" role="none">Everything here is invented: campus, buildings, equipment and weather. Simulated, not measured. <a href="assumptions.html">How it works</a> · <a href="ground.html">Ground loop</a>.</footer>
 </div>
-<footer class="muted">Everything here is invented: campus, buildings, equipment and weather. Simulated, not measured. <a href="assumptions.html">How it works</a> · <a href="ground.html">Ground loop</a>.</footer>
-<footer class="muted site-foot">Made-up data, for learning. Not affiliated with any institution. Code: <a href="../LICENSE">MIT</a>; text and pictures: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Version 0.4.0, 2026-12-19 (<a href="https://github.com/OdinKral/plant-sim/blob/main/CHANGELOG.md">what changed</a>). <a href="../index.html">All pages and credits</a>.</footer>
+<footer class="muted site-foot">Made-up data, for learning. Not affiliated with any institution. Code: <a href="../LICENSE">MIT</a>; text and pictures: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Version 0.4.1, 2026-12-20 (<a href="https://github.com/OdinKral/plant-sim/blob/main/CHANGELOG.md">what changed</a>). <a href="../index.html">All pages and credits</a>.</footer>
 <script src="engine/heatpump.js"></script>
 <script src="sim.js"></script>
 <script src="engine/trends.js"></script>

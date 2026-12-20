@@ -8,8 +8,11 @@ invented: no real site, building, equipment or weather station.
 ## Units and time
 
 - **SI inside every engine:** °C, kW (heat rates, electric and fuel power), kg/s (water), m³/s (air), m², W/m²·K,
-  humidity ratio in kg water / kg dry air, pressure in Pa. **IP is shown** on the pages: °F, MBH, tons, gpm, cfm, ft²,
-  grains. Convert only at the edge, with `contract.U` (`U.F`, `U.C`, `U.tons`, `U.gpm`, `U.cfm`, `U.uIP`, ...).
+  humidity ratio in kg water / kg dry air, pressure in Pa. **The reader picks IP or SI** (since 2026-12-19, polish r4): the
+  shell's switch, kept in localStorage `plant-sim.units`, carried by share links as `?units=`. A screen never writes a unit by
+  hand: it passes the engine value and a kind to `src/units.js` (`Units.q('T', c)`, `qq`, `qs`, `v`, `back`, `sym`,
+  `slider` for a slider written in IP display units, `rangeKey` for custom ranges), and its SCREENS row in shell.js says
+  `units: true`; a row in `tests/units-screens.test.js` checks it. Engine-side conversions stay in `contract.U`.
 - **Timestep: one hour.** A year is 8760 hours; hour 0 is Jan 1, 00:00-01:00, a Monday (`dow` 0 = Monday). A
   design day is 24 hours. Engines are pure functions of their inputs for one hour; anything that carries over
   (thermal mass, runtime, lead rotation) is state the caller passes back in.

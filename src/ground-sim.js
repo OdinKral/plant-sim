@@ -510,13 +510,17 @@
     const e = (v) => (Math.abs(v) < 1e-3 || Math.abs(v) >= 1e5 ? v.toExponential(3) : n(v, 4));
     const T = (c) => `${n(c, 1)} °C (${n(U.F(c), 1)} °F)`;
     const heating = p.mode === 'heating';
+    // The sheet is SI first with IP beside; the few IP-first steps (gpm, ft, tons) turn SI-first when the reader picked SI
+    // (units.js, polish r4 2026-12-19). In Node (tests) there is no Units: the IP wording, as before.
+    const Xu = typeof window !== 'undefined' && window.Units;
+    const si = !!Xu && Xu.mode() === 'SI';
     const S = [];
     const add = (id, group, label, formula, plug, value, meaning) => S.push({ id, group, label, formula, plug, value, meaning });
 
     add('fluid', 'Fluid', 'Fluid properties', p.fluid === 'pg' ? `propylene glycol ${p.glycolPct} % by mass, at the mean fluid temperature` : 'water, at the mean fluid temperature',
       `T = ${T(d.tf)}`, `ρ = ${n(fp.rho, 1)} kg/m³ · μ = ${e(fp.mu)} Pa·s · cp = ${n(fp.cp, 0)} J/kg·K · k = ${n(fp.k, 3)} W/m·K · Pr = ${n(fp.Pr, 2)}${p.fluid === 'pg' ? ` · freezes at ${T(fp.freezeC)}` : ''}`,
       'Cold, thick fluid flows lazily: viscosity μ is what decides whether the flow is laminar. Glycol raises it a lot.');
-    add('mdot', 'Flow', 'Mass flow per bore', 'ṁ = ρ · V̇', `${n(fp.rho, 1)} kg/m³ × ${n(p.flowGpm, 2)} gpm (${e(b.Vbore)} m³/s)`, `${n(b.mdot, 4)} kg/s`,
+    add('mdot', 'Flow', 'Mass flow per bore', 'ṁ = ρ · V̇', si ? `${n(fp.rho, 1)} kg/m³ × ${e(b.Vbore)} m³/s (${n(b.Vbore * 1000, 3)} L/s)` : `${n(fp.rho, 1)} kg/m³ × ${n(p.flowGpm, 2)} gpm (${e(b.Vbore)} m³/s)`, `${n(b.mdot, 4)} kg/s`,
       'How many kilograms of fluid pass through one bore each second.');
     add('Re', 'Flow', 'Reynolds number (each pipe)', 'Re = 4ṁ_pipe / (π · D_i · μ)', `4 × ${n(b.mPipe, 4)} / (π × ${n(g.di * 1000, 1)} mm × ${e(fp.mu)})`, `${n(b.Re, 0)} → ${b.regime}`,
       'Re compares the push of the moving fluid with its stickiness. Under 2300 the fluid slides in smooth layers and the middle of the pipe barely touches the wall; above about 10 000 it churns and mixes.');
@@ -557,11 +561,15 @@
       'Wall drag. In laminar flow it falls as flow rises, which is why pressure drop grows only like flow² there; turbulent drag grows like flow^1.75.');
     add('dp', 'Pumping', 'Pressure drop, one bore circuit', 'Δp = f (L/D) ρv²/2 + K ρv²/2', `f ${n(b.f, 4)}, L = 2H + 2×lead = ${n(b.Lpipe, 0)} m, K = ${b.Kminor} (U-bend + fittings)`,
       `${n(b.dp / 1000, 1)} kPa (${n(U.psi(b.dp), 2)} psi, ${n(U.ft(b.headM), 1)} ft of head)`, 'How hard the pump must push to drive the chosen flow round one U-tube.');
-    add('pump', 'Pumping', 'Pump power', 'P = ρ g V̇_total · (head_bore + head_other) / η', `${n(fp.rho, 0)} × 9.81 × ${n(U.gpm(d.Vtot), 1)} gpm × (${n(U.ft(b.headM), 1)} + ${n(p.otherHeadFt, 0)} ft) / ${p.pumpEff}`,
+    add('pump', 'Pumping', 'Pump power', 'P = ρ g V̇_total · (head_bore + head_other) / η', si ? `${n(fp.rho, 0)} × 9.81 × ${e(d.Vtot)} m³/s × (${n(b.headM, 2)} + ${n(d.otherHeadM, 2)} m) / ${p.pumpEff}`
+        : `${n(fp.rho, 0)} × 9.81 × ${n(U.gpm(d.Vtot), 1)} gpm × (${n(U.ft(b.headM), 1)} + ${n(p.otherHeadFt, 0)} ft) / ${p.pumpEff}`,
       `${n(d.pumpW / 1000, 2)} kW (${n(U.hp(d.pumpW), 2)} hp)`, 'Electric power to move the water. Doubles roughly with each 26 % more flow in turbulent flow (P ∝ flow^2.75).');
     add('hp', 'System', 'Heat pump (simple model, 0.5 × Carnot)', heating ? 'COP = 0.5 · T_cond / (T_cond − T_evap), T_cond 43 °C, T_evap = (water leaving the heat pump) − 3 K' : 'COP = 0.5 · T_evap / (T_cond − T_evap), T_evap 5 °C, T_cond = (water leaving the heat pump) + 3 K',
-      `water leaving the heat pump = ${T(d.tin)}`, `COP ${n(d.cop, 2)}, compressor ${n(d.compW / 1000, 1)} kW, building ${n(U.tons(d.Qbldg), 1)} tons`, 'Only here to show the trade: a small ΔT and water close to the ground temperature save compressor power; more flow buys both, at a pump cost.');
-    add('rule', 'System', 'Design flow per ton', 'gpm/ton = total gpm / building tons', `${n(U.gpm(d.Vtot), 1)} gpm / ${n(U.tons(d.Qbldg), 1)} tons`, `${n(d.gpmPerTon, 2)} gpm/ton; pump ${n(d.hpPer100Tons, 1)} hp per 100 tons`,
+      `water leaving the heat pump = ${T(d.tin)}`, `COP ${n(d.cop, 2)}, compressor ${n(d.compW / 1000, 1)} kW, building ${si ? `${n(d.Qbldg / 1000, 1)} kW` : `${n(U.tons(d.Qbldg), 1)} tons`}`, 'Only here to show the trade: a small ΔT and water close to the ground temperature save compressor power; more flow buys both, at a pump cost.');
+    if (si) add('rule', 'System', 'Design flow per kW of load', 'L/s per kW = total L/s / building kW', `${n(d.Vtot * 1000, 2)} L/s / ${n(d.Qbldg / 1000, 1)} kW`,
+      `${n((d.Vtot * 1000) / (d.Qbldg / 1000), 3)} L/s per kW (${n(d.gpmPerTon, 2)} gpm/ton); pump ${n((d.hpPer100Tons * 745.7) / 351.6853, 1)} W/kW (${n(d.hpPer100Tons, 1)} hp per 100 tons)`,
+      'Rule of thumb: about 3 gpm per ton (2.25–3), 0.040–0.054 L/s per kW. Pump benchmark (Kavanaugh): under 5 hp per 100 tons (about 11 W/kW) is excellent, over 10 (about 21 W/kW) is poor.');
+    else add('rule', 'System', 'Design flow per ton', 'gpm/ton = total gpm / building tons', `${n(U.gpm(d.Vtot), 1)} gpm / ${n(U.tons(d.Qbldg), 1)} tons`, `${n(d.gpmPerTon, 2)} gpm/ton; pump ${n(d.hpPer100Tons, 1)} hp per 100 tons`,
       'Rule of thumb: about 3 gpm per ton (2.25–3). Pump benchmark (Kavanaugh): under 5 hp per 100 tons is excellent, over 10 is poor.');
     return S;
   }

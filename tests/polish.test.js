@@ -48,7 +48,11 @@ test('every key a menu row shares is a key its screen really saves', () => {
   const appOf = { index: 'src/app.js' };
   for (const [, page, list] of rows) {
     const app = read(appOf[page] || `src/${page}-app.js`);
-    for (const k of list.match(/'([^']+)'/g).map((s) => s.slice(1, -1))) assert.ok(app.includes(`'${k}'`), `${page}: saves '${k}'`);
+    for (const k of list.match(/'([^']+)'/g).map((s) => s.slice(1, -1))) {
+      // r4: '<key>-si' is the SI twin of a ranges key, saved through Units.rangeKey('<key>')
+      const si = k.endsWith('-ranges-si') && new RegExp(`rangeKey\\('${k.slice(0, -3)}'\\)`).test(app);
+      assert.ok(app.includes(`'${k}'`) || si, `${page}: saves '${k}'`);
+    }
   }
 });
 
@@ -101,4 +105,47 @@ test('one fault line: uncaught errors and failed promises show on the page', () 
   assert.match(js, /addEventListener\('error'/);
   assert.match(js, /addEventListener\('unhandledrejection'/);
   assert.match(js, /role', 'alert'/);
+});
+
+test('one busy line (r5): long runs say so through CampusShell.busy, with aria-busy and a status line', () => {
+  const js = read('src/shell.js');
+  assert.match(js, /window\.CampusShell = \{[^}]*\bbusy\b/, 'busy is on CampusShell');
+  assert.match(js, /setAttribute\('aria-busy', 'true'\)/);
+  assert.match(js, /removeAttribute\('aria-busy'\)/);
+  assert.match(js, /setAttribute\('role', 'status'\)/);
+  for (const f of ['src/campus-app.js', 'src/scenarios-app.js', 'src/trends-app.js']) assert.match(read(f), /\.busy\(/, f + ' runs its long job through the busy line');
+  assert.doesNotMatch(read('src/campus-app.js'), /year-clock/, 'Campus no longer keeps its own seconds clock');
+  assert.match(read('src/shell.css'), /prefers-reduced-motion: reduce\) \{ \.shell-busy \{ animation: none/, 'the stripe stops under reduced motion');
+});
+
+// Round 7: tools/axe-check.js (axe-core) is the browser cross-check; these hold its fixes with every test run.
+const PAGES_HTML = fs.readdirSync(path.join(ROOT, 'src')).filter((f) => f.endsWith('.html')).map((f) => 'src/' + f);
+test('landmarks (r7): one main per page, and the only top-level footer is the stamped one', () => {
+  for (const f of PAGES_HTML) {
+    const s = read(f);
+    const mains = (s.match(/<main[\s>]/g) || []).length + (s.match(/role="main"/g) || []).length;
+    assert.equal(mains, 1, `${f}: ${mains} main landmarks`);
+    // a page's own note footer sits inside its main (or says role="none"); outside it only footer.site-foot
+    const body = s.replace(/<main[\s\S]*?<\/main>/, '').replace(/<([a-z]+)[^>]*role="main"[\s\S]*$/, '');
+    const loose = (body.match(/<footer(?![^>]*site-foot)(?![^>]*role="none")[^>]*>/g) || []);
+    assert.deepEqual(loose, [], `${f}: a footer outside main would be a second contentinfo`);
+  }
+});
+
+test('no empty table headers, and "off" is grey ink, never opacity (r7: opacity put the words near 2:1)', () => {
+  const src = fs.readdirSync(path.join(ROOT, 'src')).filter((f) => /\.(html|js|css)$/.test(f)).map((f) => [f, read('src/' + f)]);
+  for (const [f, s] of src) {
+    assert.doesNotMatch(s, /<th><\/th>/, f + ': an empty <th>');
+    assert.doesNotMatch(s, /\.off\b[^{}]*\{[^}]*(^|[^-])opacity/, f + ': .off dimmed with opacity');
+    assert.doesNotMatch(s, /row\.style\.opacity/, f + ': a control row dimmed with opacity');
+  }
+});
+
+test('keyboard (r7): sideways scroll boxes get a Tab stop; "Terms on this screen" is one details; summary is never marked', () => {
+  const js = read('src/shell.js');
+  assert.match(js, /function scrollBoxes\(\)[\s\S]*?e\.tabIndex = 0; e\.setAttribute\('data-scrollbox'/, 'scroll boxes become Tab stops');
+  assert.match(js, /else if \(!scrolls && mine\) \{ e\.removeAttribute\('tabindex'\)/, 'and lose it when they stop scrolling');
+  assert.match(js, /box\.className = 'shell-terms'[\s\S]*?<summary>Terms on this screen<\/summary>/, 'the terms list is one details');
+  assert.match(js, /GLOSS_SKIP = '[^']*,summary,[^']*\.shell-terms,/, 'GLOSS_SKIP keeps summary and the terms list unmarked');
+  assert.match(js, /skip\.href = '#' \+ h1\.id/, 'a skip link resolves to an <h1> that has its own id');
 });
